@@ -37,11 +37,11 @@ export async function getAssistantStatus({ signal } = {}) {
   return data?.enabled === true;
 }
 
-async function postChat(body, signal) {
+async function postChat(body, signal, path = "/chat") {
   let response;
 
   try {
-    response = await fetch(`${ASSISTANT_URL}/chat`, {
+    response = await fetch(`${ASSISTANT_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -68,7 +68,17 @@ async function postChat(body, signal) {
     action: typeof data?.action === "string" ? data.action : "NONE",
     playTarget: data?.playTarget?.video ? data.playTarget.video : null,
     options: Array.isArray(data?.options) ? data.options : [],
+    importPlan:
+      data?.importPlan && Array.isArray(data.importPlan.candidates)
+        ? data.importPlan
+        : null,
   };
+}
+
+// The user picked a TMDB match for a pending movie import. The server
+// then moves the file (this can take a while for large files).
+export function confirmAssistantImport(token, tmdbId, { signal } = {}) {
+  return postChat({ token, tmdbId }, signal, "/import/confirm");
 }
 
 export function sendAssistantMessage(message, history = [], { signal } = {}) {
@@ -96,11 +106,11 @@ function notifyConfigChanged() {
   window.dispatchEvent(new Event(ASSISTANT_CONFIG_CHANGED_EVENT));
 }
 
-async function configRequest(path, options = {}) {
+async function configRequest(path, options = {}, base = "/config") {
   let response;
 
   try {
-    response = await fetch(`${ASSISTANT_URL}/config${path}`, {
+    response = await fetch(`${ASSISTANT_URL}${base}${path}`, {
       headers: { "Content-Type": "application/json" },
       ...options,
     });
@@ -153,6 +163,23 @@ export async function clearAssistantApiKey() {
 
   notifyConfigChanged();
   return config;
+}
+
+// TMDB API key, used when importing movies. Write-only like the Groq key.
+export function getTmdbConfig({ signal } = {}) {
+  return configRequest("", { signal }, "/tmdb");
+}
+
+export function saveTmdbKey(apiKey) {
+  return configRequest(
+    "",
+    { method: "PUT", body: JSON.stringify({ apiKey }) },
+    "/tmdb",
+  );
+}
+
+export function clearTmdbKey() {
+  return configRequest("", { method: "DELETE" }, "/tmdb");
 }
 
 export function resolveAssistantImageUrl(url) {

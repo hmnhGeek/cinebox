@@ -780,3 +780,51 @@
 .cineguide-confidence.is-low {
   color: var(--cinebox-muted);
 }
+
+/* ---------- Importing a movie from the user's computer ---------- */
+
+.cineguide-typing-label {
+  margin-left: 6px;
+
+  color: var(--cinebox-muted);
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.cineguide-import {
+  margin-top: 4px;
+}
+
+.cineguide-import-heading {
+  margin: 0;
+
+  color: var(--cinebox-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.cineguide-import-heading strong {
+  color: var(--cinebox-gold-light);
+  font-weight: 500;
+}
+
+.cineguide-import-option {
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.cineguide-import-option .cineguide-option-count {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  line-height: 1.4;
+}
+
+.cineguide-import-cancel {
+  margin-top: 10px;
+  padding-left: 0;
+}

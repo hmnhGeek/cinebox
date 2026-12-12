@@ -5,6 +5,7 @@ import {
   getAssistantConfig,
   updateAssistantConfig,
 } from "../../service/assistantApi";
+import TmdbSettings from "./TmdbSettings";
 import "./AssistantSettings.css";
 
 /**
@@ -186,6 +187,8 @@ function AssistantSettings() {
           </p>
         </div>
       )}
+
+      {config.enabled && <TmdbSettings />}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowUp, ChevronRight, X } from "lucide-react";
 import {
   ASSISTANT_CONFIG_CHANGED_EVENT,
+  confirmAssistantImport,
   getAssistantStatus,
   resolveAssistantImageUrl,
   sendAssistantActorChoice,
@@ -19,6 +20,10 @@ const SUGGESTIONS = [
   { label: "A great comedy for tonight" },
   { label: "Something similar to a movie I own" },
   { label: "Play a movie with my favourite actor" },
+  {
+    label: "Add a movie from my computer",
+    prefill: "Move this movie into my collection: ",
+  },
   {
     label: "Find a movie I half-remember",
     prefill: "I'm trying to remember a movie where ",
@@ -184,6 +189,51 @@ function ActorOption({ option, disabled, onChoose }) {
   );
 }
 
+function ImportPlanCard({ plan, disabled, onChoose, onCancel }) {
+  return (
+    <div className="cineguide-import">
+      <p className="cineguide-import-heading">
+        Move <strong>{plan.fileName}</strong> into{" "}
+        <strong>{plan.collectionTitle}</strong>
+      </p>
+
+      <div className="cineguide-options">
+        {plan.candidates.map((candidate) => (
+          <button
+            key={candidate.tmdbId}
+            type="button"
+            className="cineguide-option cineguide-import-option"
+            onClick={() => onChoose(candidate)}
+            disabled={disabled}
+          >
+            <span className="cineguide-option-text">
+              <span className="cineguide-option-name">
+                {candidate.title}
+                {candidate.year ? ` (${candidate.year})` : ""}
+              </span>
+
+              {candidate.overview ? (
+                <span className="cineguide-option-count">
+                  {candidate.overview}
+                </span>
+              ) : null}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        className="cineguide-text-button cineguide-import-cancel"
+        onClick={onCancel}
+        disabled={disabled}
+      >
+        None of these, cancel
+      </button>
+    </div>
+  );
+}
+
 function ChatAssistant() {
   const navigate = useNavigate();
 
@@ -192,6 +242,7 @@ function ChatAssistant() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("");
   const [error, setError] = useState("");
 
   const inputRef = useRef(null);
@@ -287,6 +338,8 @@ function ChatAssistant() {
           content: data.reply || "Here's what I found.",
           results: data.results,
           options: data.action === "CLARIFY" ? data.options : [],
+          importPlan:
+            data.action === "IMPORT_CONFIRM" ? data.importPlan : null,
         },
       ]);
 
@@ -299,11 +352,12 @@ function ChatAssistant() {
   );
 
   const runRequest = useCallback(
-    async (request) => {
+    async (request, label = "") => {
       const controller = new AbortController();
       abortRef.current = controller;
 
       setError("");
+      setBusyLabel(label);
       setIsSending(true);
 
       try {
@@ -319,6 +373,7 @@ function ChatAssistant() {
         if (abortRef.current === controller) {
           abortRef.current = null;
           setIsSending(false);
+          setBusyLabel("");
         }
       }
     },
@@ -366,6 +421,42 @@ function ChatAssistant() {
     [isSending, runRequest],
   );
 
+  const chooseImport = useCallback(
+    (messageIndex, plan, candidate) => {
+      if (isSending) return;
+
+      const label = candidate.year
+        ? `${candidate.title} (${candidate.year})`
+        : candidate.title;
+
+      setMessages((current) => [
+        ...current.map((message, index) =>
+          index === messageIndex ? { ...message, importPlan: null } : message,
+        ),
+        { role: "user", content: `Import as ${label}` },
+      ]);
+
+      runRequest(
+        (signal) =>
+          confirmAssistantImport(plan.token, candidate.tmdbId, { signal }),
+        "Moving your file and fetching details. Large files can take a minute.",
+      );
+    },
+    [isSending, runRequest],
+  );
+
+  const cancelImport = useCallback((messageIndex) => {
+    setMessages((current) => [
+      ...current.map((message, index) =>
+        index === messageIndex ? { ...message, importPlan: null } : message,
+      ),
+      {
+        role: "assistant",
+        content: "No problem. I haven't moved or changed anything.",
+      },
+    ]);
+  }, []);
+
   function handleSubmit(event) {
     event.preventDefault();
     send(input);
@@ -377,6 +468,7 @@ function ChatAssistant() {
     setMessages([]);
     setError("");
     setIsSending(false);
+    setBusyLabel("");
     inputRef.current?.focus();
   }
 
@@ -481,6 +573,17 @@ function ChatAssistant() {
               </div>
             )}
 
+            {message.importPlan && (
+              <ImportPlanCard
+                plan={message.importPlan}
+                disabled={isSending}
+                onChoose={(candidate) =>
+                  chooseImport(index, message.importPlan, candidate)
+                }
+                onCancel={() => cancelImport(index)}
+              />
+            )}
+
             {message.results?.length > 0 && (
               <div className="cineguide-results">
                 {message.results.map((result) => (
@@ -504,6 +607,9 @@ function ChatAssistant() {
             <span />
             <span />
             <span />
+            {busyLabel ? (
+              <em className="cineguide-typing-label">{busyLabel}</em>
+            ) : null}
           </div>
         )}
 
