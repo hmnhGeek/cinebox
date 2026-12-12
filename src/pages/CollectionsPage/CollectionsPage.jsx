@@ -14,6 +14,7 @@ import {
 } from "../../service/mediaTechnicalInfoApi";
 import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import MediaBar from "../../components/MediaBar/MediaBar";
+import CollectionCover from "../../components/CollectionCover/CollectionCover";
 import ContinueWatching from "../ContinueWatching/ContinueWatching";
 import { useSync } from "../../context/SyncContext";
 import cineToast from "../../components/CineToast/CineToast";
@@ -708,36 +709,35 @@ const CollectionsPage = () => {
                       to={`/collections/${collection.id}`}
                       aria-label={`Open collection ${collection.title}`}
                     >
-                      <div className="collection-card-top">
+                      <CollectionCover
+                        collectionId={collection.id}
+                        isSyncing={isSyncing}
+                        caption={
+                          <>
+                            <h3 title={collection.title}>{collection.title}</h3>
+
+                            {collection.tagline?.trim() ? (
+                              <p
+                                className="collection-tagline"
+                                title={collection.folder}
+                              >
+                                {collection.tagline.trim()}
+                              </p>
+                            ) : (
+                              <p
+                                className="collection-folder"
+                                title={collection.folder}
+                              >
+                                <span>{collection.folder}</span>
+                              </p>
+                            )}
+                          </>
+                        }
+                      >
                         <div className="collection-card-icon">
                           <CollectionIcon />
                         </div>
-                      </div>
-
-                      <div className="collection-card-info">
-                        <h3 title={collection.title}>{collection.title}</h3>
-
-                        <p
-                          className="collection-folder"
-                          title={collection.folder}
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            width="14"
-                            height="14"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H10l2 2h7.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
-                          </svg>
-
-                          <span>{collection.folder}</span>
-                        </p>
-                      </div>
+                      </CollectionCover>
                     </Link>
 
                     <button
