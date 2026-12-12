@@ -1,0 +1,96 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
+  /\/$/,
+  "",
+);
+
+const ASSISTANT_URL = `${API_BASE_URL}/api/v1/assistant`;
+
+export class AssistantError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "AssistantError";
+    this.status = status;
+  }
+}
+
+function messageForStatus(status) {
+  switch (status) {
+    case 400:
+      return "That message couldn't be sent. Keep it under 500 characters.";
+    case 429:
+      return "The AI service is busy. Please try again in a moment.";
+    case 503:
+      return "The assistant isn't set up yet.";
+    default:
+      return "The assistant is unavailable right now. Please try again.";
+  }
+}
+
+export async function getAssistantStatus({ signal } = {}) {
+  const response = await fetch(`${ASSISTANT_URL}/status`, { signal });
+
+  if (!response.ok) {
+    throw new AssistantError("Unable to check the assistant.", response.status);
+  }
+
+  const data = await response.json();
+  return data?.enabled === true;
+}
+
+async function postChat(body, signal) {
+  let response;
+
+  try {
+    response = await fetch(`${ASSISTANT_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+
+    throw new AssistantError("Unable to reach CineBox.", 0);
+  }
+
+  if (!response.ok) {
+    throw new AssistantError(
+      messageForStatus(response.status),
+      response.status,
+    );
+  }
+
+  const data = await response.json();
+
+  return {
+    reply: typeof data?.reply === "string" ? data.reply : "",
+    results: Array.isArray(data?.results) ? data.results : [],
+    action: typeof data?.action === "string" ? data.action : "NONE",
+    playTarget: data?.playTarget?.video ? data.playTarget.video : null,
+    options: Array.isArray(data?.options) ? data.options : [],
+  };
+}
+
+export function sendAssistantMessage(message, history = [], { signal } = {}) {
+  return postChat({ message, history }, signal);
+}
+
+// Plays a random movie featuring the chosen person. Used after the
+// assistant asked the user to pick between similar names.
+export function sendAssistantActorChoice(
+  personId,
+  name = "",
+  { signal } = {},
+) {
+  return postChat(
+    { message: name, history: [], playActorId: personId },
+    signal,
+  );
+}
+
+export function resolveAssistantImageUrl(url) {
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url)) return url;
+
+  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}
