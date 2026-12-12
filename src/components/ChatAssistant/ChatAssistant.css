@@ -747,3 +747,36 @@
     transition: none;
   }
 }
+
+/* ---------- Match confidence (when identifying a movie) ---------- */
+
+.cineguide-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cineguide-confidence {
+  padding: 1px 8px;
+
+  border: 1px solid currentColor;
+  border-radius: 999px;
+
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cineguide-confidence.is-high {
+  color: var(--cinebox-gold-light);
+  background: rgba(196, 166, 106, 0.12);
+}
+
+.cineguide-confidence.is-medium {
+  color: var(--cinebox-gold);
+}
+
+.cineguide-confidence.is-low {
+  color: var(--cinebox-muted);
+}

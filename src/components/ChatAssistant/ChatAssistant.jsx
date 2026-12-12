@@ -16,10 +16,20 @@ const MAX_MESSAGE_LENGTH = 500;
 const HISTORY_TURNS = 6;
 
 const SUGGESTIONS = [
-  "A great comedy for tonight",
-  "Something similar to a movie I own",
-  "Play a movie with my favourite actor",
+  { label: "A great comedy for tonight" },
+  { label: "Something similar to a movie I own" },
+  { label: "Play a movie with my favourite actor" },
+  {
+    label: "Find a movie I half-remember",
+    prefill: "I'm trying to remember a movie where ",
+  },
 ];
+
+const CONFIDENCE_LABELS = {
+  HIGH: "Very likely",
+  MEDIUM: "Possible",
+  LOW: "Long shot",
+};
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -108,9 +118,19 @@ function ResultCard({ result, onOpen }) {
       <span className="cineguide-result-body">
         <span className="cineguide-result-title">{video.title}</span>
 
-        {video.year ? (
-          <span className="cineguide-result-year">{video.year}</span>
-        ) : null}
+        <span className="cineguide-result-meta">
+          {video.year ? (
+            <span className="cineguide-result-year">{video.year}</span>
+          ) : null}
+
+          {CONFIDENCE_LABELS[result.confidence] ? (
+            <span
+              className={`cineguide-confidence is-${result.confidence.toLowerCase()}`}
+            >
+              {CONFIDENCE_LABELS[result.confidence]}
+            </span>
+          ) : null}
+        </span>
 
         {result.reason ? (
           <span className="cineguide-result-reason">{result.reason}</span>
@@ -422,12 +442,19 @@ function ChatAssistant() {
             <div className="cineguide-suggestions">
               {SUGGESTIONS.map((suggestion) => (
                 <button
-                  key={suggestion}
+                  key={suggestion.label}
                   type="button"
-                  onClick={() => send(suggestion)}
+                  onClick={() => {
+                    if (suggestion.prefill) {
+                      setInput(suggestion.prefill);
+                      inputRef.current?.focus();
+                    } else {
+                      send(suggestion.label);
+                    }
+                  }}
                   disabled={isSending}
                 >
-                  {suggestion}
+                  {suggestion.label}
                 </button>
               ))}
             </div>
