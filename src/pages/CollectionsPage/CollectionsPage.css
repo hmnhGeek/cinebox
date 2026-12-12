@@ -170,6 +170,9 @@
   border: 1px solid var(--cb-border);
   border-radius: 13px;
   background: linear-gradient(145deg, #201f1c, #191816);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 6px 20px rgba(0, 0, 0, 0.22);
 
   transition:
     border-color 220ms ease,
@@ -196,7 +199,10 @@
 .collection-card:hover {
   border-color: var(--cb-border-hover);
   background: var(--cb-surface-hover);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 40px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(196, 166, 106, 0.14);
   transform: translateY(-3px);
 }
 
@@ -211,7 +217,7 @@
 .collection-card-link {
   display: block;
   min-width: 0;
-  padding: 22px 20px 20px;
+  padding: 0;
 
   color: inherit;
   text-decoration: none;
@@ -222,16 +228,6 @@
   outline: 2px solid var(--cb-gold);
   outline-offset: -4px;
   border-radius: 12px;
-}
-
-/* Card top row */
-
-.collection-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 25px;
 }
 
 /* Collection icon */
@@ -307,6 +303,7 @@
 
 .collection-card-info {
   min-width: 0;
+  padding: 16px 20px 20px;
 }
 
 .collection-card-info h3 {
@@ -355,6 +352,23 @@
   min-width: 0;
 
   color: #8f8a80;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tagline (replaces the folder path when the collection has one) */
+
+.collection-tagline {
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  padding-top: 13px;
+
+  border-top: 1px solid rgba(165, 161, 151, 0.12);
+
+  color: var(--cb-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -455,6 +469,52 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+}
+
+/* =========================================
+   Frosted controls over the cover
+   Revealed on hover and keyboard focus. Always visible on touch
+   screens and while a sync is running.
+========================================= */
+
+.synchronize-collection-button,
+.delete-collection-button {
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  background: rgba(20, 20, 19, 0.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.collection-card:hover .synchronize-collection-button,
+.collection-card:hover .delete-collection-button,
+.collection-card:focus-within .synchronize-collection-button,
+.collection-card:focus-within .delete-collection-button,
+.synchronize-collection-button.is-syncing {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.synchronize-collection-button:hover:not(:disabled) {
+  border-color: rgba(196, 166, 106, 0.45);
+  background: rgba(196, 166, 106, 0.2);
+}
+
+.delete-collection-button:hover {
+  border-color: rgba(217, 132, 124, 0.45);
+  background: rgba(92, 42, 38, 0.55);
 }
 
 /* =========================================
@@ -589,15 +649,13 @@
 /* Touch devices */
 
 @media (hover: none) {
-  .delete-collection-button {
+  .delete-collection-button,
+  .synchronize-collection-button {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    background: rgba(20, 20, 19, 0.94);
-  }
-
-  .synchronize-collection-button {
-    background: rgba(20, 20, 19, 0.94);
+    transform: none;
+    background: rgba(20, 20, 19, 0.62);
   }
 
   .collection-open-indicator {
@@ -639,12 +697,20 @@
     gap: 13px;
   }
 
-  .collection-card-link {
-    padding: 18px 17px;
+  .collection-card-info {
+    padding: 14px 17px 18px;
   }
 
-  .collection-card-top {
-    margin-bottom: 20px;
+  /* Larger touch targets for the controls over the cover */
+
+  .synchronize-collection-button,
+  .delete-collection-button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .synchronize-collection-button {
+    right: 56px;
   }
 
   .collection-card-icon {

@@ -1,0 +1,192 @@
+/* =========================================
+   Collection cover: a mosaic of a collection's movies
+   Used at the top of a collection card.
+========================================= */
+
+.collection-cover {
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  aspect-ratio: 16 / 10;
+
+  background: #1c1b19;
+}
+
+/* Hairline highlight along the edge of the artwork */
+
+.collection-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  pointer-events: none;
+}
+
+/* Soft fade so the artwork melts into the card below */
+
+.collection-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      to top,
+      rgba(25, 24, 22, 0.96) 0%,
+      rgba(25, 24, 22, 0.35) 38%,
+      rgba(25, 24, 22, 0) 62%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(20, 20, 19, 0.38) 0%,
+      rgba(20, 20, 19, 0) 34%
+    );
+
+  pointer-events: none;
+}
+
+/* ---------- Mosaic layouts ---------- */
+
+.collection-cover-grid {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+
+  background: #141413;
+}
+
+.collection-cover.has-1 .collection-cover-grid {
+  grid-template-columns: 1fr;
+}
+
+/* The first movie leads; the others sit in a slim column beside it. */
+
+.collection-cover.has-2 .collection-cover-grid {
+  grid-template-columns: 2fr 1fr;
+}
+
+.collection-cover.has-3 .collection-cover-grid {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.collection-cover.has-4 .collection-cover-grid {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.collection-cover.has-3 .collection-cover-tile:first-child,
+.collection-cover.has-4 .collection-cover-tile:first-child {
+  grid-row: 1 / -1;
+}
+
+/* ---------- Tiles ---------- */
+
+.collection-cover-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+  background: linear-gradient(145deg, #23221f, #1a1917);
+}
+
+.collection-cover-tile img {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1);
+
+  transition:
+    opacity 520ms ease var(--tile-delay, 0ms),
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Tiles appear one after another, the lead movie first */
+
+.collection-cover-tile:nth-child(2) {
+  --tile-delay: 110ms;
+}
+
+.collection-cover-tile:nth-child(3) {
+  --tile-delay: 200ms;
+}
+
+.collection-cover-tile:nth-child(4) {
+  --tile-delay: 290ms;
+}
+
+.collection-cover-tile img.is-loaded {
+  opacity: 1;
+}
+
+.collection-card:hover .collection-cover-tile img {
+  transform: scale(1.05);
+}
+
+/* ---------- Placeholder (loading, empty, unavailable) ---------- */
+
+.collection-cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  background:
+    radial-gradient(
+      circle at 28% 18%,
+      rgba(196, 166, 106, 0.16),
+      rgba(196, 166, 106, 0) 58%
+    ),
+    linear-gradient(145deg, #23221f, #191816);
+}
+
+/* ---------- Movie count ---------- */
+
+.collection-cover-count {
+  position: absolute;
+  left: 20px;
+  bottom: 12px;
+  z-index: 1;
+
+  color: #dec58e;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 700px) {
+  .collection-cover-count {
+    left: 17px;
+    bottom: 10px;
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-cover-tile img {
+    transition: opacity 0.01ms;
+  }
+
+  .collection-card:hover .collection-cover-tile img {
+    transform: none;
+  }
+}
