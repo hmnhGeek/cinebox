@@ -214,7 +214,7 @@ function SettingsPage() {
 
           <SettingsSection
             title="AI Assistant"
-            description="Find movies in plain English with CineGuide."
+            description="Find movies in plain English with Knox."
           >
             <AssistantSettings />
           </SettingsSection>

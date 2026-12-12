@@ -98,7 +98,7 @@ function AssistantSettings() {
         <div className="settings-row-content">
           <h3>Enable AI assistant</h3>
           <p>
-            Adds CineGuide, a chat assistant that finds movies in your library
+            Adds Knox, a chat assistant that finds movies in your library
             from plain-English requests. It is off by default.
           </p>
         </div>
@@ -121,7 +121,7 @@ function AssistantSettings() {
           <div className="settings-row-content">
             <h3>Groq API key</h3>
             <p>
-              CineGuide uses Groq to understand your requests. Create a free
+              Knox uses Groq to understand your requests. Create a free
               key at console.groq.com and paste it here.
             </p>
           </div>

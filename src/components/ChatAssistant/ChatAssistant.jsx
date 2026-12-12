@@ -12,7 +12,7 @@ import {
 import cineToast from "../CineToast/CineToast";
 import "./ChatAssistant.css";
 
-const ASSISTANT_NAME = "CineGuide";
+const ASSISTANT_NAME = "Knox";
 const MAX_MESSAGE_LENGTH = 500;
 const HISTORY_TURNS = 6;
 
@@ -46,9 +46,9 @@ function getGreeting() {
 }
 
 /**
- * CineGuide's emblem: a four-point star of light inside a gold ring.
+ * Knox's emblem: a four-point star of light inside a gold ring.
  */
-function CineGuideMark({ size = 40, thinking = false }) {
+function KnoxMark({ size = 40, thinking = false }) {
   const id = useId().replace(/:/g, "");
 
   return (
@@ -480,9 +480,9 @@ function ChatAssistant() {
         type="button"
         className="cineguide-launcher"
         onClick={() => setIsOpen(true)}
-        aria-label={`Ask ${ASSISTANT_NAME}, your film curator`}
+        aria-label={`Ask ${ASSISTANT_NAME}, your film companion`}
       >
-        <CineGuideMark size={56} />
+        <KnoxMark size={56} />
         <span className="cineguide-launcher-label">Ask {ASSISTANT_NAME}</span>
       </button>
     );
@@ -492,14 +492,14 @@ function ChatAssistant() {
     <aside
       className="cineguide"
       role="dialog"
-      aria-label={`${ASSISTANT_NAME}, your film curator`}
+      aria-label={`${ASSISTANT_NAME}, your film companion`}
     >
       <header className="cineguide-header">
-        <CineGuideMark size={42} thinking={isSending} />
+        <KnoxMark size={42} thinking={isSending} />
 
         <span className="cineguide-identity">
           <span className="cineguide-name">{ASSISTANT_NAME}</span>
-          <span className="cineguide-role">Your film curator</span>
+          <span className="cineguide-role">Your film companion</span>
         </span>
 
         <span className="cineguide-actions">
@@ -527,9 +527,9 @@ function ChatAssistant() {
       <div className="cineguide-messages" ref={listRef}>
         {messages.length === 0 && (
           <div className="cineguide-welcome">
-            <CineGuideMark size={64} />
+            <KnoxMark size={64} />
             <h2>{getGreeting()}.</h2>
-            <p>What would you like to watch tonight?</p>
+            <p>What would you like to watch tonight? Or just say hello.</p>
 
             <div className="cineguide-suggestions">
               {SUGGESTIONS.map((suggestion) => (
@@ -628,7 +628,7 @@ function ChatAssistant() {
             value={input}
             maxLength={MAX_MESSAGE_LENGTH}
             onChange={(event) => setInput(event.target.value)}
-            placeholder={`Ask ${ASSISTANT_NAME} for a movie…`}
+            placeholder={`Ask ${ASSISTANT_NAME} for a movie, or just chat…`}
             aria-label={`Message ${ASSISTANT_NAME}`}
             disabled={isSending}
           />
@@ -644,7 +644,7 @@ function ChatAssistant() {
         </div>
 
         <p className="cineguide-footnote">
-          Recommends only from your own library.
+          Movie picks come only from your own library.
         </p>
       </form>
     </aside>

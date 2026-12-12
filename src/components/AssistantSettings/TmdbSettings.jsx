@@ -8,7 +8,7 @@ import {
 import "./AssistantSettings.css";
 
 /**
- * TMDB API key, used when CineGuide imports a movie from this computer.
+ * TMDB API key, used when Knox imports a movie from this computer.
  * The key is write-only: the server only reports a masked hint.
  */
 function TmdbSettings() {
@@ -84,7 +84,7 @@ function TmdbSettings() {
       <div className="settings-row-content">
         <h3>TMDB API key</h3>
         <p>
-          Lets CineGuide import a movie from this computer: tell it where the
+          Lets Knox import a movie from this computer: tell it where the
           file is and which collection to use. It moves the file (it is not
           copied), then fetches the details, poster and cast from TMDB and
           writes the NFO file. Get a free key in your TMDB account settings
