@@ -7,7 +7,24 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
   "",
 );
 
-const MAX_TILES = 4;
+// The fan shows at most three posters; the lead movie also lights the
+// blurred backdrop behind them.
+const MAX_POSTERS = 3;
+
+// Where each poster sits in the fan, lead movie first. x and y are
+// percentages of the poster itself; r is degrees. "h" is the hover pose.
+const FAN = {
+  1: [{ x: 0, y: 0, r: 0, s: 1, xh: 0, rh: 0 }],
+  2: [
+    { x: -14, y: 0, r: -3, s: 1, xh: -22, rh: -5 },
+    { x: 46, y: 3, r: 6, s: 0.92, xh: 58, rh: 9 },
+  ],
+  3: [
+    { x: 0, y: 0, r: 0, s: 1, xh: 0, rh: 0 },
+    { x: -54, y: 4, r: -8, s: 0.9, xh: -66, rh: -11 },
+    { x: 54, y: 4, r: 8, s: 0.9, xh: 66, rh: 11 },
+  ],
+};
 
 function absoluteUrl(path) {
   if (!path) return "";
@@ -16,42 +33,55 @@ function absoluteUrl(path) {
   return `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
-/**
- * Image sources for one movie, best first: its backdrop, then its poster.
- */
-function sourcesFor(video) {
-  const sources = [];
+function posterUrl(video) {
+  if (!video.id) return "";
 
-  if (video.thumbnailUrl) {
-    sources.push(absoluteUrl(video.thumbnailUrl));
-  }
-
-  if (video.id) {
-    sources.push(
-      absoluteUrl(
-        `/api/v1/collections/poster?mediaItemId=${encodeURIComponent(video.id)}`,
-      ),
-    );
-  }
-
-  return sources;
+  return absoluteUrl(
+    `/api/v1/collections/poster?mediaItemId=${encodeURIComponent(video.id)}`,
+  );
 }
 
-function CoverTile({ sources, onExhausted }) {
-  const [index, setIndex] = useState(0);
+function backdropUrl(video) {
+  return video.thumbnailUrl ? absoluteUrl(video.thumbnailUrl) : "";
+}
+
+/** Best image first; empty entries are skipped. */
+function sourcesFor(video, order) {
+  return order.map((pick) => pick(video)).filter(Boolean);
+}
+
+const POSTER_FIRST = [posterUrl, backdropUrl];
+const BACKDROP_FIRST = [backdropUrl, posterUrl];
+
+/**
+ * One poster in the fan. A missing image falls back to the next source;
+ * when none work the cover drops this poster, so a broken file never shows
+ * a broken-image icon.
+ */
+function Poster({ sources, pose, index, onExhausted }) {
+  const [sourceIndex, setSourceIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
-  // A missing image falls back to the next source. When none work, the
-  // cover drops this tile, so a broken file never shows a broken-image icon.
-  const source = sources[index];
+  const source = sources[sourceIndex];
 
   if (!source) return null;
 
   return (
-    <span className="collection-cover-tile">
+    <span
+      className={`collection-cover-poster${loaded ? " is-loaded" : ""}`}
+      style={{
+        "--x0": `${pose.x}%`,
+        "--y": `${pose.y}%`,
+        "--r0": `${pose.r}deg`,
+        "--s": pose.s,
+        "--xh": `${pose.xh}%`,
+        "--rh": `${pose.rh}deg`,
+        "--delay": `${index * 110}ms`,
+        zIndex: 10 - index,
+      }}
+    >
       <img
         key={source}
-        className={loaded ? "is-loaded" : ""}
         src={source}
         alt=""
         loading="lazy"
@@ -60,10 +90,10 @@ function CoverTile({ sources, onExhausted }) {
         onError={() => {
           setLoaded(false);
 
-          if (index + 1 >= sources.length) {
+          if (sourceIndex + 1 >= sources.length) {
             onExhausted();
           } else {
-            setIndex(index + 1);
+            setSourceIndex(sourceIndex + 1);
           }
         }}
       />
@@ -71,14 +101,47 @@ function CoverTile({ sources, onExhausted }) {
   );
 }
 
+/** The lead movie, blurred and dimmed, glowing behind the fan. */
+function Ambient({ sources }) {
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  const source = sources[sourceIndex];
+
+  if (!source) return null;
+
+  return (
+    <img
+      key={source}
+      className={`collection-cover-ambient${loaded ? " is-loaded" : ""}`}
+      src={source}
+      alt=""
+      loading="lazy"
+      draggable="false"
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        setLoaded(false);
+        setSourceIndex(sourceIndex + 1);
+      }}
+    />
+  );
+}
+
 /**
- * A collage of up to four of a collection's movies, used as the cover of
- * its card. Decorative: the card's link carries the accessible name.
+ * The artwork of a collection card: a fan of up to three of the
+ * collection's posters over a blurred glow of the lead movie, with a
+ * caption (title, tagline) laid over the lower part of the art.
  *
- * Shows `children` (the collection icon) while loading, and when the
+ * The artwork is decorative; the card's link carries the accessible name.
+ * `children` (the collection icon) is shown while loading, and when the
  * collection has no movies or its movies cannot be listed.
  */
-function CollectionCover({ collectionId, isSyncing = false, children }) {
+function CollectionCover({
+  collectionId,
+  isSyncing = false,
+  caption = null,
+  children,
+}) {
   const [cover, setCover] = useState({ videos: [], total: 0 });
   const [failedIds, setFailedIds] = useState(() => new Set());
 
@@ -89,12 +152,12 @@ function CollectionCover({ collectionId, isSyncing = false, children }) {
 
     let cancelled = false;
 
-    getCollectionVideos(collectionId, { page: 0, size: MAX_TILES })
+    getCollectionVideos(collectionId, { page: 0, size: MAX_POSTERS })
       .then((page) => {
         if (cancelled) return;
 
         const videos = Array.isArray(page?.content)
-          ? page.content.slice(0, MAX_TILES)
+          ? page.content.slice(0, MAX_POSTERS)
           : [];
 
         setFailedIds(new Set());
@@ -118,39 +181,56 @@ function CollectionCover({ collectionId, isSyncing = false, children }) {
 
   const { total } = cover;
 
-  // Movies whose artwork cannot be loaded are left out of the mosaic.
+  // Movies whose artwork cannot be loaded are left out of the fan.
   const videos = cover.videos.filter(
-    (video) => !failedIds.has(video.id) && sourcesFor(video).length > 0,
+    (video) =>
+      !failedIds.has(video.id) && sourcesFor(video, POSTER_FIRST).length > 0,
   );
   const hasMovies = videos.length > 0;
+  const poses = FAN[videos.length] || [];
 
   return (
-    <div
-      className={`collection-cover${hasMovies ? ` has-${videos.length}` : ""}`}
-      aria-hidden="true"
-    >
-      {hasMovies ? (
-        <div className="collection-cover-grid">
-          {videos.map((video) => (
-            <CoverTile
-              key={video.id}
-              sources={sourcesFor(video)}
-              onExhausted={() =>
-                setFailedIds((current) => new Set(current).add(video.id))
-              }
+    <>
+      <div
+        className={`collection-cover${hasMovies ? "" : " is-empty"}`}
+        aria-hidden="true"
+      >
+        {hasMovies ? (
+          <>
+            <Ambient
+              key={videos[0].id}
+              sources={sourcesFor(videos[0], BACKDROP_FIRST)}
             />
-          ))}
-        </div>
-      ) : (
-        <div className="collection-cover-placeholder">{children}</div>
-      )}
 
-      {total > 0 && (
-        <span className="collection-cover-count">
-          {total} {total === 1 ? "movie" : "movies"}
-        </span>
-      )}
-    </div>
+            <div className="collection-cover-fan">
+              {videos.map((video, index) => (
+                <Poster
+                  key={video.id}
+                  index={index}
+                  pose={poses[index]}
+                  sources={sourcesFor(video, POSTER_FIRST)}
+                  onExhausted={() =>
+                    setFailedIds((current) => new Set(current).add(video.id))
+                  }
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="collection-cover-placeholder">{children}</div>
+        )}
+      </div>
+
+      <div className="collection-cover-caption">
+        {total > 0 && (
+          <span className="collection-cover-count">
+            {total} {total === 1 ? "movie" : "movies"}
+          </span>
+        )}
+
+        {caption}
+      </div>
+    </>
   );
 }
 
