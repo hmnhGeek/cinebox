@@ -1,0 +1,830 @@
+/* =========================================
+   CineBox — CineGuide, the film curator
+   ========================================= */
+
+.cineguide,
+.cineguide-launcher {
+  --cinebox-bg: #141413;
+  --cinebox-surface: #1c1b19;
+  --cinebox-surface-hover: #23221f;
+  --cinebox-border: #302e29;
+  --cinebox-gold: #c4a66a;
+  --cinebox-gold-light: #dec58e;
+  --cinebox-text: #f0eee8;
+  --cinebox-secondary: #a5a197;
+  --cinebox-muted: #77736a;
+  --cinebox-danger: #d9847c;
+}
+
+/* ---------- Emblem ---------- */
+
+.cineguide-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.cineguide-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cineguide-mark.is-thinking .cineguide-star {
+  animation: cineguide-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes cineguide-glow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8) rotate(45deg);
+  }
+}
+
+/* ---------- Floating launcher ---------- */
+
+.cineguide-launcher {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 1100;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0;
+
+  color: var(--cinebox-text);
+  background: none;
+  border: none;
+  border-radius: 999px;
+
+  cursor: pointer;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+  transition: transform 0.2s ease;
+}
+
+.cineguide-launcher:hover {
+  transform: translateY(-2px);
+}
+
+.cineguide-launcher:focus-visible {
+  outline: 2px solid var(--cinebox-gold);
+  outline-offset: 4px;
+}
+
+.cineguide-launcher-label {
+  position: absolute;
+  right: 66px;
+
+  padding: 8px 14px;
+
+  color: var(--cinebox-gold-light);
+  background: var(--cinebox-surface);
+  border: 1px solid var(--cinebox-border);
+  border-radius: 999px;
+
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cineguide-launcher:hover .cineguide-launcher-label,
+.cineguide-launcher:focus-visible .cineguide-launcher-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ---------- Panel ---------- */
+
+.cineguide {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 1100;
+
+  width: min(420px, calc(100vw - 32px));
+  height: min(680px, calc(100vh - 108px));
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  color: var(--cinebox-text);
+  background: linear-gradient(180deg, #1a1917 0%, #141413 48%);
+  border: 1px solid var(--cinebox-border);
+  border-radius: 16px;
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(196, 166, 106, 0.05);
+
+  animation: cineguide-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes cineguide-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cineguide-header {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding: 16px 18px;
+}
+
+.cineguide-header::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  left: 18px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(196, 166, 106, 0.5),
+    transparent
+  );
+}
+
+.cineguide-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cineguide-name {
+  color: var(--cinebox-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.cineguide-role {
+  color: var(--cinebox-gold);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cineguide-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cineguide-text-button,
+.cineguide-icon-button {
+  color: var(--cinebox-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 12.5px;
+
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.cineguide-text-button {
+  padding: 6px 10px;
+}
+
+.cineguide-icon-button {
+  display: inline-flex;
+  padding: 7px;
+}
+
+.cineguide-text-button:hover,
+.cineguide-icon-button:hover {
+  color: var(--cinebox-gold-light);
+  background: var(--cinebox-surface-hover);
+}
+
+.cineguide-text-button:focus-visible,
+.cineguide-icon-button:focus-visible,
+.cineguide-suggestions button:focus-visible,
+.cineguide-result:focus-visible,
+.cineguide-send:focus-visible {
+  outline: 2px solid var(--cinebox-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Conversation ---------- */
+
+.cineguide-messages {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding: 20px 18px;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--cinebox-border) transparent;
+}
+
+.cineguide-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin: auto 0;
+  padding: 6px 6px 14px;
+
+  text-align: center;
+}
+
+.cineguide-welcome .cineguide-mark {
+  margin-bottom: 18px;
+  filter: drop-shadow(0 0 18px rgba(196, 166, 106, 0.22));
+}
+
+.cineguide-welcome h2 {
+  margin: 0;
+
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cineguide-welcome p {
+  margin: 8px 0 0;
+
+  color: var(--cinebox-secondary);
+  font-size: 14px;
+}
+
+.cineguide-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 24px;
+}
+
+.cineguide-suggestions button {
+  padding: 8px 14px;
+
+  color: var(--cinebox-gold-light);
+  background: transparent;
+  border: 1px solid rgba(196, 166, 106, 0.35);
+  border-radius: 999px;
+
+  font: inherit;
+  font-size: 12.5px;
+
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.cineguide-suggestions button:hover:not(:disabled) {
+  background: rgba(196, 166, 106, 0.1);
+  border-color: var(--cinebox-gold);
+}
+
+.cineguide-message {
+  max-width: 92%;
+
+  font-size: 14px;
+  line-height: 1.55;
+
+  animation: cineguide-message-in 0.22s ease-out;
+}
+
+@keyframes cineguide-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cineguide-message p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cineguide-message-user {
+  align-self: flex-end;
+
+  padding: 10px 14px;
+
+  color: var(--cinebox-text);
+  background: rgba(196, 166, 106, 0.1);
+  border: 1px solid rgba(196, 166, 106, 0.28);
+  border-radius: 14px 14px 3px 14px;
+}
+
+.cineguide-message-assistant {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 100%;
+
+  padding-left: 14px;
+  border-left: 1px solid rgba(196, 166, 106, 0.45);
+}
+
+.cineguide-typing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.cineguide-typing span {
+  width: 6px;
+  height: 6px;
+
+  background: var(--cinebox-gold);
+  border-radius: 50%;
+
+  animation: cineguide-dot 1.2s ease-in-out infinite;
+}
+
+.cineguide-typing span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.cineguide-typing span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes cineguide-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Recommendations ---------- */
+
+.cineguide-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cineguide-result {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  width: 100%;
+  padding: 8px 12px 8px 8px;
+
+  color: inherit;
+  background: var(--cinebox-surface);
+  border: 1px solid var(--cinebox-border);
+  border-radius: 10px;
+
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cineguide-result:hover {
+  background: var(--cinebox-surface-hover);
+  border-color: rgba(196, 166, 106, 0.55);
+}
+
+.cineguide-result-thumb {
+  flex: 0 0 104px;
+  width: 104px;
+  aspect-ratio: 16 / 9;
+
+  overflow: hidden;
+  background: #0d0d0c;
+  border-radius: 6px;
+}
+
+.cineguide-result-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  transition: transform 0.4s ease;
+}
+
+.cineguide-result:hover .cineguide-result-thumb img {
+  transform: scale(1.05);
+}
+
+.cineguide-result-body {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cineguide-result-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.cineguide-result-year {
+  color: var(--cinebox-gold);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.cineguide-result-reason {
+  color: var(--cinebox-secondary);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.cineguide-result-arrow {
+  flex-shrink: 0;
+
+  color: var(--cinebox-muted);
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cineguide-result:hover .cineguide-result-arrow {
+  color: var(--cinebox-gold);
+  transform: translateX(2px);
+}
+
+.cineguide-error {
+  padding: 11px 14px;
+
+  color: var(--cinebox-danger);
+  background: rgba(217, 132, 124, 0.07);
+  border: 1px solid rgba(217, 132, 124, 0.28);
+  border-radius: 10px;
+
+  font-size: 13px;
+}
+
+/* ---------- Composer ---------- */
+
+.cineguide-form {
+  padding: 4px 18px 14px;
+}
+
+.cineguide-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 6px 6px 16px;
+
+  background: var(--cinebox-surface);
+  border: 1px solid var(--cinebox-border);
+  border-radius: 999px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cineguide-input-wrap:focus-within {
+  border-color: rgba(196, 166, 106, 0.7);
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.1);
+}
+
+.cineguide-input-wrap input {
+  flex: 1;
+  min-width: 0;
+
+  padding: 7px 0;
+
+  color: var(--cinebox-text);
+  background: transparent;
+  border: none;
+  outline: none;
+
+  font: inherit;
+  font-size: 14px;
+}
+
+.cineguide-input-wrap input::placeholder {
+  color: var(--cinebox-muted);
+}
+
+.cineguide-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  color: #17140e;
+  background: linear-gradient(135deg, #e2cca4, #b8975a);
+  border: none;
+  border-radius: 50%;
+
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.cineguide-send:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.cineguide-send:disabled {
+  color: var(--cinebox-muted);
+  background: var(--cinebox-surface-hover);
+  cursor: not-allowed;
+}
+
+.cineguide-footnote {
+  margin: 9px 0 0;
+
+  color: var(--cinebox-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 700px) {
+  .cineguide {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+
+  .cineguide-launcher {
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .cineguide-launcher-label {
+    display: none;
+  }
+
+  .cineguide-result-thumb {
+    flex-basis: 88px;
+    width: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cineguide,
+  .cineguide-message,
+  .cineguide-typing span,
+  .cineguide-mark.is-thinking .cineguide-star {
+    animation: none;
+  }
+
+  .cineguide-launcher,
+  .cineguide-launcher-label,
+  .cineguide-text-button,
+  .cineguide-icon-button,
+  .cineguide-suggestions button,
+  .cineguide-result,
+  .cineguide-result-thumb img,
+  .cineguide-result-arrow,
+  .cineguide-input-wrap,
+  .cineguide-send {
+    transition: none;
+  }
+}
+
+/* ---------- Clarification choices ---------- */
+
+.cineguide-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cineguide-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 8px 14px 8px 8px;
+
+  color: inherit;
+  background: var(--cinebox-surface);
+  border: 1px solid var(--cinebox-border);
+  border-radius: 999px;
+
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cineguide-option:hover:not(:disabled) {
+  background: var(--cinebox-surface-hover);
+  border-color: rgba(196, 166, 106, 0.55);
+}
+
+.cineguide-option:focus-visible {
+  outline: 2px solid var(--cinebox-gold);
+  outline-offset: 2px;
+}
+
+.cineguide-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cineguide-option-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+
+  overflow: hidden;
+
+  color: var(--cinebox-gold-light);
+  background: #0d0d0c;
+  border: 1px solid rgba(196, 166, 106, 0.4);
+  border-radius: 50%;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cineguide-option-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cineguide-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cineguide-option-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cineguide-option-count {
+  color: var(--cinebox-gold);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cineguide-option {
+    transition: none;
+  }
+}
+
+/* ---------- Match confidence (when identifying a movie) ---------- */
+
+.cineguide-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cineguide-confidence {
+  padding: 1px 8px;
+
+  border: 1px solid currentColor;
+  border-radius: 999px;
+
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cineguide-confidence.is-high {
+  color: var(--cinebox-gold-light);
+  background: rgba(196, 166, 106, 0.12);
+}
+
+.cineguide-confidence.is-medium {
+  color: var(--cinebox-gold);
+}
+
+.cineguide-confidence.is-low {
+  color: var(--cinebox-muted);
+}
+
+/* ---------- Importing a movie from the user's computer ---------- */
+
+.cineguide-typing-label {
+  margin-left: 6px;
+
+  color: var(--cinebox-muted);
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.cineguide-import {
+  margin-top: 4px;
+}
+
+.cineguide-import-heading {
+  margin: 0;
+
+  color: var(--cinebox-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.cineguide-import-heading strong {
+  color: var(--cinebox-gold-light);
+  font-weight: 500;
+}
+
+.cineguide-import-option {
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.cineguide-import-option .cineguide-option-count {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  line-height: 1.4;
+}
+
+.cineguide-import-cancel {
+  margin-top: 10px;
+  padding-left: 0;
+}

@@ -163,6 +163,7 @@ function VideoPage() {
   const lastPlaybackTimeRef = useRef(0);
   const playbackDurationRef = useRef(0);
   const technicalInfoPreferenceAppliedRef = useRef(false);
+  const autoPlayHandledRef = useRef(null);
 
   const [videoMetadata, setVideoMetadata] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -317,6 +318,40 @@ function VideoPage() {
     setPlayError("");
     setIsPlayerOpen(true);
   }, [playbackProgressLoading]);
+
+  // Starts playback automatically when another part of the app (such as
+  // the assistant) opens this page with `state: { autoPlay: true }`.
+  // It waits for the saved position, so playback resumes where it left off.
+  useEffect(() => {
+    if (location.state?.autoPlay !== true) return undefined;
+    if (!mediaItemId || loading || !videoMetadata) return undefined;
+    if (playbackProgressLoading) return undefined;
+    if (autoPlayHandledRef.current === mediaItemId) return undefined;
+
+    autoPlayHandledRef.current = mediaItemId;
+
+    const timer = setTimeout(() => {
+      setPlayError("");
+      setIsPlayerOpen(true);
+
+      // Clear the flag so a refresh or Back does not restart playback.
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: { ...location.state, autoPlay: false },
+      });
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [
+    location.state,
+    location.pathname,
+    location.search,
+    mediaItemId,
+    loading,
+    videoMetadata,
+    playbackProgressLoading,
+    navigate,
+  ]);
 
   const handleClosePlayer = useCallback(async () => {
     await savePlaybackProgress({

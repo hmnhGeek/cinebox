@@ -12,6 +12,7 @@ import { ActorsFilterProvider } from "./context/ActorsFilterContext";
 import { Toaster } from "react-hot-toast";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import ActorsPage from "./pages/ActorsPage/ActorsPage";
+import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
 function App() {
   return (
@@ -56,6 +57,8 @@ function App() {
 
               <Route path="/settings" element={<SettingsPage />} />
             </Routes>
+
+            <ChatAssistant />
           </ActorsFilterProvider>
         </BrowserRouter>
       </SettingsProvider>

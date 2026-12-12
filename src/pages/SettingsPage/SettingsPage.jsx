@@ -1,6 +1,7 @@
 import { useState } from "react";
 import cineToast from "../../components/CineToast/CineToast";
 import { useSettings } from "../../context/SettingsContext";
+import AssistantSettings from "../../components/AssistantSettings/AssistantSettings";
 import "./SettingsPage.css";
 
 function SettingRow({ title, description, checked, disabled, onChange }) {
@@ -209,6 +210,13 @@ function SettingsPage() {
                 handleSettingChange("library.expandTechnicalInfo", value)
               }
             />
+          </SettingsSection>
+
+          <SettingsSection
+            title="AI Assistant"
+            description="Find movies in plain English with Knox."
+          >
+            <AssistantSettings />
           </SettingsSection>
         </div>
       </div>
