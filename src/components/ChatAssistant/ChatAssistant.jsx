@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUp, ChevronRight, X } from "lucide-react";
 import {
+  ASSISTANT_CONFIG_CHANGED_EVENT,
   getAssistantStatus,
   resolveAssistantImageUrl,
   sendAssistantActorChoice,
@@ -182,13 +183,34 @@ function ChatAssistant() {
   // The assistant is optional: it only appears when the backend reports
   // that an AI provider key is configured.
   useEffect(() => {
-    const controller = new AbortController();
+    let controller = new AbortController();
 
-    getAssistantStatus({ signal: controller.signal })
-      .then(setIsEnabled)
-      .catch(() => setIsEnabled(false));
+    function refreshStatus() {
+      controller.abort();
+      controller = new AbortController();
 
-    return () => controller.abort();
+      getAssistantStatus({ signal: controller.signal })
+        .then((enabled) => {
+          setIsEnabled(enabled);
+
+          // Switching the assistant off also closes an open panel.
+          if (!enabled) setIsOpen(false);
+        })
+        .catch((error) => {
+          if (error?.name !== "AbortError") setIsEnabled(false);
+        });
+    }
+
+    refreshStatus();
+    window.addEventListener(ASSISTANT_CONFIG_CHANGED_EVENT, refreshStatus);
+
+    return () => {
+      controller.abort();
+      window.removeEventListener(
+        ASSISTANT_CONFIG_CHANGED_EVENT,
+        refreshStatus,
+      );
+    };
   }, []);
 
   useEffect(() => {

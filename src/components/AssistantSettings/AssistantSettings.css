@@ -1,0 +1,113 @@
+.assistant-settings-key {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  padding: 18px 0 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.assistant-settings-status {
+  margin: 0;
+
+  color: #a5a197;
+  font-size: 13px;
+}
+
+.assistant-settings-status.is-ready {
+  color: #dec58e;
+}
+
+.assistant-settings-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.assistant-settings-form input {
+  flex: 1 1 260px;
+  min-width: 0;
+
+  padding: 11px 14px;
+
+  color: #f0eee8;
+  background: #1c1b19;
+  border: 1px solid #302e29;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 14px;
+}
+
+.assistant-settings-form input::placeholder {
+  color: #77736a;
+}
+
+.assistant-settings-form input:focus {
+  outline: none;
+  border-color: rgba(196, 166, 106, 0.7);
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.1);
+}
+
+.assistant-settings-button {
+  padding: 10px 16px;
+
+  color: #a5a197;
+  background: transparent;
+  border: 1px solid #35332e;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.assistant-settings-button:hover:not(:disabled) {
+  color: #dec58e;
+  border-color: rgba(196, 166, 106, 0.55);
+}
+
+.assistant-settings-button.is-primary {
+  color: #17140e;
+  background: linear-gradient(135deg, #e2cca4, #b8975a);
+  border-color: transparent;
+}
+
+.assistant-settings-button.is-primary:hover:not(:disabled) {
+  color: #17140e;
+  filter: brightness(1.08);
+}
+
+.assistant-settings-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.assistant-settings-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.assistant-settings-note {
+  margin: 0;
+
+  color: #77736a;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.assistant-settings-note.is-error {
+  color: #d9847c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-settings-button {
+    transition: none;
+  }
+}

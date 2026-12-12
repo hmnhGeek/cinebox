@@ -88,6 +88,73 @@ export function sendAssistantActorChoice(
   );
 }
 
+// Fired after the assistant's configuration changes, so the floating
+// assistant can show or hide itself without a page reload.
+export const ASSISTANT_CONFIG_CHANGED_EVENT = "cinebox:assistant-config-changed";
+
+function notifyConfigChanged() {
+  window.dispatchEvent(new Event(ASSISTANT_CONFIG_CHANGED_EVENT));
+}
+
+async function configRequest(path, options = {}) {
+  let response;
+
+  try {
+    response = await fetch(`${ASSISTANT_URL}/config${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+
+    throw new AssistantError("Unable to reach CineBox.", 0);
+  }
+
+  if (!response.ok) {
+    let message = "Couldn't save the assistant settings. Please try again.";
+
+    try {
+      const data = await response.json();
+      if (response.status === 400 && typeof data?.message === "string") {
+        message = data.message;
+      }
+    } catch {
+      // Keep the generic message.
+    }
+
+    throw new AssistantError(message, response.status);
+  }
+
+  return response.json();
+}
+
+// The API key is never returned by the server, only a masked hint.
+export function getAssistantConfig({ signal } = {}) {
+  return configRequest("", { signal });
+}
+
+export async function updateAssistantConfig({ enabled, apiKey } = {}) {
+  const body = {};
+
+  if (typeof enabled === "boolean") body.enabled = enabled;
+  if (typeof apiKey === "string") body.apiKey = apiKey;
+
+  const config = await configRequest("", {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+
+  notifyConfigChanged();
+  return config;
+}
+
+export async function clearAssistantApiKey() {
+  const config = await configRequest("/api-key", { method: "DELETE" });
+
+  notifyConfigChanged();
+  return config;
+}
+
 export function resolveAssistantImageUrl(url) {
   if (!url) return "";
   if (/^https?:\/\//i.test(url)) return url;
