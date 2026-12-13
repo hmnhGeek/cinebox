@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-13
+
 ### Added
 - A "Library maintenance" section in Settings: create missing previews for every collection at once, create previews automatically after each sync, and create them faster (two at a time).
 - A Tasks menu at the right end of the navbar (after the search box), with a "Manage in Settings" link. It lists the collections whose movies still lack a hover preview, starts creation with one click, shows live progress with the movie being processed, and is the one place to stop a job or review failures. A gold dot marks that something needs attention and a spinner shows a running job. It becomes a full-width sheet on phones.
