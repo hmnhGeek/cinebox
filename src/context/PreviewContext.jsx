@@ -9,9 +9,10 @@ import {
 } from "react";
 import {
   cancelPreviewGeneration,
-  getPreviewStatus,
+  getAllPreviewStatuses,
   startPreviewGeneration,
 } from "../service/previewApi";
+import { getAllCollections } from "../service/collectionApi";
 import cineToast from "../components/CineToast/CineToast";
 
 const POLL_INTERVAL_MS = 1000;
@@ -21,23 +22,25 @@ const PreviewContext = createContext(null);
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /**
- * Keeps the preview status of every collection that is being watched.
+ * Keeps the preview status of every collection.
  *
- * The server owns the job, so progress survives navigation and reloads.
- * This provider polls while a job is active and announces when it ends,
- * even if the user has moved to another page.
+ * The server owns the jobs, so progress survives navigation and reloads.
+ * One request refreshes all collections; it repeats every second only while
+ * a job is active, and announces when a job ends on any page.
  */
 export function PreviewProvider({ children }) {
   const [statusById, setStatusById] = useState({});
-  const [errorById, setErrorById] = useState({});
+  const [titleById, setTitleById] = useState({});
+  const [loaded, setLoaded] = useState(false);
+  const [unreachable, setUnreachable] = useState(false);
 
-  const timersRef = useRef(new Map());
+  const timerRef = useRef(null);
   const wasActiveRef = useRef(new Map());
-  const titlesRef = useRef(new Map());
-  const pollRef = useRef(() => {});
+  const titlesRef = useRef({});
+  const refreshRef = useRef(() => {});
 
   const announceFinish = useCallback((id, status) => {
-    const title = titlesRef.current.get(id);
+    const title = titlesRef.current[id];
     const name = title ? ` for “${title}”` : "";
     const created = plural(status.created, "preview");
 
@@ -65,133 +68,144 @@ export function PreviewProvider({ children }) {
     }
   }, []);
 
-  const applyStatus = useCallback(
-    (id, status) => {
-      setStatusById((previous) => ({ ...previous, [id]: status }));
-      setErrorById((previous) =>
-        previous[id] ? { ...previous, [id]: null } : previous,
-      );
+  const loadTitles = useCallback(async () => {
+    try {
+      const collections = await getAllCollections();
+      const next = {};
 
-      const wasActive = wasActiveRef.current.get(id) === true;
-      wasActiveRef.current.set(id, Boolean(status.active));
+      (Array.isArray(collections) ? collections : []).forEach((item) => {
+        next[String(item.id)] = item.title;
+      });
 
-      if (status.active) {
-        pollRef.current(id);
-      } else if (wasActive) {
-        announceFinish(id, status);
-      }
+      titlesRef.current = next;
+      setTitleById(next);
+    } catch {
+      // Titles are cosmetic; the menu falls back to a generic name.
+    }
+  }, []);
+
+  const applyAll = useCallback(
+    (list) => {
+      const next = {};
+      let anyActive = false;
+
+      list.forEach((status) => {
+        const id = String(status.collectionId);
+        next[id] = status;
+
+        const wasActive = wasActiveRef.current.get(id) === true;
+        wasActiveRef.current.set(id, Boolean(status.active));
+
+        if (status.active) {
+          anyActive = true;
+        } else if (wasActive) {
+          announceFinish(id, status);
+        }
+      });
+
+      setStatusById(next);
+      setLoaded(true);
+      setUnreachable(false);
+
+      window.clearTimeout(timerRef.current);
+      timerRef.current = anyActive
+        ? window.setTimeout(() => refreshRef.current(), POLL_INTERVAL_MS)
+        : null;
     },
     [announceFinish],
   );
 
-  const poll = useCallback(
-    (id) => {
-      if (timersRef.current.has(id)) return;
+  const refresh = useCallback(async () => {
+    try {
+      const list = await getAllPreviewStatuses();
+      applyAll(Array.isArray(list) ? list : []);
+    } catch {
+      setUnreachable(true);
 
-      const tick = async () => {
-        let keepGoing = true;
-
-        // This timer has fired; a new one is scheduled below if needed.
-        timersRef.current.delete(id);
-
-        try {
-          const status = await getPreviewStatus(id);
-          keepGoing = Boolean(status.active);
-          applyStatus(id, status);
-        } catch {
-          // A short network problem should not stop the progress display.
-        }
-
-        if (keepGoing && !timersRef.current.has(id)) {
-          timersRef.current.set(id, window.setTimeout(tick, POLL_INTERVAL_MS));
-        }
-      };
-
-      timersRef.current.set(id, window.setTimeout(tick, POLL_INTERVAL_MS));
-    },
-    [applyStatus],
-  );
+      // Keep trying quietly while a job was running.
+      if ([...wasActiveRef.current.values()].some(Boolean)) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = window.setTimeout(
+          () => refreshRef.current(),
+          POLL_INTERVAL_MS * 3,
+        );
+      }
+    }
+  }, [applyAll]);
 
   useEffect(() => {
-    pollRef.current = poll;
-  }, [poll]);
+    refreshRef.current = refresh;
+  }, [refresh]);
 
   useEffect(() => {
-    const timers = timersRef.current;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshRef.current();
+    };
+
+    // Initial load: the server may already be working on previews.
+    const first = window.setTimeout(() => {
+      loadTitles();
+      refreshRef.current();
+    }, 0);
+
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers.clear();
+      window.clearTimeout(first);
+      window.clearTimeout(timerRef.current);
+      document.removeEventListener("visibilitychange", onVisible);
     };
+  }, [loadTitles]);
+
+  const start = useCallback(async (collectionId) => {
+    const id = String(collectionId);
+
+    try {
+      const status = await startPreviewGeneration(id);
+
+      if (!status.active && status.toCreate === 0) {
+        cineToast.info("Every movie already has a preview.", {
+          title: "Nothing to create",
+        });
+      }
+    } catch (error) {
+      cineToast.error(error.message, { title: "Previews not started" });
+    }
+
+    await refreshRef.current();
   }, []);
 
-  const refresh = useCallback(
-    async (collectionId) => {
-      const id = String(collectionId);
+  const cancel = useCallback(async (collectionId) => {
+    try {
+      await cancelPreviewGeneration(String(collectionId));
+    } catch (error) {
+      cineToast.error(error.message, { title: "Could not stop previews" });
+    }
 
-      try {
-        const status = await getPreviewStatus(id);
-        applyStatus(id, status);
-        return status;
-      } catch (error) {
-        setErrorById((previous) => ({
-          ...previous,
-          [id]: error.message || "Preview status is unavailable.",
-        }));
-        return null;
-      }
-    },
-    [applyStatus],
-  );
-
-  const start = useCallback(
-    async (collectionId, title) => {
-      const id = String(collectionId);
-      if (title) titlesRef.current.set(id, title);
-
-      try {
-        const status = await startPreviewGeneration(id);
-
-        if (!status.active && status.toCreate === 0) {
-          cineToast.info("Every movie already has a preview.", {
-            title: "Nothing to create",
-          });
-        }
-
-        applyStatus(id, status);
-        return status;
-      } catch (error) {
-        if (error.body?.state) {
-          applyStatus(id, error.body);
-        } else {
-          cineToast.error(error.message, { title: "Previews not started" });
-        }
-        return null;
-      }
-    },
-    [applyStatus],
-  );
-
-  const cancel = useCallback(
-    async (collectionId) => {
-      const id = String(collectionId);
-
-      try {
-        const status = await cancelPreviewGeneration(id);
-        applyStatus(id, status);
-        pollRef.current(id);
-        return status;
-      } catch (error) {
-        cineToast.error(error.message, { title: "Could not stop previews" });
-        return null;
-      }
-    },
-    [applyStatus],
-  );
+    await refreshRef.current();
+  }, []);
 
   const value = useMemo(
-    () => ({ statusById, errorById, refresh, start, cancel }),
-    [statusById, errorById, refresh, start, cancel],
+    () => ({
+      statusById,
+      titleById,
+      loaded,
+      unreachable,
+      refresh,
+      loadTitles,
+      start,
+      cancel,
+    }),
+    [
+      statusById,
+      titleById,
+      loaded,
+      unreachable,
+      refresh,
+      loadTitles,
+      start,
+      cancel,
+    ],
   );
 
   return (
@@ -199,37 +213,78 @@ export function PreviewProvider({ children }) {
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
-export function usePreviews(collectionId) {
+function usePreviewContext() {
   const context = useContext(PreviewContext);
 
   if (!context) {
-    throw new Error("usePreviews must be used inside PreviewProvider.");
+    throw new Error("Preview hooks must be used inside PreviewProvider.");
   }
 
-  const { statusById, errorById, refresh, start, cancel } = context;
-  const id = collectionId ? String(collectionId) : null;
+  return context;
+}
 
-  useEffect(() => {
-    if (!id) return undefined;
+/** Everything the Tasks menu needs. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePreviewTasks() {
+  const context = usePreviewContext();
+  const { statusById, titleById } = context;
 
-    refresh(id);
+  return useMemo(() => {
+    const tasks = Object.values(statusById)
+      .map((status) => ({
+        ...status,
+        title: titleById[String(status.collectionId)] || "Collection",
+      }))
+      .filter(
+        (task) =>
+          task.state !== "UNAVAILABLE" &&
+          (task.active || task.missing > 0 || task.failed > 0),
+      )
+      .sort((a, b) => {
+        if (a.active !== b.active) return a.active ? -1 : 1;
+        return a.title.localeCompare(b.title);
+      });
 
-    // Come back to a fresh picture after the tab was in the background.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") refresh(id);
+    const activeCount = tasks.filter((task) => task.active).length;
+    const needsAttention = tasks.filter(
+      (task) =>
+        !task.active && task.state !== "UNAVAILABLE" && task.missing > 0,
+    ).length;
+
+    return {
+      tasks,
+      activeCount,
+      needsAttention,
+      loaded: context.loaded,
+      unreachable: context.unreachable,
+      refresh: context.refresh,
+      loadTitles: context.loadTitles,
+      start: context.start,
+      cancel: context.cancel,
     };
+  }, [statusById, titleById, context]);
+}
 
-    document.addEventListener("visibilitychange", onVisible);
+/**
+ * What is happening to one movie: "creating" with a percentage, "queued",
+ * or null. Movies that are not part of a running job report null.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePreviewItem(collectionId, mediaItemId) {
+  const { statusById } = usePreviewContext();
+  const status = collectionId ? statusById[String(collectionId)] : null;
 
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [id, refresh]);
+  if (!status || !status.active || !mediaItemId) return null;
 
-  return {
-    status: id ? (statusById[id] ?? null) : null,
-    error: id ? (errorById[id] ?? null) : null,
-    refresh: () => id && refresh(id),
-    start: (title) => id && start(id, title),
-    cancel: () => id && cancel(id),
-  };
+  const running = status.running.find(
+    (item) => String(item.mediaItemId) === String(mediaItemId),
+  );
+
+  if (running) return { phase: "creating", percent: running.percent };
+
+  if (status.queuedIds.includes(String(mediaItemId))) {
+    return { phase: "queued", percent: 0 };
+  }
+
+  return null;
 }

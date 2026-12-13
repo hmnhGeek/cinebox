@@ -72,6 +72,7 @@ function VideoGrid({ videos, collectionId, returnTo }) {
             thumbnailUrl={thumbnailUrl}
             fallbackThumbnailUrl={libhero}
             previewUrl={previewUrl}
+            collectionId={collectionId || video.collectionId}
             handleClick={handleVideoClick}
           />
         );

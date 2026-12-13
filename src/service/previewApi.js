@@ -53,3 +53,23 @@ export const startPreviewGeneration = (collectionId) =>
 /** Stops the running job. Previews already created are kept. */
 export const cancelPreviewGeneration = (collectionId) =>
   request(collectionId, "/cancel", { method: "POST" });
+
+/** Status of every collection, for the Tasks menu. */
+export const getAllPreviewStatuses = async () => {
+  let response;
+
+  try {
+    response = await fetch(API_BASE_URL + "/previews");
+  } catch {
+    throw new PreviewApiError("CineBox could not be reached.", 0);
+  }
+
+  if (!response.ok) {
+    throw new PreviewApiError(
+      "Preview status is unavailable.",
+      response.status,
+    );
+  }
+
+  return response.json();
+};

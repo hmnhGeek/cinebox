@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
+import TasksMenu from "../TasksMenu/TasksMenu";
 import "./Header.css";
 import logo from "../../assets/logo.png";
 import libhero from "../../assets/libhero.jpg";
@@ -325,6 +326,8 @@ function Header() {
           <Settings2 size={17} aria-hidden="true" />
           <span>Settings</span>
         </button>
+
+        <TasksMenu />
       </nav>
 
       <div className="header-search" ref={searchRef}>
