@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="src/assets/logo.png" alt="CineBox" width="320">
+</p>
+
 # CineBox
 
 CineBox is a personal, self-hosted movie library with a cinematic black-and-gold interface. This repository is the web interface (React and Vite). It talks to the backend in [cinebox-server](https://github.com/hmnhGeek/cinebox-server).

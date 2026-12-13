@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ### Added
 - MIT `LICENSE`.
+- The CineBox wordmark at the top of the README.
 - A project `README.md` replacing the Vite template, and an `.env.example`.
 
 ### Changed
