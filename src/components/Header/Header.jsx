@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
+import TasksMenu from "../TasksMenu/TasksMenu";
 import "./Header.css";
 import logo from "../../assets/logo.png";
 import libhero from "../../assets/libhero.jpg";
@@ -550,6 +551,8 @@ function Header() {
           </div>
         )}
       </div>
+
+      <TasksMenu />
 
       <div className="header-actions" aria-hidden="true" />
     </header>

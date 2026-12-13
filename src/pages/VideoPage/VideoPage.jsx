@@ -12,6 +12,7 @@ import {
   markPlaybackCompleted,
 } from "../../service/playbackApi";
 import VideoPlayer from "../../components/VideoPlayer/VideoPlayer";
+import PreviewBadge from "../../components/PreviewBadge/PreviewBadge";
 import MovieGallery from "../../components/MovieGallery/MovieGallery";
 import { useSettings } from "../../context/SettingsContext";
 import "./VideoPage.css";
@@ -967,6 +968,12 @@ function VideoPage() {
               {metadata.mpaa && <span>{metadata.mpaa}</span>}
               {metadata.language && <span>{metadata.language}</span>}
             </div>
+
+            <PreviewBadge
+              collectionId={collectionId}
+              mediaItemId={mediaItemId}
+              variant="page"
+            />
 
             {genres.length > 0 && (
               <div className="hero-genres">

@@ -8,7 +8,6 @@ import React, {
 
 import {
   syncCollection,
-  getPreviewProgress,
   getSyncStatus,
 } from "../service/collectionApi";
 
@@ -133,28 +132,6 @@ export const SyncProvider = ({ children }) => {
             }
 
             return;
-          }
-
-          if (ACTIVE_STATUSES.includes(status)) {
-            const result = (await getPreviewProgress()) ?? {};
-
-            setHasReceivedProgressByCollection((prev) => ({
-              ...prev,
-              [key]: true,
-            }));
-
-            // Preserve your current progress-key convention.
-            const collectionProgress = Object.fromEntries(
-              Object.entries(result).filter(([path]) => path.includes(key)),
-            );
-
-            // Don't erase the previous progress during an empty response.
-            if (Object.keys(collectionProgress).length > 0) {
-              setSyncProgressByCollection((prev) => ({
-                ...prev,
-                [key]: collectionProgress,
-              }));
-            }
           }
         } catch (err) {
           console.error(`Failed to poll collection ${key}:`, err);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PreviewBadge from "../PreviewBadge/PreviewBadge";
 import "./VideoCard.css";
 
 function VideoCard({
@@ -6,6 +7,7 @@ function VideoCard({
   thumbnailUrl,
   fallbackThumbnailUrl,
   previewUrl,
+  collectionId,
   handleClick,
 }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -45,6 +47,8 @@ function VideoCard({
           alt={video.title}
           onError={handleThumbnailError}
         />
+
+        <PreviewBadge collectionId={collectionId} mediaItemId={video.id} />
 
         {isHovered && (
           <video

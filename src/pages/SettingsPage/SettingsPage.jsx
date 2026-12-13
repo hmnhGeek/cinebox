@@ -2,6 +2,7 @@ import { useState } from "react";
 import cineToast from "../../components/CineToast/CineToast";
 import { useSettings } from "../../context/SettingsContext";
 import AssistantSettings from "../../components/AssistantSettings/AssistantSettings";
+import { usePreviewTasks } from "../../context/PreviewContext";
 import "./SettingsPage.css";
 
 function SettingRow({ title, description, checked, disabled, onChange }) {
@@ -22,6 +23,49 @@ function SettingRow({ title, description, checked, disabled, onChange }) {
         onClick={() => onChange(!checked)}
       >
         <span className="settings-switch-thumb" />
+      </button>
+    </div>
+  );
+}
+
+function PreviewMaintenanceRow() {
+  const { tasks, activeCount, startAll } = usePreviewTasks();
+  const [busy, setBusy] = useState(false);
+
+  const waiting = tasks.filter((task) => !task.active && task.missing > 0);
+  const missing = waiting.reduce((total, task) => total + task.missing, 0);
+
+  let description;
+
+  if (activeCount > 0) {
+    description =
+      "Previews are being created now. Follow or stop them from the Tasks menu in the navigation bar.";
+  } else if (missing === 0) {
+    description = "Every movie in your available collections has a preview.";
+  } else {
+    description = `${missing} ${missing === 1 ? "movie" : "movies"} in ${waiting.length} ${waiting.length === 1 ? "collection" : "collections"} still ${missing === 1 ? "has" : "have"} no hover preview.`;
+  }
+
+  const run = async () => {
+    setBusy(true);
+    await startAll();
+    setBusy(false);
+  };
+
+  return (
+    <div className="settings-row">
+      <div className="settings-row-content">
+        <h3>Create missing previews</h3>
+        <p>{description}</p>
+      </div>
+
+      <button
+        type="button"
+        className="settings-action-button"
+        onClick={run}
+        disabled={busy || activeCount > 0 || missing === 0}
+      >
+        {activeCount > 0 ? "In progress" : "Create all"}
       </button>
     </div>
   );
@@ -139,6 +183,10 @@ function SettingsPage() {
 
   const showMediaBar = settings?.home?.showMediaBar ?? true;
 
+  const autoCreatePreviews = settings?.previews?.autoCreateAfterSync ?? false;
+
+  const fasterPreviews = settings?.previews?.fasterCreation ?? false;
+
   return (
     <main className="settings-page">
       <div className="settings-container">
@@ -208,6 +256,33 @@ function SettingsPage() {
               disabled={savingKeys.has("library.expandTechnicalInfo")}
               onChange={(value) =>
                 handleSettingChange("library.expandTechnicalInfo", value)
+              }
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            title="Library maintenance"
+            description="Keep hover previews up to date. They are saved inside each movie's own folder."
+          >
+            <PreviewMaintenanceRow />
+
+            <SettingRow
+              title="Create previews after each sync"
+              description="When a collection sync finishes, automatically create previews for any new movies."
+              checked={autoCreatePreviews}
+              disabled={savingKeys.has("previews.autoCreateAfterSync")}
+              onChange={(value) =>
+                handleSettingChange("previews.autoCreateAfterSync", value)
+              }
+            />
+
+            <SettingRow
+              title="Create previews faster"
+              description="Process two movies at a time instead of one. Quicker, but it uses more of your computer while it works, so playback on a slower machine may be less smooth."
+              checked={fasterPreviews}
+              disabled={savingKeys.has("previews.fasterCreation")}
+              onChange={(value) =>
+                handleSettingChange("previews.fasterCreation", value)
               }
             />
           </SettingsSection>

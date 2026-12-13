@@ -26,6 +26,10 @@ const DEFAULT_SETTINGS = {
   home: {
     showMediaBar: true,
   },
+  previews: {
+    autoCreateAfterSync: false,
+    fasterCreation: false,
+  },
 };
 
 const SettingsContext = createContext(null);
@@ -57,6 +61,16 @@ function normalizeSettings(data) {
         typeof data?.home?.showMediaBar === "boolean"
           ? data.home.showMediaBar
           : DEFAULT_SETTINGS.home.showMediaBar,
+    },
+    previews: {
+      autoCreateAfterSync:
+        typeof data?.previews?.autoCreateAfterSync === "boolean"
+          ? data.previews.autoCreateAfterSync
+          : DEFAULT_SETTINGS.previews.autoCreateAfterSync,
+      fasterCreation:
+        typeof data?.previews?.fasterCreation === "boolean"
+          ? data.previews.fasterCreation
+          : DEFAULT_SETTINGS.previews.fasterCreation,
     },
   };
 }

@@ -1,0 +1,386 @@
+/* =========================================
+   CineBox — Tasks menu (navbar overlay)
+   ========================================= */
+
+.tasksmenu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tasksmenu-trigger {
+  position: relative;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.tasksmenu .is-spinning {
+  animation: tasksmenu-spin 1s linear infinite;
+}
+
+.tasksmenu-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c4a66a;
+  box-shadow: 0 0 0 2px #141413;
+}
+
+.tasksmenu-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 1200;
+  width: min(392px, calc(100vw - 24px));
+  max-height: min(560px, calc(100dvh - 96px));
+  overflow-y: auto;
+  padding: 18px 16px 14px;
+  border: 1px solid #302e29;
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      160deg,
+      rgba(196, 166, 106, 0.07),
+      rgba(196, 166, 106, 0) 42%
+    ),
+    #1a1917;
+  box-shadow:
+    inset 0 1px 0 rgba(240, 238, 232, 0.04),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+  color: #f0eee8;
+  box-sizing: border-box;
+  animation: tasksmenu-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.tasksmenu-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 4px 12px;
+}
+
+.tasksmenu-eyebrow {
+  color: #c4a66a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.tasksmenu-title {
+  margin: 0;
+  color: #f0eee8;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.tasksmenu-note {
+  margin: 0 4px 10px;
+  color: #d9847c;
+  font-size: 12px;
+}
+
+.tasksmenu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasksmenu-row {
+  padding: 12px;
+  border: 1px solid #302e29;
+  border-radius: 9px;
+  background: rgba(28, 27, 25, 0.9);
+  transition: border-color 220ms ease;
+}
+
+.tasksmenu-row.is-active {
+  border-color: rgba(196, 166, 106, 0.38);
+}
+
+.tasksmenu-row-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.tasksmenu-row-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(196, 166, 106, 0.09);
+  color: #dec58e;
+}
+
+.tasksmenu-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tasksmenu-row-title {
+  margin: 0;
+  overflow: hidden;
+  color: #f0eee8;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasksmenu-row-summary {
+  display: -webkit-box;
+  margin: 1px 0 0;
+  overflow: hidden;
+  color: #a5a197;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tasksmenu-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  background: transparent;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background 180ms ease;
+}
+
+.tasksmenu-button:hover:not(:disabled) {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+.tasksmenu-button--primary {
+  border-color: #d3b98b;
+  background: #d3b98b;
+  color: #17140e;
+}
+
+.tasksmenu-button--primary:hover:not(:disabled) {
+  border-color: #e2cca4;
+  background: #e2cca4;
+  color: #17140e;
+}
+
+.tasksmenu-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tasksmenu-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+}
+
+.tasksmenu-progress-track {
+  flex: 1 1 auto;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #302e29;
+}
+
+.tasksmenu-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c4a66a, #dec58e);
+  transition: width 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.tasksmenu-progress-count {
+  color: #a5a197;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tasksmenu-failures {
+  margin-top: 8px;
+}
+
+.tasksmenu-link {
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #a5a197;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tasksmenu-link:hover {
+  color: #dec58e;
+}
+
+.tasksmenu-failure-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 160px;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tasksmenu-failure-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border-left: 2px solid rgba(217, 132, 124, 0.55);
+  border-radius: 0 6px 6px 0;
+  background: rgba(217, 132, 124, 0.05);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.tasksmenu-failure-list span {
+  color: #a5a197;
+}
+
+.tasksmenu-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 12px 22px;
+  color: #c4a66a;
+  text-align: center;
+}
+
+.tasksmenu-empty p {
+  margin: 6px 0 0;
+  color: #f0eee8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tasksmenu-empty span {
+  color: #a5a197;
+  font-size: 12px;
+}
+
+.tasksmenu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 12px 4px 0;
+  padding-top: 11px;
+  border-top: 1px solid #302e29;
+}
+
+.tasksmenu-foot p {
+  flex: 1 1 200px;
+  margin: 0;
+  color: #a5a197;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tasksmenu-foot .tasksmenu-link {
+  color: #dec58e;
+}
+
+.tasksmenu-button:focus-visible,
+.tasksmenu-link:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@keyframes tasksmenu-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tasksmenu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 700px) {
+  .tasksmenu {
+    position: static;
+  }
+
+  .tasksmenu-panel {
+    position: fixed;
+    top: 70px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100dvh - 86px);
+  }
+
+  .tasksmenu-row-top {
+    flex-wrap: wrap;
+  }
+
+  .tasksmenu-row-text {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .tasksmenu-button {
+    min-height: 44px;
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasksmenu-panel {
+    animation: none;
+  }
+
+  .tasksmenu .is-spinning {
+    animation-duration: 3s;
+  }
+
+  .tasksmenu-row,
+  .tasksmenu-button,
+  .tasksmenu-progress-fill {
+    transition: none;
+  }
+}

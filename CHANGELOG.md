@@ -5,11 +5,16 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- A "Library maintenance" section in Settings: create missing previews for every collection at once, create previews automatically after each sync, and create them faster (two at a time).
+- A Tasks menu at the right end of the navbar (after the search box), with a "Manage in Settings" link. It lists the collections whose movies still lack a hover preview, starts creation with one click, shows live progress with the movie being processed, and is the one place to stop a job or review failures. A gold dot marks that something needs attention and a spinner shows a running job. It becomes a full-width sheet on phones.
+- A small progress chip on movie cards while their preview is being created ("42%") or waiting ("Queued"), and a matching note on the movie details page. Watching is never blocked.
+- `PreviewProvider` (one status request for all collections, repeated every second only while a job runs, finish notifications on any page) and the `previewApi` service.
 - MIT `LICENSE`.
 - The CineBox wordmark at the top of the README.
 - A project `README.md` replacing the Vite template, and an `.env.example`.
 
 ### Changed
+- Collection sync no longer asks the server for a preview-progress route that does not exist, and the sync dialog no longer claims to be preparing previews.
 - `.env` is no longer tracked and is now git-ignored; copy `.env.example` to create it.
 
 ## 1.1.0 - 2026-12-13

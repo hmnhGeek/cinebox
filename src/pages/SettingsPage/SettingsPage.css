@@ -161,6 +161,58 @@
   line-height: 1.65;
 }
 
+/* Action button inside a row */
+
+.settings-action-button {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 18px;
+
+  color: #17140e;
+  background: #d3b98b;
+  border: 1px solid #d3b98b;
+  border-radius: 7px;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.settings-action-button:hover:not(:disabled) {
+  background: #e2cca4;
+  border-color: #e2cca4;
+}
+
+.settings-action-button:disabled {
+  color: #a5a197;
+  background: transparent;
+  border-color: #35332e;
+  cursor: not-allowed;
+}
+
+.settings-action-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .settings-row:has(.settings-action-button) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-action-button {
+    min-height: 44px;
+  }
+}
+
 /* Toggle switch */
 
 .settings-switch {
