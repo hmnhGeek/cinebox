@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- MIT `LICENSE`.
+- A project `README.md` replacing the Vite template, and an `.env.example`.
+
+### Changed
+- `.env` is no longer tracked and is now git-ignored; copy `.env.example` to create it.
+
 ## 1.1.0 - 2026-12-13
 
 No functional changes in the web UI. The version number is aligned with the CineBox 1.1.0 release, which bundles FFmpeg in the installer.
