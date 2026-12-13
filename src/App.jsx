@@ -8,6 +8,7 @@ import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import Header from "./components/Header/Header";
 import { SyncProvider } from "./context/SyncContext";
 import { SettingsProvider } from "./context/SettingsContext";
+import { PreviewProvider } from "./context/PreviewContext";
 import { ActorsFilterProvider } from "./context/ActorsFilterContext";
 import { Toaster } from "react-hot-toast";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
@@ -17,51 +18,53 @@ import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 function App() {
   return (
     <SyncProvider>
-      <SettingsProvider>
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            duration: 3000,
-            style: {
-              background: "#1f2937",
-              color: "#fff",
-              borderRadius: "12px",
-              padding: "14px 18px",
-            },
-          }}
-        />
+      <PreviewProvider>
+        <SettingsProvider>
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              duration: 3000,
+              style: {
+                background: "#1f2937",
+                color: "#fff",
+                borderRadius: "12px",
+                padding: "14px 18px",
+              },
+            }}
+          />
 
-        <BrowserRouter>
-          <ActorsFilterProvider>
-            <ScrollToTop />
-            <Header />
+          <BrowserRouter>
+            <ActorsFilterProvider>
+              <ScrollToTop />
+              <Header />
 
-            <Routes>
-              <Route path="/" element={<CollectionsPage />} />
+              <Routes>
+                <Route path="/" element={<CollectionsPage />} />
 
-              <Route
-                path="/videos/:collectionId/:mediaItemId"
-                element={<VideoPage />}
-              />
+                <Route
+                  path="/videos/:collectionId/:mediaItemId"
+                  element={<VideoPage />}
+                />
 
-              <Route
-                path="/collections/:id"
-                element={<CollectionVideosPage />}
-              />
+                <Route
+                  path="/collections/:id"
+                  element={<CollectionVideosPage />}
+                />
 
-              <Route path="/discover/:type/:id" element={<DiscoveryPage />} />
+                <Route path="/discover/:type/:id" element={<DiscoveryPage />} />
 
-              <Route path="/search" element={<SearchResultsPage />} />
+                <Route path="/search" element={<SearchResultsPage />} />
 
-              <Route path="/actors" element={<ActorsPage />} />
+                <Route path="/actors" element={<ActorsPage />} />
 
-              <Route path="/settings" element={<SettingsPage />} />
-            </Routes>
+                <Route path="/settings" element={<SettingsPage />} />
+              </Routes>
 
-            <ChatAssistant />
-          </ActorsFilterProvider>
-        </BrowserRouter>
-      </SettingsProvider>
+              <ChatAssistant />
+            </ActorsFilterProvider>
+          </BrowserRouter>
+        </SettingsProvider>
+      </PreviewProvider>
     </SyncProvider>
   );
 }

@@ -164,16 +164,6 @@ export const deleteCollection = async (collectionId) => {
   }
 };
 
-export const getPreviewProgress = async (previewPath) => {
-  const response = await fetch(`${API_BASE_URL}/preview/preview-progress`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch preview progress.");
-  }
-
-  return response.json();
-};
-
 export const getSyncStatus = async (collectionId) => {
   const response = await fetch(
     `${API_BASE_URL}/sync-status?collectionId=${encodeURIComponent(collectionId)}`,

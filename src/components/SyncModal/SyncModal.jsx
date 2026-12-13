@@ -41,8 +41,8 @@ const SyncModal = ({
 
   const description =
     {
-      QUEUED: "Waiting for a preview-generation worker.",
-      IN_PROGRESS: "Preparing video previews for your collection.",
+      QUEUED: "Waiting for a free worker to start.",
+      IN_PROGRESS: "Looking for new and changed movies.",
       COMPLETED: "Your collection is up to date and ready to browse.",
       FAILED: "We couldn't finish synchronizing this collection.",
       IDLE: "Preparing to synchronize your collection.",
@@ -112,7 +112,7 @@ const SyncModal = ({
             <div className="sync-status-message" role="status">
               <LoaderCircle className="sync-item-loading-icon" size={18} />
               <span>
-                Checking your collection and preparing video previews…
+                Checking your collection for new and changed movies…
               </span>
             </div>
           )}

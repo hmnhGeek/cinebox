@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
 import VideoGrid from "../../components/videoGrid/VideoGrid";
+import PreviewStudio from "../../components/PreviewStudio/PreviewStudio";
 import {
   getCollectionVideos,
   getAllCollectionById,
@@ -448,6 +449,13 @@ const CollectionVideosPage = () => {
               </span>
             </div>
           </section>
+        )}
+
+        {!loading && !loadError && videos.length > 0 && (
+          <PreviewStudio
+            collectionId={id}
+            collectionTitle={activeCollection?.title}
+          />
         )}
 
         {loading && <div className="loading">Loading videos...</div>}
