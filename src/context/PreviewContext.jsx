@@ -10,6 +10,7 @@ import {
 import {
   cancelPreviewGeneration,
   getAllPreviewStatuses,
+  startAllPreviewGeneration,
   startPreviewGeneration,
 } from "../service/previewApi";
 import { getAllCollections } from "../service/collectionApi";
@@ -175,6 +176,22 @@ export function PreviewProvider({ children }) {
     await refreshRef.current();
   }, []);
 
+  const startAll = useCallback(async () => {
+    try {
+      const started = await startAllPreviewGeneration();
+
+      if (started.length === 0) {
+        cineToast.info("Every movie already has a preview.", {
+          title: "Nothing to create",
+        });
+      }
+    } catch (error) {
+      cineToast.error(error.message, { title: "Previews not started" });
+    }
+
+    await refreshRef.current();
+  }, []);
+
   const cancel = useCallback(async (collectionId) => {
     try {
       await cancelPreviewGeneration(String(collectionId));
@@ -194,6 +211,7 @@ export function PreviewProvider({ children }) {
       refresh,
       loadTitles,
       start,
+      startAll,
       cancel,
     }),
     [
@@ -204,6 +222,7 @@ export function PreviewProvider({ children }) {
       refresh,
       loadTitles,
       start,
+      startAll,
       cancel,
     ],
   );
@@ -260,6 +279,7 @@ export function usePreviewTasks() {
       refresh: context.refresh,
       loadTitles: context.loadTitles,
       start: context.start,
+      startAll: context.startAll,
       cancel: context.cancel,
     };
   }, [statusById, titleById, context]);

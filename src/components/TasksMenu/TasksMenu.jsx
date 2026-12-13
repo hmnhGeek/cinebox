@@ -7,6 +7,7 @@ import {
   Square,
   TriangleAlert,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { usePreviewTasks } from "../../context/PreviewContext";
 import "./TasksMenu.css";
 
@@ -152,6 +153,7 @@ function TasksMenu() {
     loadTitles,
   } = usePreviewTasks();
 
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
@@ -261,9 +263,19 @@ function TasksMenu() {
             </ul>
           )}
 
-          <p className="tasksmenu-foot">
-            You can keep watching while previews are created.
-          </p>
+          <div className="tasksmenu-foot">
+            <p>You can keep watching while previews are created.</p>
+            <button
+              type="button"
+              className="tasksmenu-link"
+              onClick={() => {
+                close();
+                navigate("/settings");
+              }}
+            >
+              Manage in Settings
+            </button>
+          </div>
         </div>
       )}
     </div>

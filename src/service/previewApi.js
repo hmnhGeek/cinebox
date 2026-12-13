@@ -73,3 +73,25 @@ export const getAllPreviewStatuses = async () => {
 
   return response.json();
 };
+
+/** Starts previews for every collection that is missing some. */
+export const startAllPreviewGeneration = async () => {
+  let response;
+
+  try {
+    response = await fetch(API_BASE_URL + "/previews/start-all", {
+      method: "POST",
+    });
+  } catch {
+    throw new PreviewApiError("CineBox could not be reached.", 0);
+  }
+
+  if (!response.ok) {
+    throw new PreviewApiError(
+      "Previews could not be started.",
+      response.status,
+    );
+  }
+
+  return response.json();
+};

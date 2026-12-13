@@ -326,8 +326,6 @@ function Header() {
           <Settings2 size={17} aria-hidden="true" />
           <span>Settings</span>
         </button>
-
-        <TasksMenu />
       </nav>
 
       <div className="header-search" ref={searchRef}>
@@ -553,6 +551,8 @@ function Header() {
           </div>
         )}
       </div>
+
+      <TasksMenu />
 
       <div className="header-actions" aria-hidden="true" />
     </header>
