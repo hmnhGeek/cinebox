@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- `BRAND.md` reserving the CineBox name, logo and artwork (they are not covered by the MIT licence), `SECURITY.md` with how to report a vulnerability, and `.github/CODEOWNERS`.
+- Author and copyright meta tags in `index.html`, and a copyright line with the brand notice at the bottom of Settings.
+
 ## 1.2.0 - 2026-12-13
 
 ### Added

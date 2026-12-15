@@ -293,6 +293,11 @@ function SettingsPage() {
           >
             <AssistantSettings />
           </SettingsSection>
+
+          <p className="settings-legal">
+            CineBox™ © 2026 hmnhGeek. The CineBox name, logo and artwork are
+            reserved and are not covered by the MIT licence of the code.
+          </p>
         </div>
       </div>
     </main>

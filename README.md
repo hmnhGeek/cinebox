@@ -53,3 +53,7 @@ Issues and pull requests are welcome. Please keep changes focused and add an ent
 ## Licence
 
 Released under the [MIT License](LICENSE).
+
+The CineBox name, logo and artwork are **not** covered by the MIT licence and are reserved. See [BRAND.md](BRAND.md) for what you may and may not do, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+Copyright (c) 2026 hmnhGeek.
