@@ -293,6 +293,19 @@ function SettingsPage() {
           >
             <AssistantSettings />
           </SettingsSection>
+
+          <p className="settings-legal">
+            CineBox™ © 2026{" "}
+            <a
+              href="https://github.com/hmnhGeek"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Himanshu Sharma
+            </a>
+            . The CineBox name, logo and artwork are
+            reserved and are not covered by the MIT licence of the code.
+          </p>
         </div>
       </div>
     </main>
