@@ -56,4 +56,4 @@ Released under the [MIT License](LICENSE).
 
 The CineBox name, logo and artwork are **not** covered by the MIT licence and are reserved. See [BRAND.md](BRAND.md) for what you may and may not do, and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
-Copyright (c) 2026 hmnhGeek.
+Copyright (c) 2026 [Himanshu Sharma](https://github.com/hmnhGeek).

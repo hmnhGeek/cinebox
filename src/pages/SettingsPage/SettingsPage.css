@@ -420,6 +420,16 @@
   }
 }
 
+.settings-legal a {
+  color: rgba(196, 166, 106, 0.85);
+  text-decoration: none;
+}
+
+.settings-legal a:hover,
+.settings-legal a:focus-visible {
+  text-decoration: underline;
+}
+
 .settings-legal {
   margin: 40px 0 0;
   padding-top: 20px;
