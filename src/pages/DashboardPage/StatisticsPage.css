@@ -320,6 +320,33 @@
   overflow-wrap: anywhere;
 }
 
+.statistics-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statistics-names li {
+  max-width: 100%;
+  padding: 7px 13px;
+  color: #a5a197;
+  background: #23221f;
+  border: 1px solid #302e29;
+  border-radius: 999px;
+  box-sizing: border-box;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.statistics-page .statistics-tail-note {
+  margin: 16px 0 0;
+  color: #a5a197;
+  font-size: 0.75rem;
+}
+
 .statistics-page .statistics-empty {
   color: #a5a197;
   font-size: 0.8125rem;

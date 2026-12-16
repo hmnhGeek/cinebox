@@ -10,6 +10,7 @@ import {
   formatSize,
   movieCount,
   percentOf,
+  rankingView,
   summarise,
   toSlices,
 } from "./statisticsFormat";
@@ -78,10 +79,29 @@ function Pie({ slices, percent }) {
   );
 }
 
-function Ranking({ items, empty, percent }) {
+function Ranking({ items, others, empty, percent }) {
   if (items.length === 0) return <p className="statistics-empty">{empty}</p>;
+  // Percentages are shares of all files, so they stay a pie whatever the counts.
+  if (percent) return <Pie slices={toSlices(items)} percent />;
 
-  return <Pie slices={toSlices(items)} percent={percent} />;
+  const view = rankingView(items, 6, others);
+
+  if (view.names) {
+    return (
+      <ul className="statistics-names">
+        {view.names.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <>
+      <Pie slices={view.slices} percent={percent} />
+      {view.note && <p className="statistics-tail-note">{view.note}</p>}
+    </>
+  );
 }
 
 function Decades({ items }) {
@@ -192,7 +212,7 @@ export default function StatisticsPage() {
   }, [stats, result, withArtwork]);
 
   const summary = stats ? summarise(stats) : null;
-  const insights = stats ? buildInsights(stats) : null;
+  const insights = stats ? buildInsights(stats, Boolean(result.selected)) : null;
 
   return (
     <main className="dashboard-page statistics-page">
@@ -309,12 +329,14 @@ export default function StatisticsPage() {
             <Panel title="TOP GENRES" text={insights.genres}>
               <Ranking
                 items={stats.genres}
+                others={stats.others?.genres}
                 empty="Genres appear here once movies have metadata."
               />
             </Panel>
             <Panel title="MOST FEATURED ACTORS" text={insights.actors}>
               <Ranking
                 items={stats.actors}
+                others={stats.others?.actors}
                 empty="Actors appear here once movies have cast information."
               />
             </Panel>
@@ -322,6 +344,7 @@ export default function StatisticsPage() {
             <Panel title="TOP TAGS" text={insights.tags} wide>
               <Ranking
                 items={stats.tags ?? []}
+                others={stats.others?.tags}
                 empty="Tags appear here once movies have them."
               />
             </Panel>
@@ -333,12 +356,14 @@ export default function StatisticsPage() {
             <Panel title="TOP DIRECTORS" text={insights.directors}>
               <Ranking
                 items={stats.directors}
+                others={stats.others?.directors}
                 empty="Directors appear here once movies have metadata."
               />
             </Panel>
             <Panel title="TOP STUDIOS" text={insights.studios}>
               <Ranking
                 items={stats.studios}
+                others={stats.others?.studios}
                 empty="Studios appear here once movies have metadata."
               />
             </Panel>

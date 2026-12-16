@@ -13,6 +13,7 @@ import {
   formatHours,
   formatSize,
   percentOf,
+  rankingView,
   summarise,
   toSlices,
 } from "./statisticsFormat";
@@ -439,10 +440,13 @@ async function loadArtwork(doc, stats) {
     return blobs.get(id);
   };
   const first = async (ids, width) => {
-    for (const id of ids ?? []) {
-      const blob = await get(id);
-      const name = blob && (await embedPoster(doc, blob, width, false));
-      if (name) return name;
+    const list = ids ?? [];
+    for (let start = 0; start < list.length; start += 8) {
+      const batch = await Promise.all(list.slice(start, start + 8).map(get));
+      for (const blob of batch) {
+        const name = blob && (await embedPoster(doc, blob, width, false));
+        if (name) return name;
+      }
     }
     return null;
   };
@@ -549,8 +553,12 @@ function legend(page, x, y, w, slices, percent, step) {
 }
 
 /** A card with an explanation, a donut and its legend: side by side when wide. */
-function pieCard(page, x, y, w, h, title, slices, { percent = false, caption, note } = {}) {
+function pieCard(page, x, y, w, h, title, slices, { percent = false, caption, note, footer } = {}) {
   card(page, x, y, w, h, title);
+  if (footer) {
+    page.text(footer, x + w / 2, y + h - 14, { size: 8, color: C.muted, align: "center", maxWidth: w - 40 });
+    h -= 18;
+  }
 
   if (slices.length === 0) {
     page.text("Not enough data yet.", x + 26, y + 72, { size: 10.5, color: C.muted });
@@ -723,13 +731,27 @@ const leader = (items, label) => ({
 
 const leadCount = (items) => leader(items, "MOVIES");
 
+/** A card for a ranking of names: a pie when names stand out, otherwise a few of the names. */
+function rankingCard(page, x, y, w, h, title, items, max, beyond, note) {
+  const view = rankingView(items, max, beyond);
+
+  if (view.names) {
+    card(page, x, y, w, h, title);
+    const top = y + 62 + insight(page, x, y, w, note);
+    view.names.forEach((name, index) =>
+      page.text(name, x + 39, top + 12 + index * 25, { size: 10.5, color: C.muted, maxWidth: w - 65 }),
+    );
+    return;
+  }
+
+  pieCard(page, x, y, w, h, title, view.slices, {
+    note, caption: leadCount(items), footer: view.note,
+  });
+}
+
 function themesPage(page, stats, insights) {
-  pieCard(page, M, 232, CW, 398, "TOP GENRES", toSlices(stats.genres), {
-    note: insights.genres, caption: leadCount(stats.genres),
-  });
-  pieCard(page, M, 644, CW, 398, "TOP TAGS", toSlices(stats.tags ?? []), {
-    note: insights.tags, caption: leadCount(stats.tags ?? []),
-  });
+  rankingCard(page, M, 232, CW, 398, "TOP GENRES", stats.genres, 6, stats.others?.genres, insights.genres);
+  rankingCard(page, M, 644, CW, 398, "TOP TAGS", stats.tags ?? [], 6, stats.others?.tags, insights.tags);
 }
 
 function catalogPage(page, stats, insights) {
@@ -773,20 +795,11 @@ function catalogPage(page, stats, insights) {
 }
 
 function peoplePage(page, stats, insights) {
-  pieCard(page, M, 232, CW, 344, "MOST FEATURED ACTORS", toSlices(stats.actors), {
-    note: insights.actors,
-    caption: leader(stats.actors, "MOVIES"),
-  });
+  rankingCard(page, M, 232, CW, 344, "MOST FEATURED ACTORS", stats.actors, 6, stats.others?.actors, insights.actors);
 
   const half = (CW - 14) / 2;
-  pieCard(page, M, 590, half, 456, "TOP DIRECTORS", toSlices(stats.directors, 5), {
-    note: insights.directors,
-    caption: leader(stats.directors, "MOVIES"),
-  });
-  pieCard(page, M + half + 14, 590, half, 456, "TOP STUDIOS", toSlices(stats.studios, 5), {
-    note: insights.studios,
-    caption: leader(stats.studios, "MOVIES"),
-  });
+  rankingCard(page, M, 590, half, 456, "TOP DIRECTORS", stats.directors, 5, stats.others?.directors, insights.directors);
+  rankingCard(page, M + half + 14, 590, half, 456, "TOP STUDIOS", stats.studios, 5, stats.others?.studios, insights.studios);
 }
 
 /**
@@ -803,7 +816,7 @@ export async function downloadStatisticsPdf(stats, selectedTitles = null, withAr
     ? await loadArtwork(doc, stats)
     : { cover: [], records: {}, collections: {} };
   const summary = summarise(stats);
-  const insights = buildInsights(stats);
+  const insights = buildInsights(stats, Boolean(selectedTitles));
   const now = new Date();
   const date = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -816,7 +829,7 @@ export async function downloadStatisticsPdf(stats, selectedTitles = null, withAr
       (page) => themesPage(page, stats, insights)],
     ["CATALOGUE", "Eras", "& formats", "When your movies were made, and the quality of the files.",
       (page) => catalogPage(page, stats, insights)],
-    ["PEOPLE", "The people", "behind it", "The names that appear most across your library.",
+    ["PEOPLE", "The people", "behind it", `The names that appear most across ${selectedTitles ? "this selection" : "your library"}.`,
       (page) => peoplePage(page, stats, insights)],
   ];
 

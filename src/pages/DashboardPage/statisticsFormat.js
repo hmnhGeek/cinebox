@@ -27,8 +27,11 @@ export const movieCount = (count) =>
 const SLICE_COLORS = ["#f0dca8", "#dec58e", "#c4a66a", "#a08553", "#7d6740", "#5c4d32"];
 const OTHER_COLOR = "#3b3831";
 
-/** Turns ranked counts into pie slices, folding the tail into "Others". */
-export function toSlices(items, max = 6) {
+/**
+ * Turns ranked counts into pie slices, folding the tail into "Others".
+ * `beyond` is the count for names ranked below the ones in `items`.
+ */
+export function toSlices(items, max = 6, beyond = 0) {
   const shown = items.length > max + 1 ? items.slice(0, max) : items.slice(0, max + 1);
   const rest = items.slice(shown.length);
   const slices = shown.map((item, index) => ({
@@ -37,15 +40,43 @@ export function toSlices(items, max = 6) {
     color: SLICE_COLORS[index] ?? OTHER_COLOR,
   }));
 
-  if (rest.length > 0) {
+  const others = rest.reduce((sum, item) => sum + item.count, beyond);
+  if (others > 0) {
     slices.push({
       label: "Others",
-      count: rest.reduce((sum, item) => sum + item.count, 0),
+      count: others,
       color: OTHER_COLOR,
     });
   }
 
   return slices;
+}
+
+/** True when there are several names and none of them is on more than one movie. */
+export const noneRepeat = (items) => items.length >= 3 && items[0].count <= 1;
+
+/**
+ * How a ranking of names should be drawn. A pie only helps when some names stand
+ * out: with no repeats there is nothing to compare, and with a long tail an
+ * "Others" slice would swallow the chart, so it is left out and noted instead.
+ */
+export function rankingView(items, max = 6, beyond = 0) {
+  if (noneRepeat(items)) {
+    return { names: items.slice(0, 8).map((item) => item.name), slices: [], note: null };
+  }
+
+  const slices = toSlices(items, max, beyond);
+  const total = slices.reduce((sum, slice) => sum + slice.count, 0);
+  const others = slices.find((slice) => slice.label === "Others");
+
+  if (others && others.count > total / 2) {
+    return {
+      names: null,
+      slices: slices.filter((slice) => slice !== others),
+      note: "Top names only. Many more appear less often.",
+    };
+  }
+  return { names: null, slices, note: null };
 }
 
 /** The derived figures shared by the page and the PDF. */
