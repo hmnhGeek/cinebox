@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.3.1 - 2026-12-16
+
+New default artwork.
+
 ### Changed
 - New default artwork: a film strip for movies and collections without an image, and an eclipse for the genre, tag, studio, director and actor pages.
 
