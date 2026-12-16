@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ### Added
 - A Dashboard page at `/dashboard`, linked from the navbar: library stats, continue watching, running sync and preview jobs, items that need attention, recently added movies, and buttons to add a collection or sync all collections. Sync all runs on the server, so it continues if the page is reloaded or closed.
-- A Statistics tab on the Dashboard: pie charts for watch progress, top genres, actors, directors, studios, resolutions and video codecs, plus movies by decade, records and per-collection totals, a tags chart, a short written explanation for each section, a filter for choosing which collections are included, and a themed PDF report download that follows the filter.
+- A Statistics tab on the Dashboard: pie charts for watch progress, top genres, actors, directors, studios, resolutions and video codecs, plus movies by decade, records and per-collection totals, a tags chart, a short written explanation for each section, a filter for choosing which collections are included, and a themed PDF report download that follows the filter and can include movie posters.
 
 ### Changed
 - Navbar links show icons only at widths of 1024px and below, to make room for the Dashboard link.

@@ -8,6 +8,7 @@
  * titles) is embedded as a small high-resolution image instead.
  */
 import logoUrl from "../../assets/logo.png";
+import { getMovieArtwork } from "../../service/dashboardApi";
 import {
   formatHours,
   formatSize,
@@ -192,6 +193,14 @@ class Page {
     this.ops.push(`q ${n(w)} 0 0 ${n(-h)} ${n(x)} ${n(y + h)} cm /${name} Do Q`);
   }
 
+  /** A poster clipped to rounded corners, with a hairline edge. */
+  poster(name, x, y, w, h, radius) {
+    this.ops.push(`q ${this.roundedPath(x, y, w, h, radius)} W n`);
+    this.image(name, x, y, w, h);
+    this.ops.push("Q");
+    this.box(x, y, w, h, radius, null, C.hairline);
+  }
+
   text(value, x, y, options = {}) {
     const {
       size = 12,
@@ -262,6 +271,11 @@ class Doc {
     return `Im${this.images.length}`;
   }
 
+  addJpeg(bytes, width, height) {
+    this.images.push({ width, height, jpeg: bytes });
+    return `Im${this.images.length}`;
+  }
+
   async build() {
     const encoder = new TextEncoder();
     const chunks = [];
@@ -314,6 +328,16 @@ class Doc {
 
     for (const [i, image] of this.images.entries()) {
       const size = `/Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /BitsPerComponent 8 /Interpolate true`;
+      if (image.jpeg) {
+        object(
+          images[i].color,
+          `<< ${size} /ColorSpace /DeviceRGB /Filter /DCTDecode /Length ${image.jpeg.length} >>\nstream\n`,
+          image.jpeg,
+          "\nendstream",
+        );
+        object(images[i].mask, "null");
+        continue;
+      }
       await stream(images[i].color, `${size} /ColorSpace /DeviceRGB /SMask ${images[i].mask} 0 R`, image.color);
       await stream(images[i].mask, `${size} /ColorSpace /DeviceGray`, image.alpha);
     }
@@ -365,6 +389,82 @@ function loadLogo(doc) {
     image.onerror = () => resolve(null);
     image.src = logoUrl;
   });
+}
+
+/**
+ * Crops artwork to a 2:3 poster and embeds it as a JPEG. `fade` melts the bottom
+ * into the page. Returns null if the image cannot be decoded.
+ */
+async function embedPoster(doc, blob, width, fade) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    return null;
+  }
+
+  const height = Math.round(width * 1.5);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, width, height);
+
+  const scale = Math.max(width / bitmap.width, height / bitmap.height);
+  const sw = width / scale;
+  const sh = height / scale;
+  ctx.drawImage(bitmap, (bitmap.width - sw) / 2, (bitmap.height - sh) / 2, sw, sh, 0, 0, width, height);
+  bitmap.close();
+
+  if (fade) {
+    const shade = ctx.createLinearGradient(0, height * 0.58, 0, height);
+    shade.addColorStop(0, "rgba(15, 15, 13, 0)");
+    shade.addColorStop(1, "rgba(15, 15, 13, 0.82)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.84));
+  if (!jpeg) return null;
+  return doc.addJpeg(new Uint8Array(await jpeg.arrayBuffer()), width, height);
+}
+
+/** Embeds the posters the report uses. Movies without artwork are skipped. */
+async function loadArtwork(doc, stats) {
+  const blobs = new Map();
+  const get = (id) => {
+    if (!blobs.has(id)) blobs.set(id, getMovieArtwork(id));
+    return blobs.get(id);
+  };
+  const first = async (ids, width) => {
+    for (const id of ids ?? []) {
+      const blob = await get(id);
+      const name = blob && (await embedPoster(doc, blob, width, false));
+      if (name) return name;
+    }
+    return null;
+  };
+
+  const art = { cover: [], records: {}, collections: {} };
+  const candidates = stats.artwork ?? [];
+  for (let start = 0; start < candidates.length && art.cover.length < 5; start += 5) {
+    const batch = await Promise.all(candidates.slice(start, start + 5).map(get));
+    for (const blob of batch) {
+      if (!blob || art.cover.length === 5) continue;
+      const name = await embedPoster(doc, blob, 372, true);
+      if (name) art.cover.push(name);
+    }
+  }
+
+  for (const key of ["longest", "largest"]) {
+    if (stats[key]?.id) art.records[key] = await first([stats[key].id], 312);
+  }
+  for (const collection of stats.collections) {
+    art.collections[collection.id] = await first(collection.artwork, 90);
+  }
+  return art;
 }
 
 function card(page, x, y, w, h, title) {
@@ -474,7 +574,7 @@ function pieCard(page, x, y, w, h, title, slices, { percent = false, caption, no
   }
 }
 
-function coverPage(page, summary, insights, logo, date, scope) {
+function coverPage(page, summary, insights, logo, date, scope, posters) {
   page.box(26, 26, W - 52, H - 52, 0, null, C.hairline);
   page.box(34, 34, W - 68, H - 68, 0, null, "#29251c");
   for (const [x, y, dx, dy] of [[26, 26, 1, 1], [W - 26, 26, -1, 1], [26, H - 26, 1, -1], [W - 26, H - 26, -1, -1]]) {
@@ -482,32 +582,44 @@ function coverPage(page, summary, insights, logo, date, scope) {
     page.rect(x - 1, Math.min(y, y + 30 * dy), 2, 30, C.gold);
   }
 
+  // With posters the title block moves up and tightens to make room for them.
+  const at = posters.length
+    ? { logo: 96, logoW: 180, eyebrow: 214, size: 58, line1: 296, line2: 359, diamond: 397, date: 438, note: 474, scope: 522, stats: 796 }
+    : { logo: 142, logoW: 218, eyebrow: 330, size: 72, line1: 445, line2: 524, diamond: 583, date: 638, note: 682, scope: 738, stats: 768 };
+
   if (logo) {
-    const width = 218;
-    page.image(logo.name, (W - width) / 2, 142, width, width / logo.ratio);
+    page.image(logo.name, (W - at.logoW) / 2, at.logo, at.logoW, at.logoW / logo.ratio);
   }
 
   const mid = W / 2;
-  page.rect(mid - 168, 326, 62, 0.7, C.hairline);
-  page.rect(mid + 106, 326, 62, 0.7, C.hairline);
-  page.text("LIBRARY REPORT", mid, 330, { size: 10, color: C.gold, align: "center", spacing: 5 });
-  page.text("Your library", mid, 445, { size: 72, font: FONTS.serif, align: "center" });
-  page.text("in numbers", mid, 524, { size: 72, color: C.goldLight, font: FONTS.italic, align: "center" });
+  page.rect(mid - 168, at.eyebrow - 4, 62, 0.7, C.hairline);
+  page.rect(mid + 106, at.eyebrow - 4, 62, 0.7, C.hairline);
+  page.text("LIBRARY REPORT", mid, at.eyebrow, { size: 10, color: C.gold, align: "center", spacing: 5 });
+  page.text("Your library", mid, at.line1, { size: at.size, font: FONTS.serif, align: "center" });
+  page.text("in numbers", mid, at.line2, { size: at.size, color: C.goldLight, font: FONTS.italic, align: "center" });
 
-  const diamond = `${mid} 578 m ${mid + 5} 583 l ${mid} 588 l ${mid - 5} 583 l h`;
+  const d = at.diamond;
+  const diamond = `${mid} ${d - 5} m ${mid + 5} ${d} l ${mid} ${d + 5} l ${mid - 5} ${d} l h`;
   page.ops.push(`${rgb(C.gold)} rg ${diamond} f`);
-  page.rect(mid - 74, 582.6, 58, 0.7, C.hairline);
-  page.rect(mid + 16, 582.6, 58, 0.7, C.hairline);
-  page.text(date, mid, 638, { size: 16, color: C.muted, font: FONTS.italic, align: "center" });
+  page.rect(mid - 74, d - 0.4, 58, 0.7, C.hairline);
+  page.rect(mid + 16, d - 0.4, 58, 0.7, C.hairline);
+  page.text(date, mid, at.date, { size: 16, color: C.muted, font: FONTS.italic, align: "center" });
 
   wrapText(insights.cover, 14, FONTS.serif, 440, 2).forEach((line, index) =>
-    page.text(line, mid, 682 + index * 20, { size: 14, color: "#bdb7a8", font: FONTS.serif, align: "center" }),
+    page.text(line, mid, at.note + index * 20, { size: 14, color: "#bdb7a8", font: FONTS.serif, align: "center" }),
   );
 
-  page.text(scope, mid, 738, { size: 8, color: C.gold, align: "center", spacing: 2.2, maxWidth: 600 });
+  page.text(scope, mid, at.scope, { size: 8, color: C.gold, align: "center", spacing: 2.2, maxWidth: 600 });
+
+  const posterW = 124;
+  const gap = 14;
+  const rowW = posters.length * posterW + (posters.length - 1) * gap;
+  posters.forEach((name, index) =>
+    page.poster(name, mid - rowW / 2 + index * (posterW + gap), 550, posterW, posterW * 1.5, 7),
+  );
 
   const x = 76;
-  const y = 768;
+  const y = at.stats;
   const w = W - 2 * x;
   const cell = w / summary.headline.length;
   page.box(x, y, w, 150, 12, C.card, C.border);
@@ -521,7 +633,7 @@ function coverPage(page, summary, insights, logo, date, scope) {
   page.text("GENERATED BY CINEBOX", mid, H - 72, { size: 7.5, color: C.muted, align: "center", spacing: 3 });
 }
 
-function watchingPage(page, stats, summary, insights) {
+function watchingPage(page, stats, summary, insights, art) {
   const w = CW;
   pieCard(page, M, 232, w, 286, "WATCH PROGRESS", summary.progress, {
     percent: true,
@@ -534,6 +646,20 @@ function watchingPage(page, stats, summary, insights) {
     const rw = (w - 14) / 2;
     summary.records.forEach((record, index) => {
       const x = M + index * (rw + 14);
+      const poster = art.records[record.key];
+      if (poster) {
+        card(page, x, y, rw, 194);
+        page.poster(poster, x + 19, y + 19, 104, 156, 6);
+        const tx = x + 141;
+        const tw = rw - 157;
+        page.text(record.label, tx, y + 42, { size: 8.5, color: C.gold, spacing: 2, maxWidth: tw });
+        wrapText(insights[record.key] ?? "", 11, FONTS.italic, tw, 4).forEach((line, row) =>
+          page.text(line, tx, y + 66 + row * 14, { size: 11, color: "#bdb7a8", font: FONTS.italic }),
+        );
+        page.text(record.value, tx, y + 152, { size: 32, color: C.goldLight, font: FONTS.serif, maxWidth: tw });
+        page.text(record.title, tx, y + 172, { size: 10, color: C.muted, maxWidth: tw });
+        return;
+      }
       card(page, x, y, rw, 194, record.label);
       const taken = insight(page, x, y, rw, insights[record.key]);
       page.text(record.value, x + 26, y + 84 + taken, { size: 38, color: C.goldLight, font: FONTS.serif });
@@ -560,6 +686,7 @@ function watchingPage(page, stats, summary, insights) {
     ["SIZE", M + w - 108],
     ["WATCHED", M + w - 26],
   ];
+  const indent = all.some((item) => art.collections[item.id]) ? 33 : 0;
   const head = { size: 7.5, color: C.muted, spacing: 1.6 };
   page.text("NAME", M + 26, y + 76, head);
   columns.forEach(([label, x]) => page.text(label, x, y + 76, { ...head, align: "right" }));
@@ -567,7 +694,12 @@ function watchingPage(page, stats, summary, insights) {
   rows.forEach((item, index) => {
     const line = y + 92 + index * 38;
     page.rect(M + 26, line, w - 52, 0.6, C.border);
-    page.text(item.title, M + 26, line + 25, { size: 11, maxWidth: w - 390 });
+    if (indent) {
+      const poster = art.collections[item.id];
+      if (poster) page.poster(poster, M + 26, line + 4.5, 20, 30, 3);
+      else page.box(M + 26, line + 4.5, 20, 30, 3, "#1f1e1b", C.border);
+    }
+    page.text(item.title, M + 26 + indent, line + 25, { size: 11, maxWidth: w - 390 - indent });
     const values = [
       item.movies.toLocaleString("en-GB"),
       formatHours(item.runtimeSeconds),
@@ -657,23 +789,29 @@ function peoplePage(page, stats, insights) {
   });
 }
 
-/** @param selectedTitles titles of the filtered collections, or null for all */
-export async function downloadStatisticsPdf(stats, selectedTitles = null) {
+/**
+ * @param selectedTitles titles of the filtered collections, or null for all
+ * @param withArtwork whether to include movie posters
+ */
+export async function downloadStatisticsPdf(stats, selectedTitles = null, withArtwork = true) {
   const scope = selectedTitles
     ? selectedTitles.join("  ·  ").toUpperCase()
     : "ALL COLLECTIONS";
   const doc = new Doc();
   const logo = await loadLogo(doc);
+  const art = withArtwork
+    ? await loadArtwork(doc, stats)
+    : { cover: [], records: {}, collections: {} };
   const summary = summarise(stats);
   const insights = buildInsights(stats);
   const now = new Date();
   const date = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-  coverPage(doc.page(), summary, insights, logo, date, scope);
+  coverPage(doc.page(), summary, insights, logo, date, scope, art.cover);
 
   const sections = [
     ["WATCHING", "Watching &", "collections", "How much you have seen, and where it lives.",
-      (page) => watchingPage(page, stats, summary, insights)],
+      (page) => watchingPage(page, stats, summary, insights, art)],
     ["THEMES", "Genres", "& tags", "The stories you collect, and the threads that connect them.",
       (page) => themesPage(page, stats, insights)],
     ["CATALOGUE", "Eras", "& formats", "When your movies were made, and the quality of the files.",

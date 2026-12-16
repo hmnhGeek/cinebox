@@ -56,3 +56,18 @@ export const startSyncAll = () => syncAllRequest("POST");
 export function mediaImageUrl(kind, mediaItemId) {
   return `${API_BASE_URL}/api/v1/collections/${kind}?mediaItemId=${encodeURIComponent(mediaItemId)}`;
 }
+
+/** A movie's poster, or its thumbnail if it has no poster. Null when it has neither. */
+export async function getMovieArtwork(mediaItemId) {
+  for (const kind of ["poster", "thumbnail"]) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/v1/collections/${kind}?mediaItemId=${encodeURIComponent(mediaItemId)}`,
+      );
+      if (response.ok) return await response.blob();
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}

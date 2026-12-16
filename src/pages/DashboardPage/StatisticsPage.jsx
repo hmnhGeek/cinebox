@@ -147,6 +147,7 @@ export default function StatisticsPage() {
   const [failedKey, setFailedKey] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [exporting, setExporting] = useState(false);
+  const [withArtwork, setWithArtwork] = useState(true);
 
   const key = `${attempt}:${selected ? selected.join(",") : "all"}`;
 
@@ -176,7 +177,7 @@ export default function StatisticsPage() {
       const titles = result.selected
         ? stats.collections.map((item) => item.title)
         : null;
-      await downloadStatisticsPdf(stats, titles);
+      await downloadStatisticsPdf(stats, titles, withArtwork);
       cineToast.success("Your report has been downloaded.", {
         title: "Report ready",
       });
@@ -188,7 +189,7 @@ export default function StatisticsPage() {
     } finally {
       setExporting(false);
     }
-  }, [stats, result]);
+  }, [stats, result, withArtwork]);
 
   const summary = stats ? summarise(stats) : null;
   const insights = stats ? buildInsights(stats) : null;
@@ -214,6 +215,18 @@ export default function StatisticsPage() {
               selected={selected}
               onChange={setSelected}
             />
+            <button
+              type="button"
+              role="switch"
+              aria-checked={withArtwork}
+              className={`statistics-artwork-switch${withArtwork ? " is-on" : ""}`}
+              onClick={() => setWithArtwork((value) => !value)}
+              disabled={exporting}
+              title="Add movie posters to the PDF report"
+            >
+              <span>Include artwork</span>
+              <i aria-hidden="true" />
+            </button>
             <button
               type="button"
               className="app-level-button"
