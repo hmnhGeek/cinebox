@@ -21,6 +21,7 @@ import {
 import { createCollection } from "../../service/collectionApi";
 import { getDashboard, mediaImageUrl } from "../../service/dashboardApi";
 import { getContinueWatching } from "../../service/playbackApi";
+import DashboardTabs from "./DashboardTabs";
 import "./DashboardPage.css";
 
 const IDLE_REFRESH_MS = 15000;
@@ -467,6 +468,8 @@ export default function DashboardPage() {
         onClose={() => setModalOpen(false)}
         onCreate={handleCreate}
       />
+
+      <DashboardTabs />
 
       <header className="dashboard-header">
         <div>

@@ -21,6 +21,18 @@ export async function getDashboard({ signal } = {}) {
   return response.json();
 }
 
+export async function getStatistics({ signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/dashboard/statistics`, {
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new DashboardError("Failed to load statistics.", response.status);
+  }
+
+  return response.json();
+}
+
 async function syncAllRequest(method) {
   const response = await fetch(`${API_BASE_URL}/api/v1/dashboard/sync-all`, {
     method,

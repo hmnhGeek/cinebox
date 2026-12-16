@@ -9,6 +9,7 @@ import Header from "./components/Header/Header";
 import { SyncProvider } from "./context/SyncContext";
 import { SyncAllProvider } from "./context/SyncAllContext";
 import DashboardPage from "./pages/DashboardPage/DashboardPage";
+import StatisticsPage from "./pages/DashboardPage/StatisticsPage";
 import { SettingsProvider } from "./context/SettingsContext";
 import { PreviewProvider } from "./context/PreviewContext";
 import { ActorsFilterProvider } from "./context/ActorsFilterContext";
@@ -61,6 +62,10 @@ function App() {
                 <Route path="/actors" element={<ActorsPage />} />
 
                 <Route path="/dashboard" element={<DashboardPage />} />
+                <Route
+                  path="/dashboard/statistics"
+                  element={<StatisticsPage />}
+                />
 
                 <Route path="/settings" element={<SettingsPage />} />
               </Routes>

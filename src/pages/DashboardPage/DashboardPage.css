@@ -12,6 +12,52 @@
   margin: 0;
 }
 
+.dashboard-tabs {
+  display: flex;
+  gap: 26px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid #302e29;
+}
+
+.dashboard-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  color: #a5a197;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border-radius: 7px;
+  transition: color 200ms ease;
+}
+
+.dashboard-tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: #c4a66a;
+  border-radius: 2px;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+.dashboard-tab:hover,
+.dashboard-tab.is-active {
+  color: #f0eee8;
+}
+
+.dashboard-tab.is-active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
 .dashboard-header {
   display: flex;
   align-items: flex-end;
