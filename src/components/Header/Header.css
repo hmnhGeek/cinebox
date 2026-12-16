@@ -800,6 +800,28 @@
   }
 }
 
+/* Three links plus search do not fit with labels on narrow screens. */
+@media (max-width: 1024px) {
+  .header-navigation-link span {
+    display: none;
+  }
+
+  .header-navigation-link {
+    min-width: 36px;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-navigation {
+    gap: 0;
+  }
+
+  .header-navigation-link {
+    min-width: 32px;
+  }
+}
+
 /* =========================================
    Reduced Motion
    ========================================= */

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
+  LayoutDashboard,
   LoaderCircle,
   Search,
   Settings2,
@@ -303,6 +304,18 @@ function Header() {
       </div>
 
       <nav className="header-navigation" aria-label="Primary navigation">
+        <button
+          type="button"
+          className={`header-navigation-link ${location.pathname === "/dashboard" ? "is-active" : ""}`}
+          onClick={() => navigate("/dashboard")}
+          aria-label="Dashboard"
+          aria-current={location.pathname === "/dashboard" ? "page" : undefined}
+          title="Dashboard"
+        >
+          <LayoutDashboard size={17} aria-hidden="true" />
+          <span>Dashboard</span>
+        </button>
+
         <button
           type="button"
           className={`header-navigation-link ${isActorsPage ? "is-active" : ""}`}

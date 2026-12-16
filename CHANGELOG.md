@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- A Dashboard page at `/dashboard`, linked from the navbar: library stats, continue watching, running sync and preview jobs, items that need attention, recently added movies, and buttons to add a collection or sync all collections.
+
+### Changed
+- Navbar links show icons only at widths of 1024px and below, to make room for the Dashboard link.
+- "Add collection" has moved from the Collections page to the Dashboard. An empty library still shows "Create your first collection" on the Collections page.
+
 ## 1.2.1 - 2026-12-15
 
 Adds a small copyright and brand notice at the bottom of Settings. No other behaviour changes.
