@@ -474,7 +474,7 @@ function pieCard(page, x, y, w, h, title, slices, { percent = false, caption, no
   }
 }
 
-function coverPage(page, summary, insights, logo, date) {
+function coverPage(page, summary, insights, logo, date, scope) {
   page.box(26, 26, W - 52, H - 52, 0, null, C.hairline);
   page.box(34, 34, W - 68, H - 68, 0, null, "#29251c");
   for (const [x, y, dx, dy] of [[26, 26, 1, 1], [W - 26, 26, -1, 1], [26, H - 26, 1, -1], [W - 26, H - 26, -1, -1]]) {
@@ -503,6 +503,8 @@ function coverPage(page, summary, insights, logo, date) {
   wrapText(insights.cover, 14, FONTS.serif, 440, 2).forEach((line, index) =>
     page.text(line, mid, 682 + index * 20, { size: 14, color: "#bdb7a8", font: FONTS.serif, align: "center" }),
   );
+
+  page.text(scope, mid, 738, { size: 8, color: C.gold, align: "center", spacing: 2.2, maxWidth: 600 });
 
   const x = 76;
   const y = 768;
@@ -587,9 +589,21 @@ const leader = (items, label) => ({
   label,
 });
 
+const leadCount = (items) => leader(items, "MOVIES");
+
+function themesPage(page, stats, insights) {
+  pieCard(page, M, 232, CW, 398, "TOP GENRES", toSlices(stats.genres), {
+    note: insights.genres, caption: leadCount(stats.genres),
+  });
+  pieCard(page, M, 644, CW, 398, "TOP TAGS", toSlices(stats.tags ?? []), {
+    note: insights.tags, caption: leadCount(stats.tags ?? []),
+  });
+}
+
 function catalogPage(page, stats, insights) {
   const w = CW;
-  card(page, M, 232, w, 350, "MOVIES BY DECADE");
+  const half = (w - 14) / 2;
+  card(page, M, 232, w, 340, "MOVIES BY DECADE");
   insight(page, M, 232, w, insights.decades);
 
   const decades = stats.decades.slice(-12);
@@ -599,12 +613,12 @@ function catalogPage(page, stats, insights) {
     const max = Math.max(...decades.map((item) => item.count));
     const slot = (w - 52) / decades.length;
     const barW = Math.min(34, slot * 0.54);
-    const base = 540;
+    const base = 530;
     page.rect(M + 26, base, w - 52, 0.6, C.border);
 
     decades.forEach((item, index) => {
       const cx = M + 26 + slot * (index + 0.5);
-      const height = Math.max(5, (item.count / max) * 160);
+      const height = Math.max(5, (item.count / max) * 152);
       const path = page.roundedPath(cx - barW / 2, base - height, barW, height, [4, 4, 0, 0]);
       page.gradient(path, 0, base - height, 0, base, C.goldLight, C.goldDark);
       page.text(item.count.toLocaleString("en-GB"), cx, base - height - 9, { size: 9.5, align: "center" });
@@ -612,23 +626,16 @@ function catalogPage(page, stats, insights) {
     });
   }
 
-  pieCard(page, M, 596, w, 446, "TOP GENRES", toSlices(stats.genres), {
-    note: insights.genres,
-    caption: leader(stats.genres, "MOVIES"),
-  });
-}
-
-function qualityPage(page, stats, insights) {
   const share = (items) => ({
     value: items.length
       ? `${percentOf(items[0].count, items.reduce((sum, item) => sum + item.count, 0))}%`
       : "",
-    label: items.length ? items[0].name.toUpperCase() : "",
+    label: "",
   });
-  pieCard(page, M, 232, CW, 398, "RESOLUTION", toSlices(stats.resolutions), {
+  pieCard(page, M, 586, half, 456, "RESOLUTION", toSlices(stats.resolutions, 3), {
     percent: true, note: insights.resolutions, caption: share(stats.resolutions),
   });
-  pieCard(page, M, 644, CW, 398, "VIDEO CODEC", toSlices(stats.videoCodecs), {
+  pieCard(page, M + half + 14, 586, half, 456, "VIDEO CODEC", toSlices(stats.videoCodecs, 3), {
     percent: true, note: insights.videoCodecs, caption: share(stats.videoCodecs),
   });
 }
@@ -650,7 +657,11 @@ function peoplePage(page, stats, insights) {
   });
 }
 
-export async function downloadStatisticsPdf(stats) {
+/** @param selectedTitles titles of the filtered collections, or null for all */
+export async function downloadStatisticsPdf(stats, selectedTitles = null) {
+  const scope = selectedTitles
+    ? selectedTitles.join("  ·  ").toUpperCase()
+    : "ALL COLLECTIONS";
   const doc = new Doc();
   const logo = await loadLogo(doc);
   const summary = summarise(stats);
@@ -658,15 +669,15 @@ export async function downloadStatisticsPdf(stats) {
   const now = new Date();
   const date = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-  coverPage(doc.page(), summary, insights, logo, date);
+  coverPage(doc.page(), summary, insights, logo, date, scope);
 
   const sections = [
     ["WATCHING", "Watching &", "collections", "How much you have seen, and where it lives.",
       (page) => watchingPage(page, stats, summary, insights)],
-    ["CATALOGUE", "Across the", "decades", "When your movies were made, and what they are made of.",
+    ["THEMES", "Genres", "& tags", "The stories you collect, and the threads that connect them.",
+      (page) => themesPage(page, stats, insights)],
+    ["CATALOGUE", "Eras", "& formats", "When your movies were made, and the quality of the files.",
       (page) => catalogPage(page, stats, insights)],
-    ["QUALITY", "Picture", "& format", "The resolution and encoding of the files you own.",
-      (page) => qualityPage(page, stats, insights)],
     ["PEOPLE", "The people", "behind it", "The names that appear most across your library.",
       (page) => peoplePage(page, stats, insights)],
   ];

@@ -3,6 +3,7 @@ import { AlertCircle, BarChart3, Download, LoaderCircle } from "lucide-react";
 import cineToast from "../../components/CineToast/CineToast";
 import { getStatistics } from "../../service/dashboardApi";
 import DashboardTabs from "./DashboardTabs";
+import StatisticsFilter from "./StatisticsFilter";
 import { buildInsights } from "./statisticsInsights";
 import {
   formatHours,
@@ -141,32 +142,41 @@ function CollectionsTable({ items }) {
 }
 
 export default function StatisticsPage() {
-  const [stats, setStats] = useState(null);
-  const [error, setError] = useState(false);
+  const [selected, setSelected] = useState(null);
+  const [result, setResult] = useState(null);
+  const [failedKey, setFailedKey] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const [exporting, setExporting] = useState(false);
+
+  const key = `${attempt}:${selected ? selected.join(",") : "all"}`;
 
   useEffect(() => {
     const controller = new AbortController();
 
-    getStatistics({ signal: controller.signal })
-      .then((result) => {
-        setStats(result);
-        setError(false);
-      })
+    getStatistics({ signal: controller.signal, collectionIds: selected })
+      .then((data) => setResult({ key, data, selected }))
       .catch((reason) => {
-        if (reason.name !== "AbortError") setError(true);
+        if (reason.name !== "AbortError") setFailedKey(key);
       });
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [key, selected]);
+
+  // While a new selection loads, the previous numbers stay on screen, dimmed.
+  const stats = result?.data ?? null;
+  const error = failedKey === key;
+  const stale = result?.key !== key;
+  const options = stats?.available ?? [];
 
   const download = useCallback(async () => {
     setExporting(true);
 
     try {
       const { downloadStatisticsPdf } = await import("./statisticsPdf");
-      await downloadStatisticsPdf(stats);
+      const titles = result.selected
+        ? stats.collections.map((item) => item.title)
+        : null;
+      await downloadStatisticsPdf(stats, titles);
       cineToast.success("Your report has been downloaded.", {
         title: "Report ready",
       });
@@ -178,7 +188,7 @@ export default function StatisticsPage() {
     } finally {
       setExporting(false);
     }
-  }, [stats]);
+  }, [stats, result]);
 
   const summary = stats ? summarise(stats) : null;
   const insights = stats ? buildInsights(stats) : null;
@@ -197,13 +207,18 @@ export default function StatisticsPage() {
           </p>
         </div>
 
-        {stats?.movies > 0 && (
-          <div className="dashboard-actions">
+        {options.length > 0 && (
+          <div className="dashboard-actions statistics-actions">
+            <StatisticsFilter
+              options={options}
+              selected={selected}
+              onChange={setSelected}
+            />
             <button
               type="button"
               className="app-level-button"
               onClick={download}
-              disabled={exporting}
+              disabled={exporting || stale || !(stats.movies > 0)}
             >
               {exporting ? (
                 <LoaderCircle
@@ -250,13 +265,20 @@ export default function StatisticsPage() {
       {stats && stats.movies === 0 && (
         <div className="dashboard-card statistics-none">
           <BarChart3 size={34} strokeWidth={1.3} aria-hidden="true" />
-          <h2>No statistics yet</h2>
-          <p>Add a collection and sync it, and your numbers will appear here.</p>
+          <h2>{selected ? "No movies in this selection" : "No statistics yet"}</h2>
+          <p>
+            {selected
+              ? "Choose another collection, or sync this one first."
+              : "Add a collection and sync it, and your numbers will appear here."}
+          </p>
         </div>
       )}
 
       {stats?.movies > 0 && (
-        <>
+        <div
+          className={`statistics-content${stale && !error ? " is-stale" : ""}`}
+          aria-busy={stale && !error}
+        >
           <div className="dashboard-stats statistics-headline">
             {summary.headline.map((item) => (
               <div className="dashboard-card dashboard-stat" key={item.label}>
@@ -281,6 +303,13 @@ export default function StatisticsPage() {
               <Ranking
                 items={stats.actors}
                 empty="Actors appear here once movies have cast information."
+              />
+            </Panel>
+
+            <Panel title="TOP TAGS" text={insights.tags} wide>
+              <Ranking
+                items={stats.tags ?? []}
+                empty="Tags appear here once movies have them."
               />
             </Panel>
 
@@ -327,7 +356,7 @@ export default function StatisticsPage() {
               <CollectionsTable items={stats.collections} />
             </Panel>
           </div>
-        </>
+        </div>
       )}
     </main>
   );

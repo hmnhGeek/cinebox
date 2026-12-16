@@ -104,6 +104,11 @@ export function buildInsights(stats) {
       (top) => `${top.name} has given more to your shelves than any other studio, with ${movieCount(top.count)}.`,
       "share the top billing",
     ),
+    tags: leader(
+      stats.tags ?? [],
+      (top) => `${top.name} is the thread that runs through your library most, tagged on ${movieCount(top.count)}.`,
+      "are your most used tags",
+    ),
     decades: decades(stats.decades),
     resolutions: fileMix(stats.resolutions, "picture quality"),
     videoCodecs: fileMix(stats.videoCodecs, "video format"),
