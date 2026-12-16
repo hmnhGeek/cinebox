@@ -21,6 +21,22 @@ export async function getDashboard({ signal } = {}) {
   return response.json();
 }
 
+async function syncAllRequest(method) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/dashboard/sync-all`, {
+    method,
+  });
+
+  if (!response.ok) {
+    throw new DashboardError("Sync all request failed.", response.status);
+  }
+
+  return response.json();
+}
+
+export const getSyncAllStatus = () => syncAllRequest("GET");
+
+export const startSyncAll = () => syncAllRequest("POST");
+
 export function mediaImageUrl(kind, mediaItemId) {
   return `${API_BASE_URL}/api/v1/collections/${kind}?mediaItemId=${encodeURIComponent(mediaItemId)}`;
 }
