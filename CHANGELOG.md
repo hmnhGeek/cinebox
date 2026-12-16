@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- New default artwork: a film strip for movies and collections without an image, and an eclipse for the genre, tag, studio, director and actor pages.
+
 ## 1.3.0 - 2026-12-16
 
 Introduces the Dashboard, with library statistics and a downloadable PDF report, and moves Settings to a gear icon.
