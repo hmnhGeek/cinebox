@@ -9,6 +9,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ### Changed
 - Navbar links show icons only at widths of 1024px and below, to make room for the Dashboard link.
+- Settings has moved from the main navigation to a gear icon at the right end of the navbar, next to Tasks.
 - "Add collection" has moved from the Collections page to the Dashboard. An empty library still shows "Create your first collection" on the Collections page.
 
 ## 1.2.1 - 2026-12-15

@@ -5,7 +5,7 @@ import {
   LayoutDashboard,
   LoaderCircle,
   Search,
-  Settings2,
+  Settings,
   UsersRound,
   X,
 } from "lucide-react";
@@ -327,18 +327,6 @@ function Header() {
           <UsersRound size={17} aria-hidden="true" />
           <span>Actors</span>
         </button>
-
-        <button
-          type="button"
-          className={`header-navigation-link ${isSettingsPage ? "is-active" : ""}`}
-          onClick={() => navigate("/settings")}
-          aria-label="Settings"
-          aria-current={isSettingsPage ? "page" : undefined}
-          title="Settings"
-        >
-          <Settings2 size={17} aria-hidden="true" />
-          <span>Settings</span>
-        </button>
       </nav>
 
       <div className="header-search" ref={searchRef}>
@@ -566,6 +554,17 @@ function Header() {
       </div>
 
       <TasksMenu />
+
+      <button
+        type="button"
+        className={`header-navigation-link header-settings-link ${isSettingsPage ? "is-active" : ""}`}
+        onClick={() => navigate("/settings")}
+        aria-label="Settings"
+        aria-current={isSettingsPage ? "page" : undefined}
+        title="Settings"
+      >
+        <Settings size={17} strokeWidth={1.6} aria-hidden="true" />
+      </button>
 
       <div className="header-actions" aria-hidden="true" />
     </header>
