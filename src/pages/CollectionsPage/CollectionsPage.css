@@ -66,7 +66,6 @@
 
 /* Primary action */
 
-.collections-page .collections-add-button,
 .collections-page .collections-empty-button {
   display: inline-flex;
   flex-shrink: 0;
@@ -94,7 +93,6 @@
     transform 180ms ease;
 }
 
-.collections-page .collections-add-button:hover,
 .collections-page .collections-empty-button:hover {
   background: var(--cb-gold-light);
   border-color: var(--cb-gold-light);
@@ -102,21 +100,13 @@
   transform: translateY(-1px);
 }
 
-.collections-page .collections-add-button:active,
 .collections-page .collections-empty-button:active {
   transform: translateY(0);
 }
 
-.collections-page .collections-add-button:focus-visible,
 .collections-page .collections-empty-button:focus-visible {
   outline: 2px solid var(--cb-gold-light);
   outline-offset: 4px;
-}
-
-.add-button-icon {
-  font-size: 21px;
-  font-weight: 400;
-  line-height: 1;
 }
 
 /* Collection section */
@@ -650,19 +640,7 @@
   }
 
   .collections-heading-copy > p {
-    max-width: 240px;
     font-size: 12px;
-  }
-
-  .collections-page .collections-add-button {
-    min-height: 39px;
-    gap: 6px;
-    padding: 0 11px;
-    font-size: 11px;
-  }
-
-  .add-button-icon {
-    font-size: 18px;
   }
 
   .collections-grid {

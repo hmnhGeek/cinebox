@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- A Dashboard page at `/dashboard`, linked from the navbar: library stats, continue watching, running sync and preview jobs, items that need attention, recently added movies, and buttons to add a collection or sync all collections. Sync all runs on the server, so it continues if the page is reloaded or closed.
+- A Statistics tab on the Dashboard: pie charts for watch progress, top genres, actors, directors, studios, resolutions and video codecs, plus movies by decade, records and per-collection totals, a tags chart, a short written explanation for each section, a filter for choosing which collections are included, and a themed PDF report download that follows the filter and can include movie posters. Charts of names drop the pie when no name repeats, and leave out the Others slice when a long tail would dominate it.
+
+### Changed
+- Navbar links show icons only at widths of 1024px and below, to make room for the Dashboard link.
+- Settings has moved from the main navigation to a gear icon at the right end of the navbar, next to Tasks.
+- "Add collection" has moved from the Collections page to the Dashboard. An empty library still shows "Create your first collection" on the Collections page.
+
 ## 1.2.1 - 2026-12-15
 
 Adds a small copyright and brand notice at the bottom of Settings. No other behaviour changes.

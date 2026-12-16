@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
+  LayoutDashboard,
   LoaderCircle,
   Search,
-  Settings2,
+  Settings,
   UsersRound,
   X,
 } from "lucide-react";
@@ -305,6 +306,18 @@ function Header() {
       <nav className="header-navigation" aria-label="Primary navigation">
         <button
           type="button"
+          className={`header-navigation-link ${location.pathname.startsWith("/dashboard") ? "is-active" : ""}`}
+          onClick={() => navigate("/dashboard")}
+          aria-label="Dashboard"
+          aria-current={location.pathname.startsWith("/dashboard") ? "page" : undefined}
+          title="Dashboard"
+        >
+          <LayoutDashboard size={17} aria-hidden="true" />
+          <span>Dashboard</span>
+        </button>
+
+        <button
+          type="button"
           className={`header-navigation-link ${isActorsPage ? "is-active" : ""}`}
           onClick={() => navigate("/actors")}
           aria-label="Browse actors"
@@ -313,18 +326,6 @@ function Header() {
         >
           <UsersRound size={17} aria-hidden="true" />
           <span>Actors</span>
-        </button>
-
-        <button
-          type="button"
-          className={`header-navigation-link ${isSettingsPage ? "is-active" : ""}`}
-          onClick={() => navigate("/settings")}
-          aria-label="Settings"
-          aria-current={isSettingsPage ? "page" : undefined}
-          title="Settings"
-        >
-          <Settings2 size={17} aria-hidden="true" />
-          <span>Settings</span>
         </button>
       </nav>
 
@@ -553,6 +554,17 @@ function Header() {
       </div>
 
       <TasksMenu />
+
+      <button
+        type="button"
+        className={`header-navigation-link header-settings-link ${isSettingsPage ? "is-active" : ""}`}
+        onClick={() => navigate("/settings")}
+        aria-label="Settings"
+        aria-current={isSettingsPage ? "page" : undefined}
+        title="Settings"
+      >
+        <Settings size={17} strokeWidth={1.6} aria-hidden="true" />
+      </button>
 
       <div className="header-actions" aria-hidden="true" />
     </header>

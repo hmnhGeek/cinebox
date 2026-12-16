@@ -618,17 +618,6 @@ const CollectionsPage = () => {
             <span className="collections-eyebrow">YOUR LIBRARY</span>
             <p>All your content, organized your way.</p>
           </div>
-
-          <button
-            type="button"
-            className="app-level-button collections-add-button"
-            onClick={() => setCollectionModalOpen(true)}
-          >
-            <span className="add-button-icon" aria-hidden="true">
-              +
-            </span>
-            <span>Add Collection</span>
-          </button>
         </header>
 
         <ContinueWatching />

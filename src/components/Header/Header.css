@@ -260,6 +260,13 @@
   display: none;
 }
 
+/* Settings sits with Tasks on the right, so pull the two together. */
+.header-settings-link {
+  min-width: 40px;
+  min-height: 40px;
+  margin-left: -20px;
+}
+
 /* =========================================
    Search Dropdown
    ========================================= */
@@ -797,6 +804,32 @@
 
   .search-suggestion-title {
     font-size: 12px;
+  }
+}
+
+/* Navigation labels plus search do not fit on narrow screens. */
+@media (max-width: 1024px) {
+  .header-navigation-link span {
+    display: none;
+  }
+
+  .header-navigation-link {
+    min-width: 36px;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-navigation {
+    gap: 0;
+  }
+
+  .header-navigation-link {
+    min-width: 32px;
+  }
+
+  .header-settings-link {
+    margin-left: -6px;
   }
 }
 
