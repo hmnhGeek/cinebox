@@ -144,6 +144,22 @@ function AlbumContent({ collectionId, path }) {
     return () => controller.abort();
   }, [collectionId, path]);
 
+  // The server answers from its last count and recounts in the background, so ask once more a
+  // moment later to pick up anything that changed in the folders.
+  useEffect(() => {
+    const controller = new AbortController();
+    const again = window.setTimeout(() => {
+      getPhotoBrowse(collectionId, path, controller.signal)
+        .then((fresh) => setAlbum((current) => (current ? fresh : current)))
+        .catch(() => {});
+    }, 4000);
+
+    return () => {
+      window.clearTimeout(again);
+      controller.abort();
+    };
+  }, [collectionId, path]);
+
   const loadMore = useCallback(async () => {
     if (loadingMoreRef.current || !hasMore) return;
 
