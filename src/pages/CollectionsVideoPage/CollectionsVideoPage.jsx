@@ -20,14 +20,23 @@ const PAGE_SIZE = 24;
 const OBSERVER_ROOT_MARGIN = "600px 0px";
 
 // `sortBy` values are the ones the backend accepts for collection videos.
-// Options of the same group must stay next to each other.
+// Options of the same group must stay next to each other, and each group
+// has exactly two directions.
 const SORT_OPTIONS = [
   { key: "title-asc", group: "Title", label: "A to Z", sortBy: "title", direction: "asc" },
   { key: "title-desc", group: "Title", label: "Z to A", sortBy: "title", direction: "desc" },
-  { key: "year-desc", group: "Year", label: "Newest first", sortBy: "year", direction: "desc" },
-  { key: "year-asc", group: "Year", label: "Oldest first", sortBy: "year", direction: "asc" },
+  { key: "release-desc", group: "Release date", label: "Newest first", sortBy: "releaseDate", direction: "desc" },
+  { key: "release-asc", group: "Release date", label: "Oldest first", sortBy: "releaseDate", direction: "asc" },
+  { key: "lastwatched-desc", group: "Last watched", label: "Most recent", sortBy: "lastWatched", direction: "desc" },
+  { key: "lastwatched-asc", group: "Last watched", label: "Longest ago", sortBy: "lastWatched", direction: "asc" },
+  { key: "watched-asc", group: "Watch status", label: "Unwatched first", sortBy: "watched", direction: "asc" },
+  { key: "watched-desc", group: "Watch status", label: "Watched first", sortBy: "watched", direction: "desc" },
   { key: "quality-desc", group: "Quality", label: "Highest first", sortBy: "quality", direction: "desc" },
   { key: "quality-asc", group: "Quality", label: "Lowest first", sortBy: "quality", direction: "asc" },
+  { key: "framerate-desc", group: "Frame rate", label: "Highest first", sortBy: "frameRate", direction: "desc" },
+  { key: "framerate-asc", group: "Frame rate", label: "Lowest first", sortBy: "frameRate", direction: "asc" },
+  { key: "bitrate-desc", group: "Bitrate", label: "Highest first", sortBy: "videoBitrate", direction: "desc" },
+  { key: "bitrate-asc", group: "Bitrate", label: "Lowest first", sortBy: "videoBitrate", direction: "asc" },
   { key: "modified-desc", group: "Date modified", label: "Newest first", sortBy: "lastModifiedAt", direction: "desc" },
   { key: "modified-asc", group: "Date modified", label: "Oldest first", sortBy: "lastModifiedAt", direction: "asc" },
   { key: "duration-desc", group: "Duration", label: "Longest first", sortBy: "durationSeconds", direction: "desc" },

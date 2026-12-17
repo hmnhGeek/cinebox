@@ -5,6 +5,10 @@ import "./SortDropdown.css";
 
 // Room kept between the menu and the window edge, and under the sticky navbar.
 const EDGE_MARGIN = 12;
+// The floating assistant button sits in the bottom-right corner. On screens
+// narrow enough for the menu to reach it, keep the menu clear of that corner.
+const LAUNCHER_CLEARANCE = 96;
+const LAUNCHER_MAX_WIDTH = 900;
 const NAVBAR_CLEARANCE = 64;
 const MENU_GAP = 8;
 
@@ -99,16 +103,47 @@ const SortDropdown = ({
     if (!node || !triggerRef.current) return;
 
     const rect = triggerRef.current.getBoundingClientRect();
-    const below = window.innerHeight - rect.bottom - MENU_GAP - EDGE_MARGIN;
+    const bottomMargin =
+      window.innerWidth <= LAUNCHER_MAX_WIDTH
+        ? LAUNCHER_CLEARANCE
+        : EDGE_MARGIN;
+    const below = window.innerHeight - rect.bottom - MENU_GAP - bottomMargin;
     const above = rect.top - MENU_GAP - NAVBAR_CLEARANCE;
     const needed = node.scrollHeight + 2;
 
     if (needed <= below) {
       setPlacement({ up: false, maxHeight: null });
-    } else if (above > below) {
-      setPlacement({ up: true, maxHeight: Math.min(needed, above) });
+    } else if (needed <= above) {
+      setPlacement({ up: true, maxHeight: null });
     } else {
-      setPlacement({ up: false, maxHeight: Math.max(below, 160) });
+      // Neither side has enough room. Scroll the page just far enough to
+      // open the menu below, keeping the control clear of the navbar.
+      const pageRoom = Math.max(
+        0,
+        document.documentElement.scrollHeight -
+          window.innerHeight -
+          window.scrollY,
+      );
+      const keepVisible = Math.max(0, rect.top - NAVBAR_CLEARANCE);
+      const shift = Math.min(needed - below, pageRoom, keepVisible);
+
+      if (shift > 0) {
+        window.scrollBy({
+          top: shift,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+        });
+      }
+
+      if (below + shift >= needed - 1) {
+        setPlacement({ up: false, maxHeight: null });
+      } else if (above > below + shift) {
+        setPlacement({ up: true, maxHeight: above });
+      } else {
+        setPlacement({ up: false, maxHeight: Math.max(below + shift, 160) });
+      }
     }
   }, []);
 
