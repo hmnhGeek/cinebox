@@ -35,8 +35,6 @@ const SORT_OPTIONS = [
   { key: "quality-asc", group: "Quality", label: "Lowest first", sortBy: "quality", direction: "asc" },
   { key: "framerate-desc", group: "Frame rate", label: "Highest first", sortBy: "frameRate", direction: "desc" },
   { key: "framerate-asc", group: "Frame rate", label: "Lowest first", sortBy: "frameRate", direction: "asc" },
-  { key: "bitrate-desc", group: "Bitrate", label: "Highest first", sortBy: "videoBitrate", direction: "desc" },
-  { key: "bitrate-asc", group: "Bitrate", label: "Lowest first", sortBy: "videoBitrate", direction: "asc" },
   { key: "modified-desc", group: "Date modified", label: "Newest first", sortBy: "lastModifiedAt", direction: "desc" },
   { key: "modified-asc", group: "Date modified", label: "Oldest first", sortBy: "lastModifiedAt", direction: "asc" },
   { key: "duration-desc", group: "Duration", label: "Longest first", sortBy: "durationSeconds", direction: "desc" },
