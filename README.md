@@ -16,6 +16,12 @@ CineBox is a personal, self-hosted movie library with a cinematic black-and-gold
 - An optional chat assistant for natural-language search and recommendations.
 - A settings page for playback, discovery, library and assistant preferences.
 
+## Install the finished app
+
+If you only want to use CineBox, you do not need this repository. A Windows installer that bundles this interface, the server, a Java runtime and FFmpeg is published on the [releases page](https://github.com/hmnhGeek/cinebox-installer/releases). The rest of this document is for running or changing the interface from source.
+
+For the architecture, design language and decisions behind it, see the [CineBox design book](https://hmnhgeek.github.io/cinebox/).
+
 ## Requirements
 
 - A current Node.js LTS release
@@ -31,6 +37,19 @@ npm run dev
 
 The development server runs at http://localhost:5173 and proxies `/api` requests to the address in `VITE_API_BASE_URL`.
 
+## Project layout
+
+```
+src/
+  pages/       one folder per screen (collections, video, dashboard, search, settings)
+  components/  shared UI, each in its own folder with a matching .css file
+  service/     all calls to the server; components never call fetch directly
+  context/     shared state such as library sync progress and settings
+  user-guides/ end-user guides
+```
+
+Styling is plain CSS, with every class prefixed by its component name. Collection ids are strings (UUIDs), never numbers.
+
 ## Scripts
 
 | Command | What it does |
@@ -45,6 +64,10 @@ The development server runs at http://localhost:5173 and proxies `/api` requests
 | Variable | Purpose | Example |
 |---|---|---|
 | `VITE_API_BASE_URL` | Address of the CineBox server used by the dev proxy | `http://localhost:8080` |
+
+## Using the server's API
+
+The interface talks to the server under `/api/v1`. To explore that API on your own, start the server with `CINEBOX_API_DOCS=true` and open `http://localhost:8080/swagger-ui.html` (see the [server README](https://github.com/hmnhGeek/cinebox-server#api-documentation)).
 
 ## Contributing
 

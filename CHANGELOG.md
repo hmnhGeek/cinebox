@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- README: how to install the finished app, a project layout, and a pointer to the server's API documentation. The README no longer needs to be changed for the interface to be usable from source.
+
 ## 1.4.0 - 2026-12-17
 
 Adds a sort menu to each collection page.
