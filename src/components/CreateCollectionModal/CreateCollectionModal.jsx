@@ -1,15 +1,36 @@
 import React from "react";
 import { Formik } from "formik";
-import { Clapperboard, X, FolderOpen } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Clapperboard, Images, X, FolderOpen } from "lucide-react";
+import { createPhotoCollection } from "../../service/photoApi";
 import "./CreateCollectionModal.css";
 
-const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
+const CreateCollectionModal = ({
+  isOpen,
+  onClose,
+  onCreate,
+  initialKind = "movies",
+}) => {
+  const navigate = useNavigate();
+
   if (!isOpen) return null;
 
   const handleSubmit = async (values, { setSubmitting, setStatus }) => {
     setStatus(null);
 
     try {
+      if (values.kind === "photos") {
+        // Photo collections live apart from movie collections; nothing movie-related is touched.
+        const created = await createPhotoCollection({
+          name: values.title.trim(),
+          folder: values.folder.trim(),
+        });
+
+        onClose();
+        navigate(`/photos/${created.id}`);
+        return;
+      }
+
       await onCreate({
         title: values.title.trim(),
         tagline: values.tagline.trim(),
@@ -46,7 +67,7 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
             <div>
               <h2 id="collection-modal-title">Create Collection</h2>
               <p className="collection-description">
-                Build a home for the movies you love.
+                Build a home for the movies or photos you love.
               </p>
             </div>
           </div>
@@ -63,6 +84,7 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
 
         <Formik
           initialValues={{
+            kind: initialKind,
             title: "",
             tagline: "",
             folder: "",
@@ -89,10 +111,43 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
             handleChange,
             handleBlur,
             handleSubmit,
+            setFieldValue,
             isSubmitting,
             status,
           }) => (
             <form onSubmit={handleSubmit}>
+              <div className="collection-field">
+                <span className="collection-type-label" id="collection-type-label">
+                  Type
+                </span>
+
+                <div
+                  className="collection-type"
+                  role="radiogroup"
+                  aria-labelledby="collection-type-label"
+                >
+                  {[
+                    { id: "movies", label: "Movies", Icon: Clapperboard },
+                    { id: "photos", label: "Photos", Icon: Images },
+                  ].map(({ id, label, Icon }) => (
+                    <button
+                      type="button"
+                      key={id}
+                      role="radio"
+                      aria-checked={values.kind === id}
+                      className={`collection-type-option${
+                        values.kind === id ? " is-selected" : ""
+                      }`}
+                      onClick={() => setFieldValue("kind", id)}
+                      disabled={isSubmitting}
+                    >
+                      <Icon size={17} aria-hidden="true" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="collection-field">
                 <label htmlFor="collection-title">Collection title</label>
 
@@ -100,7 +155,11 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
                   type="text"
                   id="collection-title"
                   name="title"
-                  placeholder="e.g. Movies, Documentaries"
+                  placeholder={
+                    values.kind === "photos"
+                      ? "e.g. Family, Travel"
+                      : "e.g. Movies, Documentaries"
+                  }
                   value={values.title}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -112,6 +171,7 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
                 )}
               </div>
 
+              {values.kind === "movies" && (
               <div className="collection-field">
                 <label htmlFor="collection-tagline">
                   Tagline <span className="collection-optional">Optional</span>
@@ -132,6 +192,7 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
                   A short description displayed beneath your collection title.
                 </p>
               </div>
+              )}
 
               <div className="collection-field">
                 <label htmlFor="collection-folder">System folder path</label>
@@ -143,7 +204,9 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
                     type="text"
                     id="collection-folder"
                     name="folder"
-                    placeholder="e.g. D:\\Movies"
+                    placeholder={
+                      values.kind === "photos" ? "e.g. D:\\Photos" : "e.g. D:\\Movies"
+                    }
                     value={values.folder}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -151,7 +214,9 @@ const CreateCollectionModal = ({ isOpen, onClose, onCreate }) => {
                 </div>
 
                 <p className="collection-help">
-                  Enter the absolute path accessible to your backend.
+                  {values.kind === "photos"
+                    ? "Every folder inside it becomes an album automatically. CineBox only reads your photos."
+                    : "Enter the absolute path accessible to your backend."}
                 </p>
 
                 {touched.folder && errors.folder && (

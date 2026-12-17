@@ -6,6 +6,8 @@ import DiscoveryPage from "./pages/DiscoveryPage/DiscoveryPage";
 import SearchResultsPage from "./pages/SearchResultsPage/SearchResultsPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import Header from "./components/Header/Header";
+import PhotosPage from "./pages/PhotosPage/PhotosPage";
+import PhotoAlbumPage from "./pages/PhotoAlbumPage/PhotoAlbumPage";
 import { SyncProvider } from "./context/SyncContext";
 import { SyncAllProvider } from "./context/SyncAllContext";
 import DashboardPage from "./pages/DashboardPage/DashboardPage";
@@ -65,6 +67,12 @@ function App() {
                 <Route
                   path="/dashboard/statistics"
                   element={<StatisticsPage />}
+                />
+
+                <Route path="/photos" element={<PhotosPage />} />
+                <Route
+                  path="/photos/:collectionId"
+                  element={<PhotoAlbumPage />}
                 />
 
                 <Route path="/settings" element={<SettingsPage />} />

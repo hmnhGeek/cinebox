@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Photos: a new section in the header. The existing Create Collection dialog now has a Type choice, Movies or Photos; Movies works exactly as before. A photo collection is one folder on your computer, and every folder inside it appears automatically as an album. Collection and album cards show cover collages, with quiet rename and remove buttons (removing never touches your photos). An album opens as an edge-to-edge justified photo grid with Small, Medium and Large sizes (remembered), sub-folder cards, breadcrumbs, and endless scrolling. The full-screen viewer has keyboard, arrow and swipe navigation, full-size zoom, a details panel, a thumbnail strip and next-photo preloading. Layouts were checked at phone, tablet and desktop widths.
+- Photo slideshow: a Slideshow button on each album and a play button in the photo viewer start a slideshow that fills the whole screen (press Esc to leave). Each change uses a random transition (fade, push in four directions, zoom in or out, wipe, iris or drift, never the same one twice in a row) and a slow drift while a photo is shown. The next photo is fully decoded before it appears, so changes stay smooth; with reduced motion on, only a short fade is used. The controls fade out when idle, and a button asks for whole-screen mode if the browser did not allow it at the start. Keyboard: space pauses, arrows move, `m` mutes, Escape exits. Time per photo is 3, 5 or 8 seconds. Five music themes (Soft Dawn, Velvet Evening, Moonlit Piano, Storm Rising, Golden Hour) or no music, with a volume control. The music is generated live in the browser, so no audio files are bundled or downloaded. Choices are remembered.
+
 ### Changed
 - README: how to install the finished app, a project layout, and a pointer to the server's API documentation. The README no longer needs to be changed for the interface to be usable from source.
 

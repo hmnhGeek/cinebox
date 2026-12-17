@@ -416,3 +416,63 @@
     transition: none !important;
   }
 }
+
+/* ---------- collection type (Movies / Photos) ---------- */
+
+.collection-type-label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #d8d4c8;
+  font-size: 0.82rem;
+}
+
+.collection-type {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.collection-type-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+
+  color: #a5a197;
+  font: inherit;
+  background: #090909;
+
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.collection-type-option:hover:not(:disabled) {
+  color: #f0eee8;
+  border-color: #5a5648;
+}
+
+.collection-type-option.is-selected {
+  color: #dec58e;
+  background: rgba(196, 166, 106, 0.1);
+  border-color: #c4a66a;
+}
+
+.collection-type-option:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-type-option {
+    transition: none;
+  }
+}

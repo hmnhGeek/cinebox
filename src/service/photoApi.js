@@ -1,0 +1,101 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
+  /\/$/,
+  "",
+);
+
+const BASE = `${API_BASE_URL}/api/v1/photos`;
+
+export class PhotoApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "PhotoApiError";
+    this.status = status;
+  }
+}
+
+async function request(url, options = {}) {
+  const response = await fetch(url, options);
+
+  if (!response.ok) {
+    let message = "Something went wrong. Try again.";
+
+    try {
+      const body = await response.json();
+      message = body.message || body.error || message;
+    } catch {
+      // The server may return a non-JSON error response.
+    }
+
+    throw new PhotoApiError(message, response.status);
+  }
+
+  return response.status === 204 ? null : response.json();
+}
+
+function sendJson(method, url, body) {
+  return request(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+const id = encodeURIComponent;
+
+/* ----- collections ----- */
+
+export function getPhotoCollections(signal) {
+  return request(`${BASE}/collections`, { signal });
+}
+
+/** A collection is one folder on disk; its sub-folders are found automatically as albums. */
+export function createPhotoCollection({ name, folder }) {
+  return sendJson("POST", `${BASE}/collections`, { name, folder });
+}
+
+export function renamePhotoCollection(collectionId, name) {
+  return sendJson("PUT", `${BASE}/collections/${id(collectionId)}`, { name });
+}
+
+export function deletePhotoCollection(collectionId) {
+  return request(`${BASE}/collections/${id(collectionId)}`, {
+    method: "DELETE",
+  });
+}
+
+/** The albums (sub-folders) and photo count of one folder inside a collection. */
+export function getPhotoBrowse(collectionId, path, signal) {
+  const params = new URLSearchParams({ path: path || "" });
+
+  return request(`${BASE}/collections/${id(collectionId)}/browse?${params}`, {
+    signal,
+  });
+}
+
+export function getPhotoImages(collectionId, path, page, size, signal) {
+  const params = new URLSearchParams({
+    path: path || "",
+    page: String(page),
+    size: String(size),
+  });
+
+  return request(`${BASE}/collections/${id(collectionId)}/images?${params}`, {
+    signal,
+  });
+}
+
+/** Thumbnail sizes the server accepts: 320, 640 or 1600. 0 is the original. */
+export function photoImageUrl(collectionId, path, imageId, size = 0) {
+  const params = new URLSearchParams({
+    path: path || "",
+    imageId,
+    size: String(size),
+  });
+
+  return `${BASE}/collections/${id(collectionId)}/image?${params}`;
+}
+
+/** A cover is { collectionId, path, imageId }. */
+export function photoCoverUrl(cover, size = 640) {
+  return photoImageUrl(cover.collectionId, cover.path, cover.imageId, size);
+}
