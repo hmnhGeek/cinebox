@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FolderPlus, RotateCw } from "lucide-react";
+import { Plus, RotateCw } from "lucide-react";
+import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
 import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
-import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import PhotoDialog from "../../components/PhotoDialog/PhotoDialog";
 import cineToast from "../../components/CineToast/CineToast";
 import {
@@ -80,7 +80,6 @@ function PhotosPage() {
 
   const describe = (collection) =>
     [
-      !collection.available && "Folder not found",
       collection.albumCount > 0 && pluralize(collection.albumCount, "album"),
       collection.photoCount > 0 && pluralize(collection.photoCount, "photo"),
     ]
@@ -100,15 +99,6 @@ function PhotosPage() {
               </p>
             )}
           </div>
-
-          <button
-            type="button"
-            className="app-level-button"
-            onClick={() => setCreating(true)}
-          >
-            <FolderPlus size={17} aria-hidden="true" />
-            New collection
-          </button>
         </header>
 
         {loading && <PhotoLoader variant="cards" label="Loading your photos" />}
@@ -128,16 +118,16 @@ function PhotosPage() {
 
         {!loading && !error && collections.length === 0 && (
           <PhotoEmpty
-            title="Create your first photo collection"
-            text="Pick a folder anywhere on your computer. Every folder inside it becomes an album automatically, like your movie collections. CineBox only reads your photos, it never changes them."
+            title="Your photos start here"
+            text="Create your first collection to bring your photo folders together. Pick any folder on your computer and every folder inside it becomes an album automatically. CineBox only reads your photos, it never changes them."
           >
             <button
               type="button"
               className="app-level-button"
               onClick={() => setCreating(true)}
             >
-              <FolderPlus size={17} aria-hidden="true" />
-              New collection
+              <Plus size={17} aria-hidden="true" />
+              Create your first collection
             </button>
           </PhotoEmpty>
         )}
