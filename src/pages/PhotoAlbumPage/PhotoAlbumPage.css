@@ -31,11 +31,42 @@
   color: #f0eee8;
 }
 
-/* A very long folder name never pushes the page wider. */
-.photoalbum-crumbs a,
-.photoalbum-crumbs span {
+/* A long folder name is shortened with an ellipsis; hover shows the full name. */
+.photoalbum-crumbs {
+  flex-wrap: nowrap;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.photoalbum-crumbs a,
+.photoalbum-crumbs [aria-current="page"] {
+  min-width: 0;
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.photoalbum-crumbs [aria-current="page"] {
+  max-width: 44ch;
+}
+
+.photoalbum-crumb {
+  min-width: 0;
+}
+
+.photoalbum-crumbs > a:first-child {
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .photoalbum-crumbs a {
+    max-width: 14ch;
+  }
+
+  .photoalbum-crumbs [aria-current="page"] {
+    max-width: 22ch;
+  }
 }
 
 .photoalbum-albums {
@@ -56,6 +87,13 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+@media (min-width: 701px) {
+  .photoalbum-actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
 }
 
 .photoalbum-density {
@@ -153,6 +191,10 @@
   width: 100%;
   height: 100%;
   color: #77736a;
+}
+
+.photoalbum-more .photoloader {
+  width: 100%;
 }
 
 .photoalbum-more {

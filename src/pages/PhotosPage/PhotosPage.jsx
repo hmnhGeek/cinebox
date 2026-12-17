@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FolderPlus, Images } from "lucide-react";
+import { FolderPlus, RotateCw } from "lucide-react";
+import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
+import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
 import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import PhotoDialog from "../../components/PhotoDialog/PhotoDialog";
@@ -109,37 +111,26 @@ function PhotosPage() {
           </button>
         </header>
 
-        {loading && (
-          <div className="photos-message" role="status">
-            <span className="photos-loader" aria-hidden="true" />
-            Loading your photos
-          </div>
-        )}
+        {loading && <PhotoLoader variant="cards" label="Loading your photos" />}
 
         {!loading && error && (
-          <div className="photos-message photos-error" role="alert">
-            <span>{error}</span>
-            <button
-              type="button"
-              className="photos-secondary-button"
-              onClick={reload}
-            >
+          <PhotoEmpty
+            tone="error"
+            title="Can't load your photos"
+            text={`${error} Check that CineBox is running, then try again.`}
+          >
+            <button type="button" className="app-level-button" onClick={reload}>
+              <RotateCw size={16} aria-hidden="true" />
               Try again
             </button>
-          </div>
+          </PhotoEmpty>
         )}
 
         {!loading && !error && collections.length === 0 && (
-          <section className="photos-empty">
-            <div className="photos-empty-icon">
-              <Images size={30} strokeWidth={1.3} aria-hidden="true" />
-            </div>
-            <h2>Create your first photo collection</h2>
-            <p>
-              Pick a folder anywhere on your computer. Every folder inside it
-              becomes an album automatically, like your movie collections.
-              CineBox only reads your photos, it never changes them.
-            </p>
+          <PhotoEmpty
+            title="Create your first photo collection"
+            text="Pick a folder anywhere on your computer. Every folder inside it becomes an album automatically, like your movie collections. CineBox only reads your photos, it never changes them."
+          >
             <button
               type="button"
               className="app-level-button"
@@ -148,7 +139,7 @@ function PhotosPage() {
               <FolderPlus size={17} aria-hidden="true" />
               New collection
             </button>
-          </section>
+          </PhotoEmpty>
         )}
 
         {!loading && !error && collections.length > 0 && (

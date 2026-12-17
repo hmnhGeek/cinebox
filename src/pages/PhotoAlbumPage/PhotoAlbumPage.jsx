@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ChevronRight, ImageOff, Play } from "lucide-react";
+import { ArrowLeft, ChevronRight, ImageOff, Play, RotateCw } from "lucide-react";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
+import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
+import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoViewer from "../../components/PhotoViewer/PhotoViewer";
 import PhotoSlideshow from "../../components/PhotoSlideshow/PhotoSlideshow";
 import {
@@ -105,6 +107,7 @@ function AlbumContent({ collectionId, path }) {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [errorStatus, setErrorStatus] = useState(0);
   const [density, setDensity] = useState(loadDensity);
   const [viewerIndex, setViewerIndex] = useState(null);
   const [slideshowIndex, setSlideshowIndex] = useState(null);
@@ -132,6 +135,7 @@ function AlbumContent({ collectionId, path }) {
       .catch((err) => {
         if (err.name === "AbortError") return;
         setError(err.message);
+        setErrorStatus(err.status || 0);
         setLoading(false);
       });
 
@@ -219,11 +223,15 @@ function AlbumContent({ collectionId, path }) {
       <main className="photos-content">
         <nav className="photoalbum-crumbs" aria-label="Breadcrumb">
           <Link to="/photos">Photos</Link>
-          <ChevronRight size={14} aria-hidden="true" />
-          {crumbs.length === 0 ? (
-            <span aria-current="page">{album?.collectionName || "..."}</span>
+          {(album || loading) && (
+            <ChevronRight size={14} aria-hidden="true" />
+          )}
+          {!album && !loading ? null : crumbs.length === 0 ? (
+            <span aria-current="page" title={album?.collectionName}>
+              {album?.collectionName || "..."}
+            </span>
           ) : (
-            <Link to={`/photos/${collectionId}`}>
+            <Link to={`/photos/${collectionId}`} title={album?.collectionName}>
               {album?.collectionName || "..."}
             </Link>
           )}
@@ -231,10 +239,13 @@ function AlbumContent({ collectionId, path }) {
             <span className="photoalbum-crumb" key={crumb.path}>
               <ChevronRight size={14} aria-hidden="true" />
               {index === crumbs.length - 1 ? (
-                <span aria-current="page">{crumb.name}</span>
+                <span aria-current="page" title={crumb.name}>
+                  {crumb.name}
+                </span>
               ) : (
                 <Link
                   to={`/photos/${collectionId}?path=${encodeURIComponent(crumb.path)}`}
+                  title={crumb.name}
                 >
                   {crumb.name}
                 </Link>
@@ -243,24 +254,43 @@ function AlbumContent({ collectionId, path }) {
           ))}
         </nav>
 
-        {loading && (
-          <div className="photos-message" role="status">
-            <span className="photos-loader" aria-hidden="true" />
-            Loading album
-          </div>
-        )}
+        {loading && <PhotoLoader variant="grid" label="Loading album" withHeading />}
 
         {!loading && error && !album && (
-          <div className="photos-message photos-error" role="alert">
-            <span>{error}</span>
+          <PhotoEmpty
+            tone="error"
+            title={
+              errorStatus === 404
+                ? "This folder isn't available"
+                : errorStatus
+                  ? "Something went wrong"
+                  : "Can't reach CineBox"
+            }
+            text={
+              errorStatus === 404
+                ? "It may have been moved, renamed or disconnected, such as an unplugged drive. Your photos are safe; reconnect the folder and try again."
+                : errorStatus
+                  ? error
+                  : "Check that CineBox is running, then try again."
+            }
+          >
+            <button
+              type="button"
+              className="app-level-button"
+              onClick={() => window.location.reload()}
+            >
+              <RotateCw size={16} aria-hidden="true" />
+              Try again
+            </button>
             <button
               type="button"
               className="photos-secondary-button"
               onClick={() => navigate("/photos")}
             >
+              <ArrowLeft size={16} aria-hidden="true" />
               Back to Photos
             </button>
-          </div>
+          </PhotoEmpty>
         )}
 
         {album && (
@@ -268,7 +298,12 @@ function AlbumContent({ collectionId, path }) {
             <header className="photos-heading">
               <div>
                 {atRoot && <span className="photos-eyebrow">COLLECTION</span>}
-                <h1>{album.name}</h1>
+                <h1
+                  title={album.name}
+                  className={album.name.length > 42 ? "is-long" : undefined}
+                >
+                  {album.name}
+                </h1>
                 <p className="photos-subtitle">
                   {[
                     album.albums.length > 0 &&
@@ -335,7 +370,7 @@ function AlbumContent({ collectionId, path }) {
                             pluralize(child.photoCount, "photo"),
                         ]
                           .filter(Boolean)
-                          .join(", ") || "Empty"
+                          .join(", ") || "No photos yet"
                       }
                       covers={child.covers}
                       onOpen={() => openFolder(child.path)}
@@ -377,7 +412,7 @@ function AlbumContent({ collectionId, path }) {
             {hasMore && (
               <div className="photoalbum-more" ref={sentinelRef}>
                 {loadingMore && (
-                  <span className="photos-loader" aria-label="Loading more" />
+                  <PhotoLoader variant="more" label="Loading more" />
                 )}
               </div>
             )}
@@ -389,14 +424,32 @@ function AlbumContent({ collectionId, path }) {
             )}
 
             {album.photoCount === 0 && album.albums.length === 0 && (
-              <section className="photos-empty">
-                <h2>{atRoot ? "No albums yet" : "No photos here"}</h2>
-                <p>
+              <PhotoEmpty
+                title={atRoot ? "No albums yet" : "Nothing to show here yet"}
+                text={
+                  atRoot
+                    ? "Put photo folders inside this collection's folder and they appear here as albums, no sync needed."
+                    : "This folder has no photos right now. Add some and they appear here the next time you open it."
+                }
+                showFormats={!atRoot}
+              >
+                <button
+                  type="button"
+                  className="photos-secondary-button"
+                  onClick={() =>
+                    atRoot || crumbs.length === 1
+                      ? navigate(atRoot ? "/photos" : `/photos/${collectionId}`)
+                      : navigate(
+                          `/photos/${collectionId}?path=${encodeURIComponent(crumbs[crumbs.length - 2].path)}`,
+                        )
+                  }
+                >
+                  <ArrowLeft size={16} aria-hidden="true" />
                   {atRoot
-                    ? "Put photo folders inside this folder and they show up here as albums."
-                    : "This folder has no JPG, PNG, WebP, GIF or BMP photos yet."}
-                </p>
-              </section>
+                    ? "Back to Photos"
+                    : `Back to ${crumbs.length === 1 ? album.collectionName : crumbs[crumbs.length - 2].name}`}
+                </button>
+              </PhotoEmpty>
             )}
           </>
         )}

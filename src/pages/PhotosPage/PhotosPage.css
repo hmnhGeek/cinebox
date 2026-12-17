@@ -26,9 +26,10 @@
 
 .photos-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
+  gap: 18px 24px;
   margin-bottom: 32px;
 }
 
@@ -38,14 +39,30 @@
   letter-spacing: 0.22em;
 }
 
-.photos-heading > div {
+/* The title takes the free room; the buttons drop below it when there is not enough. */
+.photos-heading > div:first-child {
+  flex: 1 1 320px;
   min-width: 0;
+}
+
+/* Long names get smaller type so they never dominate the page. */
+.photos-heading h1.is-long {
+  font-size: clamp(1.1rem, 1.9vw, 1.45rem);
+  line-height: 1.3;
 }
 
 .photos-heading h1 {
   margin: 8px 0 0;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  line-height: 1.2;
+
+  /* A very long name stops at two lines; the full name is in the tooltip. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 2rem;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -66,6 +83,10 @@
 
 .photos-secondary-button,
 .photos-danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 40px;
   padding: 0 16px;
 
@@ -136,50 +157,6 @@
 .photos-error {
   flex-wrap: wrap;
   color: var(--photos-danger);
-}
-
-.photos-loader {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #35332e;
-  border-top-color: var(--photos-gold);
-  border-radius: 50%;
-  animation: photos-spin 800ms linear infinite;
-}
-
-.photos-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  max-width: 460px;
-  margin: 70px auto;
-  text-align: center;
-}
-
-.photos-empty h2 {
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 500;
-}
-
-.photos-empty p {
-  margin: 0 0 10px;
-  color: var(--photos-secondary);
-  line-height: 1.6;
-}
-
-.photos-empty-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 68px;
-  height: 68px;
-
-  color: var(--photos-gold);
-  background: var(--photos-surface);
-  border: 1px solid var(--photos-border);
-  border-radius: 18px;
 }
 
 /* ---------- dialog ---------- */
@@ -273,12 +250,6 @@
   margin-top: 6px;
 }
 
-@keyframes photos-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (max-width: 1024px) {
   .photos-content {
     padding: 34px 28px 60px;
@@ -329,7 +300,4 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photos-loader {
-    animation: none;
-  }
 }

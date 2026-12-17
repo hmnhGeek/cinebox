@@ -1,0 +1,138 @@
+/* =========================================
+   CineBox — Photos empty state
+   ========================================= */
+
+.photoempty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 56px auto 70px;
+  padding: 0 20px;
+
+  text-align: center;
+  animation: photoempty-in 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.photoempty-art {
+  position: relative;
+  width: 220px;
+  max-width: 70vw;
+  margin-bottom: 10px;
+}
+
+/* A faint gold light behind the frames. */
+.photoempty-glow {
+  position: absolute;
+  inset: -30% -25%;
+  pointer-events: none;
+
+  background: radial-gradient(
+    closest-side,
+    rgba(196, 166, 106, 0.13),
+    transparent 70%
+  );
+}
+
+.photoempty.is-error .photoempty-glow {
+  background: radial-gradient(
+    closest-side,
+    rgba(217, 132, 124, 0.1),
+    transparent 70%
+  );
+}
+
+.photoempty-frames {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));
+  animation: photoempty-float 7s ease-in-out infinite;
+}
+
+.photoempty h2 {
+  margin: 0;
+  color: #f0eee8;
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.photoempty p {
+  margin: 0;
+  color: #a5a197;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.photoempty-formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photoempty-formats li {
+  padding: 4px 11px;
+
+  color: #b8a47e;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+
+  background: rgba(196, 166, 106, 0.06);
+  border: 1px solid rgba(196, 166, 106, 0.22);
+  border-radius: 999px;
+}
+
+.photoempty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@keyframes photoempty-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes photoempty-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (max-width: 700px) {
+  .photoempty {
+    margin: 30px auto 50px;
+  }
+
+  .photoempty h2 {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoempty,
+  .photoempty-frames {
+    animation: none;
+  }
+}
