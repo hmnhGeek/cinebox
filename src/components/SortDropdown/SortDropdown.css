@@ -92,7 +92,9 @@
   transform: rotate(180deg);
 }
 
-/* Menu panel */
+/* =========================================
+   Menu panel: one row per group
+   ========================================= */
 
 .sortdropdown-list {
   position: absolute;
@@ -100,11 +102,11 @@
   right: 0;
   z-index: 40;
   box-sizing: border-box;
-  width: max-content;
-  min-width: 100%;
-  max-height: min(62vh, 460px);
+  width: 424px;
+  max-width: calc(100vw - 32px);
+  max-height: min(70vh, 460px);
   margin: 0;
-  padding: 6px;
+  padding: 4px 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid #35332e;
@@ -114,11 +116,19 @@
     0 28px 48px -14px rgba(0, 0, 0, 0.75),
     0 0 0 1px rgba(196, 166, 106, 0.06),
     inset 0 1px 0 rgba(240, 238, 232, 0.06);
-  list-style: none;
   outline: none;
   scrollbar-color: #35332e transparent;
   scrollbar-width: thin;
+  transform-origin: top right;
   animation: sortdropdown-in 0.2s ease both;
+}
+
+/* Opens upward when there is not enough room below. */
+.sortdropdown-list.is-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: bottom right;
+  animation-name: sortdropdown-in-up;
 }
 
 @keyframes sortdropdown-in {
@@ -133,35 +143,55 @@
   }
 }
 
-.sortdropdown-list > li {
-  margin: 0;
-  padding: 0;
+@keyframes sortdropdown-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.sortdropdown-list > li:not(:first-child) .sortdropdown-group {
-  margin-top: 6px;
-  padding-top: 14px;
+.sortdropdown-row {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+.sortdropdown-row + .sortdropdown-row {
   border-top: 1px solid #302e29;
 }
 
 .sortdropdown-group {
-  display: block;
-  padding: 10px 12px 6px;
+  padding-left: 8px;
+  white-space: nowrap;
   color: #a5a197;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
 }
 
+.sortdropdown-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
 .sortdropdown-option {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  min-height: 40px;
-  padding: 0 12px 0 16px;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
   border-radius: 3px;
   color: #f0eee8;
   font-size: 13px;
@@ -170,15 +200,18 @@
   cursor: pointer;
   transition:
     background-color 0.18s ease,
+    border-color 0.18s ease,
     color 0.18s ease;
 }
 
 .sortdropdown-option.is-active {
-  background: rgba(196, 166, 106, 0.09);
-  box-shadow: inset 2px 0 0 #c4a66a;
+  background: rgba(196, 166, 106, 0.1);
+  border-color: rgba(196, 166, 106, 0.28);
 }
 
 .sortdropdown-option.is-selected {
+  border-color: rgba(196, 166, 106, 0.55);
+  background: rgba(196, 166, 106, 0.14);
   color: #dec58e;
 }
 
@@ -187,7 +220,8 @@
   color: #c4a66a;
 }
 
-/* Phone: the control takes the full row and the menu matches its width. */
+/* Phone: the control takes the full row; each group stacks its label above
+   its two choices, and the menu spans the content width. */
 @media (max-width: 600px) {
   .sortdropdown {
     display: block;
@@ -200,10 +234,22 @@
   }
 
   .sortdropdown-list {
-    right: 0;
-    left: 0;
-    width: auto;
-    max-height: min(56vh, 420px);
+    width: calc(100vw - 32px);
+    max-height: min(72dvh, 520px);
+  }
+
+  .sortdropdown-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 10px 4px 8px;
+  }
+
+  .sortdropdown-group {
+    padding-left: 4px;
+  }
+
+  .sortdropdown-option {
+    min-height: 42px;
   }
 }
 
@@ -214,7 +260,8 @@
     transition: none;
   }
 
-  .sortdropdown-list {
+  .sortdropdown-list,
+  .sortdropdown-list.is-up {
     animation: none;
   }
 }
