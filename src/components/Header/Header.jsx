@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
-  Images,
   LayoutDashboard,
   LoaderCircle,
   Search,
@@ -327,17 +326,6 @@ function Header() {
         >
           <UsersRound size={17} aria-hidden="true" />
           <span>Actors</span>
-        </button>
-        <button
-          type="button"
-          className={`header-navigation-link ${location.pathname.startsWith("/photos") ? "is-active" : ""}`}
-          onClick={() => navigate("/photos")}
-          aria-label="Photos"
-          aria-current={location.pathname.startsWith("/photos") ? "page" : undefined}
-          title="Photos"
-        >
-          <Images size={17} aria-hidden="true" />
-          <span>Photos</span>
         </button>
       </nav>
 

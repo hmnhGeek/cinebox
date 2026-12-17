@@ -115,6 +115,12 @@
   width: 100%;
 }
 
+/* A second section (Photos) sits clear of the one above it. */
+
+.collections-section + .collections-section {
+  margin-top: 46px;
+}
+
 .collections-section-heading {
   display: flex;
   align-items: center;

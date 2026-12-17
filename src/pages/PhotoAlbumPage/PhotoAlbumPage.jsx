@@ -222,7 +222,7 @@ function AlbumContent({ collectionId, path }) {
     <div className="photos-page">
       <main className="photos-content">
         <nav className="photoalbum-crumbs" aria-label="Breadcrumb">
-          <Link to="/photos">Photos</Link>
+          <Link to="/">Collections</Link>
           {(album || loading) && (
             <ChevronRight size={14} aria-hidden="true" />
           )}
@@ -285,10 +285,10 @@ function AlbumContent({ collectionId, path }) {
             <button
               type="button"
               className="photos-secondary-button"
-              onClick={() => navigate("/photos")}
+              onClick={() => navigate("/")}
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              Back to Photos
+              Back to collections
             </button>
           </PhotoEmpty>
         )}
@@ -438,7 +438,7 @@ function AlbumContent({ collectionId, path }) {
                   className="photos-secondary-button"
                   onClick={() =>
                     atRoot || crumbs.length === 1
-                      ? navigate(atRoot ? "/photos" : `/photos/${collectionId}`)
+                      ? navigate(atRoot ? "/" : `/photos/${collectionId}`)
                       : navigate(
                           `/photos/${collectionId}?path=${encodeURIComponent(crumbs[crumbs.length - 2].path)}`,
                         )
@@ -446,7 +446,7 @@ function AlbumContent({ collectionId, path }) {
                 >
                   <ArrowLeft size={16} aria-hidden="true" />
                   {atRoot
-                    ? "Back to Photos"
+                    ? "Back to collections"
                     : `Back to ${crumbs.length === 1 ? album.collectionName : crumbs[crumbs.length - 2].name}`}
                 </button>
               </PhotoEmpty>

@@ -9,6 +9,7 @@ const CreateCollectionModal = ({
   isOpen,
   onClose,
   onCreate,
+  onPhotoCreated,
   initialKind = "movies",
 }) => {
   const navigate = useNavigate();
@@ -27,7 +28,14 @@ const CreateCollectionModal = ({
         });
 
         onClose();
-        navigate(`/photos/${created.id}`);
+
+        // Where the collection list is on screen, it adds the new card itself.
+        if (onPhotoCreated) {
+          onPhotoCreated(created);
+        } else {
+          navigate(`/photos/${created.id}`);
+        }
+
         return;
       }
 
@@ -138,6 +146,9 @@ const CreateCollectionModal = ({
                       className={`collection-type-option${
                         values.kind === id ? " is-selected" : ""
                       }`}
+                      // Keep focus in the title field, so picking a type does not
+                      // flag the still-empty title as an error.
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setFieldValue("kind", id)}
                       disabled={isSubmitting}
                     >

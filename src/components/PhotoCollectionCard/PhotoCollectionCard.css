@@ -1,0 +1,37 @@
+/* =========================================
+   Photo collection card
+   Shares the movie collection card's frame, cover, caption and buttons
+   (collection-card, collection-cover-*, ...). Only what is photo-specific
+   lives here.
+========================================= */
+
+.photocollection-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.photocollection-count svg {
+  flex: none;
+  color: #c4a66a;
+}
+
+.photocollection-count span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photocollection-card .collection-cover-placeholder svg {
+  color: #c4a66a;
+}
+
+/* Keyboard focus on the rename and delete buttons */
+
+.photocollection-card .photocollection-rename:focus-visible,
+.photocollection-card .delete-collection-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
