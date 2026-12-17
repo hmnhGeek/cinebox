@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-17
+
+Adds a sort menu to each collection page.
+
 ### Added
 - A "Sort by" menu on each collection page: title, release date, last watched, watch status (unwatched or watched first), quality (video height, then bitrate), frame rate, date modified, duration and file size, each in both directions. The menu is a custom, keyboard-accessible control that shows each field on one row with its two directions side by side, and opens upward, scrolls the page a little, or shrinks when there is little room around it. Each collection remembers its own sort in the browser, so a choice in one collection no longer affects the others.
 
