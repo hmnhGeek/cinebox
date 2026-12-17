@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { enterScreenFullscreen, leaveScreenFullscreen } from "../../service/fullscreen";
 import { photoImageUrl } from "../../service/photoApi";
+import { savePhotoPrefs, savePhotoPrefsLater } from "../../service/photoPrefs";
 import { MUSIC_TRACKS, startMusic } from "../../service/slideshowMusic";
 import "./PhotoSlideshow.css";
 
@@ -325,17 +326,20 @@ function PhotoSlideshow({
   const chooseTrack = (id) => {
     setTrackId(id);
     saveSetting("cinebox.slideshowMusic", id);
+    savePhotoPrefs({ slideshowMusic: id }).catch(() => {});
   };
 
   const chooseSpeed = (value) => {
     setSeconds(value);
     saveSetting("cinebox.slideshowSeconds", value);
+    savePhotoPrefs({ slideshowSeconds: value }).catch(() => {});
   };
 
   const changeVolume = (value) => {
     setVolume(value);
     setMuted(false);
     saveSetting("cinebox.slideshowVolume", value);
+    savePhotoPrefsLater({ slideshowVolume: Math.round(value * 100) });
   };
 
   const current = images[slide.current];

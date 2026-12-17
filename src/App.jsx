@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { syncPhotoPrefs } from "./service/photoPrefs";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import VideoPage from "./pages/VideoPage/VideoPage";
 import CollectionsPage from "./pages/CollectionsPage/CollectionsPage";
@@ -20,6 +22,11 @@ import ActorsPage from "./pages/ActorsPage/ActorsPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
 function App() {
+  useEffect(() => {
+    // Photo preferences are saved in CineBox; keep this browser in step with them.
+    syncPhotoPrefs();
+  }, []);
+
   return (
     <SyncProvider>
      <SyncAllProvider>

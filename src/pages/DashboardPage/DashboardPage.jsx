@@ -21,6 +21,7 @@ import {
 import { createCollection } from "../../service/collectionApi";
 import { getDashboard, mediaImageUrl } from "../../service/dashboardApi";
 import { getContinueWatching } from "../../service/playbackApi";
+import { getPhotoStatistics } from "../../service/photoApi";
 import DashboardTabs from "./DashboardTabs";
 import "./DashboardPage.css";
 
@@ -117,6 +118,33 @@ function Stat({ label, value, percent }) {
       <span className="dashboard-stat-value">{value}</span>
       {percent !== undefined && <Bar percent={percent} label={label} />}
     </div>
+  );
+}
+
+function PhotoStats({ stats }) {
+  return (
+    <section
+      className="dashboard-photos"
+      aria-labelledby="dashboard-photos-title"
+    >
+      <div className="dashboard-row">
+        <h2 className="dashboard-label" id="dashboard-photos-title">
+          PHOTO LIBRARY
+        </h2>
+        <Link className="dashboard-link" to="/">
+          View photo collections
+        </Link>
+      </div>
+      <div className="dashboard-stats">
+        <Stat label="PHOTOS" value={stats.photos.toLocaleString()} />
+        <Stat label="ALBUMS" value={stats.albums.toLocaleString()} />
+        <Stat
+          label="COLLECTIONS"
+          value={stats.collections.toLocaleString()}
+        />
+        <Stat label="ON DISK" value={formatSize(stats.sizeBytes)} />
+      </div>
+    </section>
   );
 }
 
@@ -394,6 +422,7 @@ export default function DashboardPage() {
   const [error, setError] = useState(false);
   const [hero, setHero] = useState({ video: null, state: "loading" });
   const [modalOpen, setModalOpen] = useState(false);
+  const [photoStats, setPhotoStats] = useState(null);
 
   const { job, syncAll } = useSyncAll();
   const previews = usePreviewTasks();
@@ -403,6 +432,13 @@ export default function DashboardPage() {
 
   const load = useCallback(async () => {
     const request = ++requestRef.current;
+
+    // Photo numbers are optional: if they fail the movie dashboard still shows.
+    getPhotoStatistics()
+      .then((stats) => {
+        if (request === requestRef.current) setPhotoStats(stats);
+      })
+      .catch(() => {});
 
     try {
       const result = await getDashboard();
@@ -457,6 +493,8 @@ export default function DashboardPage() {
     previews.loadTitles();
   };
 
+  const hasPhotos = (photoStats?.collections ?? 0) > 0;
+  const hasMovieCollections = Boolean(data?.collections.length);
   const synced = formatAgo(data?.lastScannedAt);
   const watchedPercent =
     data?.movies > 0 ? Math.round((data.watched / data.movies) * 100) : 0;
@@ -467,6 +505,7 @@ export default function DashboardPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         onCreate={handleCreate}
+        onPhotoCreated={load}
       />
 
       <DashboardTabs />
@@ -478,7 +517,9 @@ export default function DashboardPage() {
             <p>
               {synced
                 ? `Your library was last synced ${synced}.`
-                : "Add a collection and sync it to fill your library."}
+                : hasPhotos && !hasMovieCollections
+                  ? "Your photo collections are ready. Add a movie collection and sync it to fill your movie library."
+                  : "Add a collection and sync it to fill your library."}
             </p>
           )}
         </div>
@@ -489,6 +530,7 @@ export default function DashboardPage() {
             className="dashboard-button"
             onClick={syncAll}
             disabled={Boolean(job) || !data?.collections.length}
+            title="Syncs your movie collections. Photo collections update on their own."
           >
             <RefreshCw
               size={17}
@@ -551,6 +593,8 @@ export default function DashboardPage() {
               percent={watchedPercent}
             />
           </div>
+
+          {hasPhotos && <PhotoStats stats={photoStats} />}
 
           <div className="dashboard-main">
             <ContinueHero video={hero.video} state={hero.state} />

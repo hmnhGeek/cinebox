@@ -22,6 +22,7 @@ import {
   getPhotoCollections,
   renamePhotoCollection,
 } from "../../service/photoApi";
+import { showPhotosOnHome } from "../../service/photoPrefs";
 import ContinueWatching from "../ContinueWatching/ContinueWatching";
 import { useSync } from "../../context/SyncContext";
 import cineToast from "../../components/CineToast/CineToast";
@@ -91,6 +92,25 @@ const SyncProgressIcon = ({ percentage = 0 }) => {
 const normalizeStatus = (status) =>
   typeof status === "string" ? status.toUpperCase() : null;
 
+const PHOTO_CACHE_KEY = "cinebox.photoCollectionsCache";
+
+function readPhotoCache() {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(PHOTO_CACHE_KEY));
+    return Array.isArray(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePhotoCache(list) {
+  try {
+    window.localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(list));
+  } catch {
+    // Storage may be unavailable; the list just loads from the server each time.
+  }
+}
+
 const CollectionsPage = () => {
   const { checkSyncInProgress, startSynchronization } = useSync();
 
@@ -101,8 +121,14 @@ const CollectionsPage = () => {
 
   // Photo collections come from their own list, so a problem there can never
   // hide the movie collections.
-  const [photoCollections, setPhotoCollections] = useState([]);
-  const [photosLoaded, setPhotosLoaded] = useState(false);
+  // The last list is kept in this browser, so the cards show at once and are then refreshed.
+  const [photoCollections, setPhotoCollections] = useState(
+    () => readPhotoCache() ?? [],
+  );
+  const [photosLoaded, setPhotosLoaded] = useState(
+    () => readPhotoCache() !== null,
+  );
+  const [photosFailed, setPhotosFailed] = useState(false);
   const [photoRename, setPhotoRename] = useState(null);
   const [photoName, setPhotoName] = useState("");
   const [isMediaBarVisible, setIsMediaBarVisible] = useState(false);
@@ -150,11 +176,16 @@ const CollectionsPage = () => {
 
   const loadPhotoCollections = useCallback((signal) => {
     return getPhotoCollections(signal)
-      .then((data) => setPhotoCollections(data))
+      .then((data) => {
+        setPhotoCollections(data);
+        setPhotosFailed(false);
+        writePhotoCache(data);
+      })
       .catch((err) => {
         if (err.name === "AbortError" || signal?.aborted) return;
-        // Leave the section out; the movies are unaffected.
+        // The movies are unaffected; the Photos section says it could not load.
         setPhotoCollections([]);
+        setPhotosFailed(true);
       })
       .finally(() => {
         if (!signal?.aborted) setPhotosLoaded(true);
@@ -164,8 +195,21 @@ const CollectionsPage = () => {
   useEffect(() => {
     const controller = new AbortController();
     loadPhotoCollections(controller.signal);
-    return () => controller.abort();
+    // The server answers from its last count and recounts in the background, so ask once
+    // more a moment later to pick up anything that changed in the folders.
+    const again = window.setTimeout(
+      () => loadPhotoCollections(controller.signal),
+      3000,
+    );
+    return () => {
+      window.clearTimeout(again);
+      controller.abort();
+    };
   }, [loadPhotoCollections]);
+
+  // The Photos setting can keep photo collections off the home page.
+  const photosOnHome = showPhotosOnHome();
+  const visiblePhotos = photosOnHome ? photoCollections : [];
 
   const submitPhotoRename = async () => {
     await renamePhotoCollection(photoRename.id, photoName);
@@ -701,7 +745,8 @@ const CollectionsPage = () => {
           !error &&
           photosLoaded &&
           collections.length === 0 &&
-          photoCollections.length === 0 && (
+          visiblePhotos.length === 0 &&
+          !photosFailed && (
           <section className="collections-empty">
             <div className="empty-icon-tile">
               <CollectionIcon />
@@ -731,7 +776,11 @@ const CollectionsPage = () => {
             aria-label="Your collections"
           >
             <div className="collections-section-heading">
-              <h2>{photoCollections.length > 0 ? "Movies" : "All collections"}</h2>
+              <h2>
+                {visiblePhotos.length > 0 || photosFailed
+                  ? "Movies"
+                  : "All collections"}
+              </h2>
 
               <span className="collections-count">
                 {collections.length}{" "}
@@ -844,7 +893,32 @@ const CollectionsPage = () => {
           </section>
         )}
 
-        {!loading && !error && photoCollections.length > 0 && (
+        {photosOnHome && photosLoaded && photosFailed && (
+          <section
+            className="collections-section collections-photos-section"
+            aria-label="Your photo collections"
+          >
+            <div className="collections-section-heading">
+              <h2>Photos</h2>
+            </div>
+
+            <div className="collections-photos-error" role="alert">
+              <span>Couldn't load your photo collections.</span>
+              <button
+                type="button"
+                className="collections-photos-retry"
+                onClick={() => {
+                  setPhotosLoaded(false);
+                  loadPhotoCollections();
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          </section>
+        )}
+
+        {visiblePhotos.length > 0 && (
           <section
             className="collections-section collections-photos-section"
             aria-label="Your photo collections"
@@ -853,13 +927,13 @@ const CollectionsPage = () => {
               <h2>Photos</h2>
 
               <span className="collections-count">
-                {photoCollections.length}{" "}
-                {photoCollections.length === 1 ? "collection" : "collections"}
+                {visiblePhotos.length}{" "}
+                {visiblePhotos.length === 1 ? "collection" : "collections"}
               </span>
             </div>
 
             <div className="collections-grid">
-              {photoCollections.map((collection) => (
+              {visiblePhotos.map((collection) => (
                 <PhotoCollectionCard
                   key={collection.id}
                   collection={collection}

@@ -802,11 +802,72 @@ function peoplePage(page, stats, insights) {
   rankingCard(page, M + half + 14, 590, half, 456, "TOP STUDIOS", stats.studios, 5, stats.others?.studios, insights.studios);
 }
 
+function photosPage(page, photos) {
+  const x = M;
+  const w = CW;
+  const count = (value) => value.toLocaleString("en-GB");
+
+  // Headline numbers
+  const headline = [
+    ["PHOTOS", count(photos.photos)],
+    ["ALBUMS", count(photos.albums)],
+    ["COLLECTIONS", count(photos.collections)],
+    ["ON DISK", formatSize(photos.sizeBytes)],
+  ];
+  page.box(x, 232, w, 130, 12, C.card, C.border);
+  const cell = w / headline.length;
+  headline.forEach(([label, value], index) => {
+    const cx = x + cell * (index + 0.5);
+    if (index > 0) page.rect(x + cell * index, 262, 0.6, 70, C.border);
+    page.text(value, cx, 307, { size: 28, font: FONTS.serif, align: "center", maxWidth: cell - 18 });
+    page.text(label, cx, 332, { size: 7.5, color: C.muted, align: "center", spacing: 1.7, maxWidth: cell - 14 });
+  });
+
+  // Collections
+  const rows = photos.perCollection.slice(0, 8);
+  const tableH = 78 + rows.length * 28;
+  card(page, x, 378, w, tableH, "PHOTO COLLECTIONS");
+  const cols = [x + 26, x + w * 0.58, x + w * 0.74, x + w - 26];
+  page.text("COLLECTION", cols[0], 440, { size: 7.5, color: C.muted, spacing: 1.7 });
+  page.text("ALBUMS", cols[1], 440, { size: 7.5, color: C.muted, spacing: 1.7, align: "right" });
+  page.text("PHOTOS", cols[2], 440, { size: 7.5, color: C.muted, spacing: 1.7, align: "right" });
+  page.text("SIZE", cols[3], 440, { size: 7.5, color: C.muted, spacing: 1.7, align: "right" });
+  rows.forEach((row, index) => {
+    const y = 468 + index * 28;
+    page.rect(x + 26, y - 18, w - 52, 0.5, C.border);
+    page.text(row.name, cols[0], y, { size: 10.5, maxWidth: w * 0.5 });
+    page.text(count(row.albums), cols[1], y, { size: 10.5, color: C.muted, align: "right" });
+    page.text(count(row.photos), cols[2], y, { size: 10.5, color: C.muted, align: "right" });
+    page.text(formatSize(row.sizeBytes), cols[3], y, { size: 10.5, color: C.muted, align: "right" });
+  });
+  if (photos.perCollection.length > rows.length) {
+    page.text(`and ${photos.perCollection.length - rows.length} more`, cols[0], 468 + rows.length * 28, {
+      size: 9, color: C.muted, font: FONTS.italic,
+    });
+  }
+
+  // Biggest albums
+  const biggest = (photos.biggestAlbums ?? []).slice(0, 5);
+  if (biggest.length) {
+    const top = 378 + tableH + 14;
+    const most = Math.max(1, ...biggest.map((album) => album.photos));
+    card(page, x, top, w, 70 + biggest.length * 34, "BIGGEST ALBUMS");
+    biggest.forEach((album, index) => {
+      const y = top + 74 + index * 34;
+      page.text(album.name, x + 26, y, { size: 10.5, maxWidth: w * 0.36 });
+      page.text(album.collectionName, x + 26 + w * 0.38, y, { size: 9, color: C.muted, maxWidth: w * 0.2 });
+      page.rect(x + w * 0.64, y - 4, w * 0.2, 2.4, C.border);
+      page.rect(x + w * 0.64, y - 4, Math.max(3, (album.photos / most) * w * 0.2), 2.4, C.gold);
+      page.text(count(album.photos), x + w - 26, y, { size: 10.5, color: C.goldLight, align: "right" });
+    });
+  }
+}
+
 /**
  * @param selectedTitles titles of the filtered collections, or null for all
  * @param withArtwork whether to include movie posters
  */
-export async function downloadStatisticsPdf(stats, selectedTitles = null, withArtwork = true) {
+export async function downloadStatisticsPdf(stats, selectedTitles = null, withArtwork = true, photos = null) {
   const scope = selectedTitles
     ? selectedTitles.join("  ·  ").toUpperCase()
     : "ALL COLLECTIONS";
@@ -832,6 +893,13 @@ export async function downloadStatisticsPdf(stats, selectedTitles = null, withAr
     ["PEOPLE", "The people", "behind it", `The names that appear most across ${selectedTitles ? "this selection" : "your library"}.`,
       (page) => peoplePage(page, stats, insights)],
   ];
+
+  if (photos && photos.photos > 0) {
+    sections.push([
+      "PHOTOS", "Your", "photos", "Counted separately from your movies, across every photo collection.",
+      (page) => photosPage(page, photos),
+    ]);
+  }
 
   sections.forEach(([section, title, accent, subtitle, draw], index) => {
     const page = doc.page();

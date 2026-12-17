@@ -8,6 +8,8 @@ CineBox is a personal, self-hosted movie library with a cinematic black-and-gold
 
 ## Features
 
+- **Photos:** add a photo collection from the same Add collection dialog (type Photos). It shows on the home page in its own Photos section; albums open with a banner, a justified grid, a viewer and a full-screen slideshow with five music themes. Photos also appear in search, on the dashboard and in the statistics. Slideshow and photo-size preferences are in Settings.
+
 - Browse collections as poster fans, with movie grids, previews and a media bar.
 - Search by title, tags, genres, studios, actors and directors.
 - A built-in video player with continue watching and remembered positions.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import "../../pages/PhotosPage/PhotosPage.css";
+import "../PhotoShared/PhotoShared.css";
 
 /**
  * A small modal form used across the Photos screens. `onSubmit` may be async; when it

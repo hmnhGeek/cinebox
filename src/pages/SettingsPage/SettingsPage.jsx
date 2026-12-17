@@ -1,6 +1,7 @@
 import { useState } from "react";
 import cineToast from "../../components/CineToast/CineToast";
 import { useSettings } from "../../context/SettingsContext";
+import PhotoSettings from "../../components/PhotoSettings/PhotoSettings";
 import AssistantSettings from "../../components/AssistantSettings/AssistantSettings";
 import { usePreviewTasks } from "../../context/PreviewContext";
 import "./SettingsPage.css";
@@ -285,6 +286,13 @@ function SettingsPage() {
                 handleSettingChange("previews.fasterCreation", value)
               }
             />
+          </SettingsSection>
+
+          <SettingsSection
+            title="Photos"
+            description="Albums, slideshows and photo thumbnails."
+          >
+            <PhotoSettings />
           </SettingsSection>
 
           <SettingsSection

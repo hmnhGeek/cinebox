@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { LoaderCircle, Search, UsersRound, Clapperboard } from "lucide-react";
+import {
+  Clapperboard,
+  Images,
+  LoaderCircle,
+  Search,
+  UsersRound,
+} from "lucide-react";
 import VideoGrid from "../../components/videoGrid/VideoGrid";
 import {
   getSearchResults,
   getSearchSuggestions,
 } from "../../service/searchApis";
+import { searchPhotos } from "../../service/photoApi";
+import { photoHitItems } from "../../service/photoSearch";
 import "./SearchResultsPage.css";
 
 function getImageUrl(url) {
@@ -51,6 +59,34 @@ function ActorCard({ actor, onClick }) {
   );
 }
 
+function PhotoCard({ item, onClick }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <button
+      type="button"
+      className="search-photo-card"
+      onClick={onClick}
+      aria-label={`${item.kind}: ${item.title}. Open the album.`}
+    >
+      <span className="search-photo-frame">
+        <Images size={24} strokeWidth={1.3} aria-hidden="true" />
+        {item.thumb && !failed && (
+          <img
+            src={item.thumb}
+            alt=""
+            loading="lazy"
+            onError={() => setFailed(true)}
+          />
+        )}
+        <span className="search-photo-kind">{item.kind}</span>
+      </span>
+      <span className="search-photo-title">{item.title}</span>
+      <span className="search-photo-meta">{item.meta}</span>
+    </button>
+  );
+}
+
 function SearchResultsPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -61,6 +97,7 @@ function SearchResultsPage() {
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
   const [actors, setActors] = useState([]);
+  const [photos, setPhotos] = useState({ query: "", items: [], truncated: false });
   const [loading, setLoading] = useState(false);
   const [actorsLoading, setActorsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -148,6 +185,33 @@ function SearchResultsPage() {
     };
   }, [query]);
 
+  // Photos load on their own; if that fails, the movie results are unaffected.
+  useEffect(() => {
+    if (query.length < 2) return undefined;
+
+    const controller = new AbortController();
+
+    searchPhotos(query, controller.signal)
+      .then((result) =>
+        setPhotos({
+          query,
+          items: photoHitItems(result),
+          truncated: Boolean(result?.truncated),
+        }),
+      )
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setPhotos({ query, items: [], truncated: false });
+        }
+      });
+
+    return () => controller.abort();
+  }, [query]);
+
+  const photosLoading = query.length >= 2 && photos.query !== query;
+  const photoItems = photosLoading ? [] : photos.items;
+  const hasPhotos = photoItems.length > 0;
+
   const videos = data?.content || [];
   const totalVideoResults = data?.totalElements ?? videos.length;
   const hasVideos = videos.length > 0;
@@ -158,9 +222,11 @@ function SearchResultsPage() {
   const showEmptyState =
     !loading &&
     !actorsLoading &&
+    !photosLoading &&
     !error &&
     !hasVideos &&
     !hasActors &&
+    !hasPhotos &&
     query.length >= 2;
 
   return (
@@ -184,6 +250,13 @@ function SearchResultsPage() {
                 {" "}
                 <span>·</span> {actors.length}{" "}
                 {actors.length === 1 ? "person" : "people"}
+              </>
+            )}
+            {!photosLoading && hasPhotos && (
+              <>
+                {" "}
+                <span>·</span> {photoItems.length}{" "}
+                {photoItems.length === 1 ? "photo match" : "photo matches"}
               </>
             )}
           </p>
@@ -231,6 +304,39 @@ function SearchResultsPage() {
                     />
                   ))}
                 </div>
+              )}
+            </section>
+          )}
+
+          {hasPhotos && (
+            <section
+              className="search-photos-section"
+              aria-labelledby="search-photos-title"
+            >
+              <div className="search-section-heading">
+                <Images size={16} strokeWidth={1.6} />
+                <h2 id="search-photos-title">Photos</h2>
+                <span className="search-section-count">
+                  {photoItems.length}
+                  {photos.truncated ? "+" : ""}
+                </span>
+              </div>
+
+              <div className="search-photos-grid">
+                {photoItems.map((item) => (
+                  <PhotoCard
+                    key={item.key}
+                    item={item}
+                    onClick={() => navigate(item.to)}
+                  />
+                ))}
+              </div>
+
+              {photos.truncated && (
+                <p className="search-photos-note">
+                  Showing the first matches. Try a more specific name to narrow
+                  it down.
+                </p>
               )}
             </section>
           )}

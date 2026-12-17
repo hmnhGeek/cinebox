@@ -343,6 +343,116 @@
   }
 }
 
+/* Photos */
+
+.search-photos-section {
+  min-width: 0;
+  margin-bottom: 34px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--cinebox-border);
+}
+
+.search-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 22px 18px;
+}
+
+.search-photo-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.search-photo-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 6px;
+  overflow: hidden;
+  color: #77736a;
+  background: var(--cinebox-surface);
+  border: 1px solid var(--cinebox-border);
+  border-radius: 8px;
+  transition:
+    border-color 180ms ease,
+    transform 220ms ease;
+}
+
+.search-photo-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms ease;
+}
+
+.search-photo-card:hover .search-photo-frame {
+  border-color: var(--cinebox-gold);
+}
+
+.search-photo-card:hover .search-photo-frame img {
+  transform: scale(1.04);
+}
+
+.search-photo-card:focus-visible {
+  outline: 2px solid var(--cinebox-gold);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.search-photo-kind {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 3px 8px;
+  color: #dec58e;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  background: rgba(20, 20, 19, 0.78);
+  border: 1px solid rgba(196, 166, 106, 0.28);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.search-photo-title {
+  overflow: hidden;
+  color: var(--cinebox-text);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-photo-meta {
+  overflow: hidden;
+  color: var(--cinebox-secondary);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-photos-note {
+  margin: 16px 0 0;
+  color: var(--cinebox-secondary);
+  font-size: 12px;
+}
+
 /* Responsive */
 
 @media (max-width: 700px) {
@@ -359,9 +469,15 @@
     font-size: 27px;
   }
 
-  .search-people-section {
+  .search-people-section,
+  .search-photos-section {
     margin-bottom: 28px;
     padding-bottom: 21px;
+  }
+
+  .search-photos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
   }
 
   .search-section-heading {
@@ -423,6 +539,8 @@
     animation-duration: 2s;
   }
 
+  .search-photo-frame,
+  .search-photo-frame img,
   .search-actor-portrait,
   .search-actor-portrait img,
   .search-actor-name,

@@ -724,3 +724,48 @@
 .synchronize-collection-button.is-syncing {
   color: var(--gold, #c4a66a);
 }
+
+/* Photos could not be loaded: quiet, with a way to retry */
+
+.collections-photos-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 18px;
+  color: #a5a197;
+  font-size: 13px;
+  background: #1c1b19;
+  border: 1px solid #35332e;
+  border-radius: 10px;
+}
+
+.collections-photos-retry {
+  min-height: 36px;
+  padding: 0 16px;
+  color: #dec58e;
+  font: inherit;
+  font-size: 12.5px;
+  background: transparent;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.collections-photos-retry:hover {
+  border-color: #c4a66a;
+}
+
+.collections-photos-retry:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collections-photos-retry {
+    transition: none;
+  }
+}

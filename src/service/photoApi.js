@@ -99,3 +99,39 @@ export function photoImageUrl(collectionId, path, imageId, size = 0) {
 export function photoCoverUrl(cover, size = 640) {
   return photoImageUrl(cover.collectionId, cover.path, cover.imageId, size);
 }
+
+/* ----- statistics, thumbnails, search, preferences ----- */
+
+export function getPhotoStatistics(signal) {
+  return request(`${BASE}/statistics`, { signal });
+}
+
+export function getPhotoThumbnailJobs(signal) {
+  return request(`${BASE}/thumbnails`, { signal });
+}
+
+export function startPhotoThumbnails(collectionId) {
+  return request(`${BASE}/collections/${id(collectionId)}/thumbnails`, {
+    method: "POST",
+  });
+}
+
+export function stopPhotoThumbnails(collectionId) {
+  return request(`${BASE}/collections/${id(collectionId)}/thumbnails`, {
+    method: "DELETE",
+  });
+}
+
+export function searchPhotos(query, signal) {
+  const params = new URLSearchParams({ q: query });
+
+  return request(`${BASE}/search?${params}`, { signal });
+}
+
+export function getPhotoSettings(signal) {
+  return request(`${BASE}/settings`, { signal });
+}
+
+export function updatePhotoSettings(changes) {
+  return sendJson("PUT", `${BASE}/settings`, changes);
+}

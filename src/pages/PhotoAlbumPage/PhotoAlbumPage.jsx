@@ -6,6 +6,7 @@ import PhotoHero from "../../components/PhotoHero/PhotoHero";
 import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
 import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoViewer from "../../components/PhotoViewer/PhotoViewer";
+import { savePhotoPrefs } from "../../service/photoPrefs";
 import PhotoSlideshow from "../../components/PhotoSlideshow/PhotoSlideshow";
 import {
   getPhotoBrowse,
@@ -14,7 +15,7 @@ import {
 } from "../../service/photoApi";
 import { enterScreenFullscreen } from "../../service/fullscreen";
 import { pluralize } from "../../service/photoFormat";
-import "../PhotosPage/PhotosPage.css";
+import "../../components/PhotoShared/PhotoShared.css";
 import "./PhotoAlbumPage.css";
 
 const PAGE_SIZE = 60;
@@ -204,6 +205,8 @@ function AlbumContent({ collectionId, path }) {
     } catch {
       // Storage may be unavailable; the choice then lasts for this visit only.
     }
+
+    savePhotoPrefs({ density: id }).catch(() => {});
   };
 
   const openFolder = (albumPath) =>

@@ -644,7 +644,7 @@ function ChatAssistant() {
         </div>
 
         <p className="cineguide-footnote">
-          Movie picks come only from your own library.
+          Movie picks come only from your own library. Knox cannot see your photos; use the search box for those.
         </p>
       </form>
     </aside>

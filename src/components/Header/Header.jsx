@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
+  Images,
   LayoutDashboard,
   LoaderCircle,
   Search,
@@ -10,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
+import { searchPhotos } from "../../service/photoApi";
+import { photoHitItems } from "../../service/photoSearch";
 import TasksMenu from "../TasksMenu/TasksMenu";
 import "./Header.css";
 import logo from "../../assets/logo.png";
@@ -89,6 +92,7 @@ function Header() {
   const [query, setQuery] = useState("");
   const [actors, setActors] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
+  const [photoItems, setPhotoItems] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -108,6 +112,7 @@ function Header() {
   const combinedSuggestions = [
     ...actors.map((actor) => ({ ...actor, resultType: "actor" })),
     ...suggestions.map((video) => ({ ...video, resultType: "video" })),
+    ...photoItems.map((item) => ({ ...item, resultType: "photo" })),
   ];
 
   const closeSuggestions = useCallback(() => {
@@ -135,6 +140,19 @@ function Header() {
       );
     },
     [closeSuggestions, navigate, trimmedQuery],
+  );
+
+  const openPhotoHit = useCallback(
+    (item) => {
+      if (!item?.to) return;
+
+      closeSuggestions();
+      setQuery("");
+      inputRef.current?.blur();
+
+      navigate(item.to);
+    },
+    [closeSuggestions, navigate],
   );
 
   const openActor = useCallback(
@@ -167,6 +185,7 @@ function Header() {
       requestIdRef.current += 1;
       setActors([]);
       setSuggestions([]);
+      setPhotoItems([]);
       setHasMore(false);
       setIsLoading(false);
       setError("");
@@ -183,9 +202,17 @@ function Header() {
 
     const timeoutId = setTimeout(async () => {
       try {
-        const data = await getSearchSuggestions(trimmedQuery, 8);
+        // Photos are looked up alongside; if that fails the movie results still show.
+        const [data, photoData] = await Promise.all([
+          getSearchSuggestions(trimmedQuery, 8),
+          searchPhotos(trimmedQuery).catch(() => null),
+        ]);
 
         if (requestId !== requestIdRef.current) return;
+
+        setPhotoItems(
+          photoHitItems(photoData, { collections: 2, albums: 3, photos: 3 }),
+        );
 
         setActors(Array.isArray(data.actors) ? data.actors : []);
         setSuggestions(Array.isArray(data.results) ? data.results : []);
@@ -197,6 +224,7 @@ function Header() {
         console.error("Failed to load search suggestions:", err);
         setActors([]);
         setSuggestions([]);
+        setPhotoItems([]);
         setHasMore(false);
         setError("Search is temporarily unavailable.");
       } finally {
@@ -269,6 +297,8 @@ function Header() {
         openActor(selected);
       } else if (selected?.resultType === "video") {
         openVideo(selected);
+      } else if (selected?.resultType === "photo") {
+        openPhotoHit(selected);
       } else if (canSearch) {
         viewAllResults();
       }
@@ -280,6 +310,7 @@ function Header() {
     setQuery("");
     setActors([]);
     setSuggestions([]);
+    setPhotoItems([]);
     setHasMore(false);
     setError("");
     setIsLoading(false);
@@ -347,7 +378,7 @@ function Header() {
             value={query}
             placeholder="Search your library..."
             autoComplete="off"
-            aria-label="Search videos and actors"
+            aria-label="Search videos, actors and photos"
             aria-autocomplete="list"
             aria-expanded={isOpen && canSearch}
             onFocus={() => {
@@ -385,7 +416,7 @@ function Header() {
           <div
             className="search-dropdown"
             role="listbox"
-            aria-label="Actor and video search suggestions"
+            aria-label="Actor, video and photo search suggestions"
           >
             <div className="search-dropdown-heading">
               <span>SEARCH RESULTS</span>
@@ -412,7 +443,7 @@ function Header() {
                 <Search size={22} />
                 <span>No matches found for “{trimmedQuery}”</span>
                 <small>
-                  Try another title, actor, director, genre, tag, or studio.
+                  Try another title, actor, director, genre, tag, studio, or photo name.
                 </small>
               </div>
             ) : (
@@ -513,6 +544,67 @@ function Header() {
                             {video.description}
                           </p>
                         )}
+                      </div>
+
+                      <ArrowUpRight
+                        className="search-suggestion-arrow"
+                        size={17}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+
+                {photoItems.length > 0 && (
+                  <div className="search-section-heading">
+                    <Images size={13} aria-hidden="true" />
+                    <span>PHOTOS</span>
+                    <span className="search-section-count">
+                      {photoItems.length}
+                    </span>
+                  </div>
+                )}
+
+                {photoItems.map((item, index) => {
+                  const activePhotoIndex =
+                    actors.length + suggestions.length + index;
+
+                  return (
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={activeIndex === activePhotoIndex}
+                      className={`search-suggestion search-photo-suggestion ${
+                        activeIndex === activePhotoIndex ? "is-highlighted" : ""
+                      }`}
+                      key={item.key}
+                      onMouseEnter={() => setActiveIndex(activePhotoIndex)}
+                      onClick={() => openPhotoHit(item)}
+                    >
+                      <div className="search-suggestion-thumbnail search-photo-thumbnail">
+                        <Images size={18} strokeWidth={1.5} aria-hidden="true" />
+                        {item.thumb && (
+                          <img
+                            src={item.thumb}
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.style.display = "none";
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <div className="search-suggestion-info">
+                        <div className="search-suggestion-title">
+                          {item.title}
+                        </div>
+
+                        <div className="search-suggestion-meta">
+                          <span>{item.kind}</span>
+                          <span className="search-meta-separator">·</span>
+                          <span>{item.meta}</span>
+                        </div>
                       </div>
 
                       <ArrowUpRight

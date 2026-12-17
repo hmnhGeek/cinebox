@@ -1,5 +1,5 @@
 /* =========================================
-   CineBox — Photos home
+   CineBox — shared Photos styles (page padding, grid, buttons, dialog)
    ========================================= */
 
 .photos-page {
@@ -28,55 +28,6 @@
   padding: var(--photos-pad-top) var(--photos-pad-x) 70px;
 }
 
-.photos-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px 24px;
-  margin-bottom: 32px;
-}
-
-.photos-eyebrow {
-  color: var(--photos-gold);
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-}
-
-/* The title takes the free room; the buttons drop below it when there is not enough. */
-.photos-heading > div:first-child {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-
-/* Long names get smaller type so they never dominate the page. */
-.photos-heading h1.is-long {
-  font-size: clamp(1.1rem, 1.9vw, 1.45rem);
-  line-height: 1.3;
-}
-
-.photos-heading h1 {
-  margin: 8px 0 0;
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
-  line-height: 1.2;
-
-  /* A very long name stops at two lines; the full name is in the tooltip. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.photos-subtitle {
-  margin: 6px 0 0;
-  color: var(--photos-secondary);
-  font-size: 0.9rem;
-}
-
 .photos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -85,8 +36,7 @@
 
 /* ---------- buttons, shared by the Photos screens ---------- */
 
-.photos-secondary-button,
-.photos-danger-button {
+.photos-secondary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,15 +64,6 @@
   border-color: var(--photos-gold);
 }
 
-.photos-danger-button {
-  color: var(--photos-danger);
-  border-color: rgba(217, 132, 124, 0.5);
-}
-
-.photos-danger-button:hover {
-  background: rgba(217, 132, 124, 0.12);
-}
-
 .photos-icon-button {
   display: inline-flex;
   align-items: center;
@@ -148,20 +89,6 @@
 }
 
 /* ---------- states ---------- */
-
-.photos-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 80px 0;
-  color: var(--photos-secondary);
-}
-
-.photos-error {
-  flex-wrap: wrap;
-  color: var(--photos-danger);
-}
 
 /* ---------- dialog ---------- */
 
@@ -269,16 +196,6 @@
     --photos-pad-top: 26px;
 
     padding: var(--photos-pad-top) var(--photos-pad-x) 50px;
-  }
-
-  .photos-heading {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-  }
-
-  .photos-heading h1 {
-    font-size: 1.6rem;
   }
 
   .photos-grid {

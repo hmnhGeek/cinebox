@@ -21,8 +21,7 @@
 }
 
 /* Every skeleton piece shares the movie shimmer. */
-.photoloader-tile,
-.photoloader-bar {
+.photoloader-tile {
   display: block;
   background: linear-gradient(105deg, #1c1b19 15%, #282620 35%, #1c1b19 55%);
   background-size: 220% 100%;
@@ -52,72 +51,6 @@
   height: clamp(90px, 11vw, 140px);
 }
 
-/* ---------- page heading placeholder ---------- */
-
-.photoloader-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.photoloader-bar {
-  border-radius: 5px;
-}
-
-.photoloader-bar.is-eyebrow {
-  width: 92px;
-  height: 10px;
-}
-
-.photoloader-bar.is-title {
-  width: min(320px, 70%);
-  height: 28px;
-}
-
-.photoloader-bar.is-sub {
-  width: 110px;
-  height: 12px;
-}
-
-/* ---------- cards ---------- */
-
-.photoloader-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
-}
-
-.photoloader-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 16px;
-
-  background: #181715;
-  border: 1px solid rgba(240, 238, 232, 0.035);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.photoloader-card .photoloader-tile {
-  flex: none;
-  aspect-ratio: 3 / 2;
-  border: 0;
-  border-radius: 0;
-}
-
-.photoloader-bar.is-line {
-  width: 62%;
-  height: 12px;
-  margin: 6px 16px 0;
-}
-
-.photoloader-bar.is-line-short {
-  width: 34%;
-  height: 10px;
-  margin: 0 16px;
-}
-
 .photoloader-more {
   padding: 4px 0 28px;
 }
@@ -133,19 +66,10 @@
     display: none;
   }
 
-  .photoloader-cards {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .photoloader-card:nth-child(n + 2) {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photoloader-tile,
-  .photoloader-bar {
+  .photoloader-tile {
     animation: none;
     background: #1c1b19;
   }

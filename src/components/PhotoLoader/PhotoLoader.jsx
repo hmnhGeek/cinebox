@@ -9,10 +9,9 @@ const PHOTO_ROWS = [
 
 /**
  * Skeleton loading states for Photos, in the same style as the movie pages.
- * "grid" mirrors the photo grid (with a heading placeholder), "cards" mirrors the
- * collection and album cards, and "more" is one extra row for endless scrolling.
+ * "grid" mirrors the photo grid, and "more" is one extra row for endless scrolling.
  */
-function PhotoLoader({ variant = "grid", label = "Loading", withHeading = false }) {
+function PhotoLoader({ variant = "grid", label = "Loading" }) {
   if (variant === "more") {
     return (
       <div className="photoloader photoloader-more" role="status">
@@ -30,48 +29,22 @@ function PhotoLoader({ variant = "grid", label = "Loading", withHeading = false 
     );
   }
 
-  let tile = 0;
-
   return (
     <div className="photoloader" role="status" aria-live="polite">
       <span className="photoloader-sr">{label}</span>
 
-      {withHeading && (
-        <div className="photoloader-heading" aria-hidden="true">
-          <span className="photoloader-bar is-eyebrow" />
-          <span className="photoloader-bar is-title" />
-          <span className="photoloader-bar is-sub" />
-        </div>
-      )}
-
       <div className="photoloader-shapes" aria-hidden="true">
-        {variant === "cards" ? (
-          <div className="photoloader-cards">
-            {[0, 1, 2].map((index) => (
-              <div className="photoloader-card" key={index}>
-                <span className="photoloader-tile" />
-                <span className="photoloader-bar is-line" />
-                <span className="photoloader-bar is-line-short" />
-              </div>
+        {PHOTO_ROWS.map((row, rowIndex) => (
+          <div className="photoloader-row" key={rowIndex}>
+            {row.map((grow, index) => (
+              <span
+                className="photoloader-tile"
+                key={index}
+                style={{ flexGrow: grow }}
+              />
             ))}
           </div>
-        ) : (
-          PHOTO_ROWS.map((row, rowIndex) => (
-            <div className="photoloader-row" key={rowIndex}>
-              {row.map((grow) => {
-                tile += 1;
-
-                return (
-                  <span
-                    className="photoloader-tile"
-                    key={tile}
-                    style={{ flexGrow: grow }}
-                  />
-                );
-              })}
-            </div>
-          ))
-        )}
+        ))}
       </div>
     </div>
   );
