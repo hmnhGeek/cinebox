@@ -1,4 +1,33 @@
-import { photoCoverUrl, photoImageUrl } from "./photoApi";
+import { photoCoverUrl, photoImageUrl, searchPhotos } from "./photoApi";
+
+const KEEP_MS = 60000;
+const recent = new Map();
+
+/**
+ * Photo search, shared by the header dropdown and the results page: the same question asked
+ * within a minute is answered from the first one (so "View all results" opens at once).
+ * A failed search is not remembered.
+ */
+export function searchPhotosShared(query, signal) {
+  const key = query.trim().toLowerCase();
+  const known = recent.get(key);
+
+  if (known && Date.now() - known.at < KEEP_MS) {
+    return known.promise;
+  }
+
+  // The shared request is not tied to one caller's abort signal; callers just ignore a late answer.
+  void signal;
+  const promise = searchPhotos(query).catch((error) => {
+    recent.delete(key);
+    throw error;
+  });
+
+  if (recent.size > 30) recent.clear();
+  recent.set(key, { at: Date.now(), promise });
+
+  return promise;
+}
 
 const albumLink = (collectionId, path) =>
   path

@@ -11,8 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
-import { searchPhotos } from "../../service/photoApi";
-import { photoHitItems } from "../../service/photoSearch";
+import { photoHitItems, searchPhotosShared } from "../../service/photoSearch";
 import TasksMenu from "../TasksMenu/TasksMenu";
 import "./Header.css";
 import logo from "../../assets/logo.png";
@@ -205,7 +204,7 @@ function Header() {
         // Photos are looked up alongside; if that fails the movie results still show.
         const [data, photoData] = await Promise.all([
           getSearchSuggestions(trimmedQuery, 8),
-          searchPhotos(trimmedQuery).catch(() => null),
+          searchPhotosShared(trimmedQuery).catch(() => null),
         ]);
 
         if (requestId !== requestIdRef.current) return;

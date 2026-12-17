@@ -12,8 +12,7 @@ import {
   getSearchResults,
   getSearchSuggestions,
 } from "../../service/searchApis";
-import { searchPhotos } from "../../service/photoApi";
-import { photoHitItems } from "../../service/photoSearch";
+import { photoHitItems, searchPhotosShared } from "../../service/photoSearch";
 import "./SearchResultsPage.css";
 
 function getImageUrl(url) {
@@ -191,7 +190,7 @@ function SearchResultsPage() {
 
     const controller = new AbortController();
 
-    searchPhotos(query, controller.signal)
+    searchPhotosShared(query, controller.signal)
       .then((result) =>
         setPhotos({
           query,
