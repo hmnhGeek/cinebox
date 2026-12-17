@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- A "Sort by" menu on each collection page: title, year, quality (video height, then bitrate), date modified, duration and file size, each in both directions. The menu is a custom, keyboard-accessible control. Each collection remembers its own sort in the browser, so a choice in one collection no longer affects the others.
+
 ## 1.3.1 - 2026-12-16
 
 New default artwork.

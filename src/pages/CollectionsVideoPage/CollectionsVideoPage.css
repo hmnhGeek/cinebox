@@ -66,6 +66,48 @@
   white-space: nowrap;
 }
 
+/* =========================================
+   Sort control
+   ========================================= */
+
+.collection-sort {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.collection-sort-label {
+  color: #77736a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.collection-grid-frame {
+  transition: opacity 0.3s ease;
+}
+
+.collection-grid-frame-busy {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Announced to screen readers only. */
+.collection-sort-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 .collection-result-number {
   color: #dec58e;
   font-size: 20px;
@@ -236,7 +278,7 @@
   }
 
   .collection-results-heading {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -244,6 +286,14 @@
     margin-bottom: 22px;
     padding-bottom: 14px;
   }
+
+  /* Sort sits on its own full-width row under the title and count. */
+  .collection-sort {
+    order: 3;
+    flex: 1 1 100%;
+    gap: 12px;
+  }
+
 
   .collection-results-title {
     flex: 1 1 auto;
@@ -308,6 +358,10 @@
   }
 
   .collection-load-more-retry {
+    transition: none;
+  }
+
+  .collection-grid-frame {
     transition: none;
   }
 }

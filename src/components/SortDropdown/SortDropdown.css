@@ -1,0 +1,220 @@
+/* =========================================
+   CineBox - Sort dropdown
+   Quiet, slightly squared, champagne-gold accents
+   ========================================= */
+
+.sortdropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.sortdropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 250px;
+  height: 40px;
+  margin: 0;
+  padding: 0 14px 0 16px;
+  border: 1px solid #35332e;
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    rgba(38, 36, 32, 0.85),
+    rgba(24, 23, 21, 0.85)
+  );
+  box-shadow: inset 0 1px 0 rgba(240, 238, 232, 0.05);
+  color: #f0eee8;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.sortdropdown-trigger:hover,
+.sortdropdown-trigger.is-open {
+  border-color: #c4a66a;
+}
+
+.sortdropdown-trigger.is-open {
+  box-shadow:
+    inset 0 1px 0 rgba(240, 238, 232, 0.05),
+    0 0 0 3px rgba(196, 166, 106, 0.1);
+}
+
+.sortdropdown-trigger:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.sortdropdown-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sortdropdown-value {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sortdropdown-value-group {
+  flex: 0 0 auto;
+  color: #a5a197;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.sortdropdown-value-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sortdropdown-chevron {
+  flex: 0 0 auto;
+  color: #c4a66a;
+  transition: transform 0.25s ease;
+}
+
+.sortdropdown-trigger.is-open .sortdropdown-chevron {
+  transform: rotate(180deg);
+}
+
+/* Menu panel */
+
+.sortdropdown-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-height: min(62vh, 460px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #35332e;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211f1c, #171614);
+  box-shadow:
+    0 28px 48px -14px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(196, 166, 106, 0.06),
+    inset 0 1px 0 rgba(240, 238, 232, 0.06);
+  list-style: none;
+  outline: none;
+  scrollbar-color: #35332e transparent;
+  scrollbar-width: thin;
+  animation: sortdropdown-in 0.2s ease both;
+}
+
+@keyframes sortdropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sortdropdown-list > li {
+  margin: 0;
+  padding: 0;
+}
+
+.sortdropdown-list > li:not(:first-child) .sortdropdown-group {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid #302e29;
+}
+
+.sortdropdown-group {
+  display: block;
+  padding: 10px 12px 6px;
+  color: #a5a197;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.sortdropdown-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 40px;
+  padding: 0 12px 0 16px;
+  border-radius: 3px;
+  color: #f0eee8;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.sortdropdown-option.is-active {
+  background: rgba(196, 166, 106, 0.09);
+  box-shadow: inset 2px 0 0 #c4a66a;
+}
+
+.sortdropdown-option.is-selected {
+  color: #dec58e;
+}
+
+.sortdropdown-check {
+  flex: 0 0 auto;
+  color: #c4a66a;
+}
+
+/* Phone: the control takes the full row and the menu matches its width. */
+@media (max-width: 600px) {
+  .sortdropdown {
+    display: block;
+    width: 100%;
+  }
+
+  .sortdropdown-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sortdropdown-list {
+    right: 0;
+    left: 0;
+    width: auto;
+    max-height: min(56vh, 420px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sortdropdown-trigger,
+  .sortdropdown-chevron,
+  .sortdropdown-option {
+    transition: none;
+  }
+
+  .sortdropdown-list {
+    animation: none;
+  }
+}

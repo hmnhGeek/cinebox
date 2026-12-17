@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
 import VideoGrid from "../../components/videoGrid/VideoGrid";
+import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
   getCollectionVideos,
   getAllCollectionById,
@@ -16,9 +17,68 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
 );
 
 const PAGE_SIZE = 24;
-const SORT_BY = "title";
-const SORT_DIRECTION = "asc";
 const OBSERVER_ROOT_MARGIN = "600px 0px";
+
+// `sortBy` values are the ones the backend accepts for collection videos.
+// Options of the same group must stay next to each other.
+const SORT_OPTIONS = [
+  { key: "title-asc", group: "Title", label: "A to Z", sortBy: "title", direction: "asc" },
+  { key: "title-desc", group: "Title", label: "Z to A", sortBy: "title", direction: "desc" },
+  { key: "year-desc", group: "Year", label: "Newest first", sortBy: "year", direction: "desc" },
+  { key: "year-asc", group: "Year", label: "Oldest first", sortBy: "year", direction: "asc" },
+  { key: "quality-desc", group: "Quality", label: "Highest first", sortBy: "quality", direction: "desc" },
+  { key: "quality-asc", group: "Quality", label: "Lowest first", sortBy: "quality", direction: "asc" },
+  { key: "modified-desc", group: "Date modified", label: "Newest first", sortBy: "lastModifiedAt", direction: "desc" },
+  { key: "modified-asc", group: "Date modified", label: "Oldest first", sortBy: "lastModifiedAt", direction: "asc" },
+  { key: "duration-desc", group: "Duration", label: "Longest first", sortBy: "durationSeconds", direction: "desc" },
+  { key: "duration-asc", group: "Duration", label: "Shortest first", sortBy: "durationSeconds", direction: "asc" },
+  { key: "size-desc", group: "File size", label: "Largest first", sortBy: "fileSizeBytes", direction: "desc" },
+  { key: "size-asc", group: "File size", label: "Smallest first", sortBy: "fileSizeBytes", direction: "asc" },
+];
+
+const DEFAULT_SORT_KEY = "title-asc";
+// Each collection remembers its own sort: { [collectionId]: sortKey }.
+const SORT_STORAGE_KEY = "cinebox.collectionSorts";
+// Earlier versions stored one sort shared by every collection.
+const LEGACY_SORT_STORAGE_KEY = "cinebox.collectionSort";
+
+const findSortOption = (key) =>
+  SORT_OPTIONS.find((option) => option.key === key) ||
+  SORT_OPTIONS.find((option) => option.key === DEFAULT_SORT_KEY);
+
+const readStoredSorts = () => {
+  try {
+    const parsed = JSON.parse(
+      window.localStorage.getItem(SORT_STORAGE_KEY) || "{}",
+    );
+
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? parsed
+      : {};
+  } catch {
+    return {};
+  }
+};
+
+const readStoredSortKey = (collectionId) => {
+  const stored = readStoredSorts()[collectionId];
+
+  return SORT_OPTIONS.some((option) => option.key === stored)
+    ? stored
+    : DEFAULT_SORT_KEY;
+};
+
+const storeSortKey = (collectionId, key) => {
+  try {
+    window.localStorage.setItem(
+      SORT_STORAGE_KEY,
+      JSON.stringify({ ...readStoredSorts(), [collectionId]: key }),
+    );
+    window.localStorage.removeItem(LEGACY_SORT_STORAGE_KEY);
+  } catch {
+    // The choice still applies for this visit if storage is unavailable.
+  }
+};
 
 const CollectionVideosPage = () => {
   const { id } = useParams();
@@ -36,6 +96,24 @@ const CollectionVideosPage = () => {
   const [hasMore, setHasMore] = useState(false);
 
   const [heroImageLoaded, setHeroImageLoaded] = useState(false);
+
+  // The sort belongs to one collection. When the route changes to another
+  // collection, its own saved sort is read during render.
+  const [sortState, setSortState] = useState(() => ({
+    id,
+    key: readStoredSortKey(id),
+  }));
+  const sortKey =
+    sortState.id === id ? sortState.key : readStoredSortKey(id);
+  // True while a new sort order loads; the old grid stays visible, dimmed.
+  const [reordering, setReordering] = useState(false);
+
+  const sortOption = findSortOption(sortKey);
+  const { sortBy, direction } = sortOption;
+
+  // The collection whose hero and details are already on screen. A sort
+  // change reloads only the videos, so the hero does not flash.
+  const shownCollectionIdRef = useRef(null);
 
   const isMounted = useRef(false);
   const sentinelRef = useRef(null);
@@ -99,8 +177,8 @@ const CollectionVideosPage = () => {
       const pageData = await getCollectionVideos(id, {
         page: requestedPage,
         size: PAGE_SIZE,
-        sortBy: SORT_BY,
-        direction: SORT_DIRECTION,
+        sortBy,
+        direction,
       });
 
       // Ignore stale responses.
@@ -167,30 +245,48 @@ const CollectionVideosPage = () => {
         setLoadingMore(false);
       }
     }
-  }, [id]);
+  }, [id, sortBy, direction]);
 
   /**
    * Loads collection details and the first page of videos.
+   *
+   * When only the sort order changed, the hero and details stay on screen
+   * and the current grid is replaced once the new order arrives.
    */
   const loadCollection = useCallback(async () => {
     const currentRequestId = ++requestIdRef.current;
 
-    resetPagination();
+    const sameCollection = shownCollectionIdRef.current === id;
 
-    setLoading(true);
-    setLoadError(null);
-    setCollection(null);
-    setHeroImageLoaded(false);
+    if (sameCollection) {
+      nextPageRef.current = 1;
+      hasMoreRef.current = false;
+      loadingMoreRef.current = false;
+      fallbackLoadScheduledRef.current = false;
+
+      setHasMore(false);
+      setLoadingMore(false);
+      setLoadMoreError(null);
+      setLoadError(null);
+      setReordering(true);
+    } else {
+      resetPagination();
+
+      setLoading(true);
+      setLoadError(null);
+      setCollection(null);
+      setHeroImageLoaded(false);
+    }
 
     try {
       const [videoPage, currentCollection] = await Promise.all([
         getCollectionVideos(id, {
           page: 0,
           size: PAGE_SIZE,
-          sortBy: SORT_BY,
-          direction: SORT_DIRECTION,
+          sortBy,
+          direction,
         }),
-        getAllCollectionById(id),
+        sameCollection ? Promise.resolve(null) : getAllCollectionById(id),
       ]);
 
       if (!isMounted.current || currentRequestId !== requestIdRef.current) {
@@ -223,12 +319,15 @@ const CollectionVideosPage = () => {
       // The next page after page 0 is page 1.
       nextPageRef.current = 1;
 
-      setCollection(currentCollection || null);
+      if (!sameCollection) {
+        setCollection(currentCollection || null);
+        shownCollectionIdRef.current = id;
 
-      // Avoid leaving the hero skeleton visible indefinitely
-      // if the collection details endpoint returns no collection.
-      if (!currentCollection) {
-        setHeroImageLoaded(true);
+        // Avoid leaving the hero skeleton visible indefinitely
+        // if the collection details endpoint returns no collection.
+        if (!currentCollection) {
+          setHeroImageLoaded(true);
+        }
       }
     } catch (error) {
       console.error("Failed to load collection:", error);
@@ -239,9 +338,18 @@ const CollectionVideosPage = () => {
     } finally {
       if (isMounted.current && currentRequestId === requestIdRef.current) {
         setLoading(false);
+        setReordering(false);
       }
     }
-  }, [id, resetPagination]);
+  }, [id, sortBy, direction, resetPagination]);
+
+  const handleSortChange = useCallback(
+    (nextKey) => {
+      setSortState({ id, key: nextKey });
+      storeSortKey(id, nextKey);
+    },
+    [id],
+  );
 
   useEffect(() => {
     loadCollection();
@@ -438,6 +546,19 @@ const CollectionVideosPage = () => {
               </span>
             </div>
 
+            <div className="collection-sort">
+              <span className="collection-sort-label" id="collection-sort-label">
+                Sort by
+              </span>
+
+              <SortDropdown
+                options={SORT_OPTIONS}
+                value={sortKey}
+                onChange={handleSortChange}
+                labelId="collection-sort-label"
+              />
+            </div>
+
             <div className="collection-result-count">
               <span className="collection-result-number">
                 {displayedTotal.toLocaleString()}
@@ -460,7 +581,18 @@ const CollectionVideosPage = () => {
 
         {!loading && !loadError && videos.length > 0 && (
           <>
-            <VideoGrid videos={videos} collectionId={id} />
+            <div
+              className={`collection-grid-frame${
+                reordering ? " collection-grid-frame-busy" : ""
+              }`}
+              aria-busy={reordering}
+            >
+              <VideoGrid videos={videos} collectionId={id} />
+            </div>
+
+            <span className="collection-sort-status" role="status">
+              {reordering ? "Sorting titles" : ""}
+            </span>
 
             {/* Infinite-scroll sentinel */}
             {hasMore && (
