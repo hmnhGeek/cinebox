@@ -1,0 +1,451 @@
+/* =========================================
+   Photo hero
+   The top of a collection or album. Same family as the movie collection
+   hero (full-bleed art that melts into the page, gold eyebrow, large title,
+   gold divider), shorter, and built from the page's own photos.
+========================================= */
+
+.photohero {
+  --photohero-pad-x: var(--photos-pad-x, 42px);
+  --photohero-pad-top: var(--photos-pad-top, 43px);
+
+  position: relative;
+  isolation: isolate;
+  width: calc(100% + var(--photohero-pad-x) * 2);
+  height: clamp(360px, 29vw, 420px);
+  margin: calc(var(--photohero-pad-top) * -1) calc(var(--photohero-pad-x) * -1) 6px;
+  overflow: hidden;
+
+  background: #141413;
+  color: #f0eee8;
+
+  /* Melt into the page, like the movie hero */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 72%,
+    rgba(0, 0, 0, 0.8) 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 72%,
+    rgba(0, 0, 0, 0.8) 84%,
+    transparent 100%
+  );
+}
+
+/* Just the breadcrumb (an error or an unavailable folder is shown beneath it) */
+
+.photohero.is-compact {
+  height: auto;
+  margin-bottom: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.photohero.is-compact .photohero-crumbs {
+  position: static;
+  padding: var(--photohero-pad-top) var(--photohero-pad-x) 14px;
+}
+
+/* ---------- Art ---------- */
+
+.photohero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #141413;
+}
+
+.photohero-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background:
+    radial-gradient(
+      ellipse at 22% 30%,
+      rgba(196, 166, 106, 0.2),
+      rgba(196, 166, 106, 0) 60%
+    ),
+    linear-gradient(145deg, #23221f, #141413);
+}
+
+.photohero-glow {
+  position: absolute;
+  top: -14%;
+  left: -14%;
+
+  display: block;
+  width: 128%;
+  height: 128%;
+
+  object-fit: cover;
+  filter: blur(30px) saturate(1.3) brightness(0.55);
+  transform: scale(1.04);
+  animation: photohero-glow-in 900ms ease both;
+}
+
+/* Dark on the left, where the title is, and at the bottom, where it melts away */
+
+.photohero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(20, 20, 19, 0.35) 0%,
+      transparent 26%,
+      rgba(20, 20, 19, 0.2) 52%,
+      rgba(20, 20, 19, 0.72) 80%,
+      #141413 100%
+    ),
+    linear-gradient(
+      to right,
+      rgba(20, 20, 19, 0.78) 0%,
+      rgba(20, 20, 19, 0.46) 34%,
+      rgba(20, 20, 19, 0.06) 70%,
+      transparent 100%
+    );
+}
+
+/* ---------- Breadcrumb ---------- */
+
+.photohero-crumbs {
+  position: absolute;
+  top: var(--photohero-pad-top);
+  right: var(--photohero-pad-x);
+  left: var(--photohero-pad-x);
+  z-index: 3;
+
+  min-width: 0;
+}
+
+.photohero-crumbs .photoalbum-crumbs {
+  margin-bottom: 0;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Text ---------- */
+
+.photohero-content {
+  position: absolute;
+  right: var(--photohero-pad-x);
+  bottom: 62px;
+  left: var(--photohero-pad-x);
+  z-index: 2;
+
+  max-width: min(660px, 62%);
+  min-width: 0;
+
+  animation: photohero-reveal 800ms 100ms ease-out both;
+}
+
+.photohero-eyebrow {
+  display: inline-block;
+  margin-bottom: 14px;
+
+  color: #dec58e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3.2px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+}
+
+.photohero-content h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+
+  color: #f0eee8;
+  font-size: clamp(30px, 3.6vw, 52px);
+  font-weight: 650;
+  letter-spacing: -1.6px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.photohero-content h1.is-long {
+  font-size: clamp(22px, 2.5vw, 34px);
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+.photohero-divider {
+  width: 54px;
+  height: 2px;
+  margin-top: 20px;
+
+  background: linear-gradient(90deg, #c4a66a, rgba(196, 166, 106, 0));
+}
+
+.photohero-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+
+  color: rgba(240, 238, 232, 0.86);
+  font-size: 14px;
+  line-height: 1.4;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75);
+}
+
+.photohero-stats svg {
+  flex: none;
+  color: #c4a66a;
+}
+
+.photohero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+/* ---------- Fan of photos ---------- */
+
+.photohero-fan {
+  position: absolute;
+  top: 72px;
+  right: calc(var(--photohero-pad-x) + 56px);
+  bottom: 70px;
+  z-index: 1;
+
+  width: min(34%, 420px);
+}
+
+.photohero-tile {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: block;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-width: 58%;
+  overflow: hidden;
+
+  border-radius: 9px;
+  background: linear-gradient(145deg, #2a2925, #1a1917);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.09);
+
+  opacity: 0;
+  transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--y) + 16px))
+    rotate(var(--r));
+  transition:
+    opacity 560ms ease var(--delay),
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay);
+}
+
+.photohero-tile.is-loaded {
+  opacity: 1;
+  transform: translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r));
+}
+
+.photohero-tile img {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+/* ---------- Loading ---------- */
+
+.photohero-skeleton {
+  position: absolute;
+  right: var(--photohero-pad-x);
+  bottom: 62px;
+  left: var(--photohero-pad-x);
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.photohero-bar {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(105deg, #1c1b19 15%, #282620 35%, #1c1b19 55%);
+  background-size: 220%;
+  animation: photohero-shimmer 1.5s ease-in-out infinite;
+}
+
+.photohero-bar.is-eyebrow {
+  width: 140px;
+  height: 10px;
+}
+
+.photohero-bar.is-title {
+  width: min(380px, 70%);
+  height: 38px;
+}
+
+.photohero-bar.is-line {
+  width: min(190px, 50%);
+  height: 12px;
+}
+
+.photohero-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes photohero-shimmer {
+  from {
+    background-position-x: 130%;
+  }
+
+  to {
+    background-position-x: -90%;
+  }
+}
+
+@keyframes photohero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes photohero-glow-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The fan opens a little when the banner is hovered. */
+
+@media (hover: hover) {
+  .photohero:hover .photohero-tile.is-loaded:nth-child(1) {
+    transform: translateX(calc(-50% + var(--x) - 3%)) translateY(var(--y))
+      rotate(calc(var(--r) - 2deg));
+  }
+
+  .photohero:hover .photohero-tile.is-loaded:nth-child(2) {
+    transform: translateX(calc(-50% + var(--x) + 3%)) translateY(var(--y))
+      rotate(calc(var(--r) + 2deg));
+  }
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1024px) {
+  .photohero-fan {
+    width: min(38%, 340px);
+    right: calc(var(--photohero-pad-x) + 4px);
+  }
+
+  .photohero-content {
+    max-width: 58%;
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 700px) {
+  .photohero {
+    height: 330px;
+  }
+
+  .photohero-fan {
+    display: none;
+  }
+
+  .photohero-content {
+    bottom: 44px;
+    max-width: none;
+  }
+
+  .photohero-content h1 {
+    font-size: 30px;
+  }
+
+  .photohero-content h1.is-long {
+    font-size: 22px;
+  }
+
+  .photohero-divider {
+    margin-top: 16px;
+  }
+
+  .photohero-stats {
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .photohero-actions {
+    margin-top: 18px;
+  }
+
+  .photohero-skeleton {
+    bottom: 44px;
+  }
+
+  .photohero::after {
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(20, 20, 19, 0.35) 0%,
+        transparent 24%,
+        rgba(20, 20, 19, 0.5) 58%,
+        #141413 100%
+      ),
+      linear-gradient(to right, rgba(20, 20, 19, 0.6), rgba(20, 20, 19, 0.08));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photohero-content,
+  .photohero-glow {
+    animation: none;
+  }
+
+  .photohero-tile {
+    transition: opacity 0.01ms;
+  }
+
+  .photohero-bar {
+    animation: none;
+  }
+
+  .photohero:hover .photohero-tile.is-loaded:nth-child(1),
+  .photohero:hover .photohero-tile.is-loaded:nth-child(2) {
+    transform: translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r));
+  }
+}

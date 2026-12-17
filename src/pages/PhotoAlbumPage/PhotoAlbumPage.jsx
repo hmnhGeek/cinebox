@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, ImageOff, Play, RotateCw } from "lucide-react";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
+import PhotoHero from "../../components/PhotoHero/PhotoHero";
 import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
 import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoViewer from "../../components/PhotoViewer/PhotoViewer";
@@ -217,44 +218,84 @@ function AlbumContent({ collectionId, path }) {
 
   const crumbs = album?.breadcrumb || [];
   const atRoot = crumbs.length === 0;
+  // Photos in this folder plus those directly in each album, the same way the cards count.
+  const photoTotal = album
+    ? album.photoCount +
+      album.albums.reduce((sum, child) => sum + child.photoCount, 0)
+    : 0;
+
+  const breadcrumb = (
+    <nav className="photoalbum-crumbs" aria-label="Breadcrumb">
+      <Link to="/">Collections</Link>
+      {(album || loading) && (
+        <ChevronRight size={14} aria-hidden="true" />
+      )}
+      {!album && !loading ? null : crumbs.length === 0 ? (
+        <span aria-current="page" title={album?.collectionName}>
+          {album?.collectionName || "..."}
+        </span>
+      ) : (
+        <Link to={`/photos/${collectionId}`} title={album?.collectionName}>
+          {album?.collectionName || "..."}
+        </Link>
+      )}
+      {crumbs.map((crumb, index) => (
+        <span className="photoalbum-crumb" key={crumb.path}>
+          <ChevronRight size={14} aria-hidden="true" />
+          {index === crumbs.length - 1 ? (
+            <span aria-current="page" title={crumb.name}>
+              {crumb.name}
+            </span>
+          ) : (
+            <Link
+              to={`/photos/${collectionId}?path=${encodeURIComponent(crumb.path)}`}
+              title={crumb.name}
+            >
+              {crumb.name}
+            </Link>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+
+  const heroStats =
+    album &&
+    [
+      album.albums.length > 0 &&
+        pluralize(album.albums.length, atRoot ? "album" : "folder"),
+      photoTotal > 0 && pluralize(photoTotal, "photo"),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   return (
     <div className="photos-page">
       <main className="photos-content">
-        <nav className="photoalbum-crumbs" aria-label="Breadcrumb">
-          <Link to="/">Collections</Link>
-          {(album || loading) && (
-            <ChevronRight size={14} aria-hidden="true" />
+        <PhotoHero
+          crumbs={breadcrumb}
+          loading={loading}
+          eyebrow={atRoot ? "PHOTO COLLECTION" : "ALBUM"}
+          title={album?.name}
+          stats={heroStats}
+          covers={album?.covers}
+        >
+          {album && album.photoCount > 0 && (
+            <button
+              type="button"
+              className="app-level-button"
+              onClick={() => {
+                enterScreenFullscreen();
+                setSlideshowIndex(0);
+              }}
+            >
+              <Play size={16} aria-hidden="true" />
+              Slideshow
+            </button>
           )}
-          {!album && !loading ? null : crumbs.length === 0 ? (
-            <span aria-current="page" title={album?.collectionName}>
-              {album?.collectionName || "..."}
-            </span>
-          ) : (
-            <Link to={`/photos/${collectionId}`} title={album?.collectionName}>
-              {album?.collectionName || "..."}
-            </Link>
-          )}
-          {crumbs.map((crumb, index) => (
-            <span className="photoalbum-crumb" key={crumb.path}>
-              <ChevronRight size={14} aria-hidden="true" />
-              {index === crumbs.length - 1 ? (
-                <span aria-current="page" title={crumb.name}>
-                  {crumb.name}
-                </span>
-              ) : (
-                <Link
-                  to={`/photos/${collectionId}?path=${encodeURIComponent(crumb.path)}`}
-                  title={crumb.name}
-                >
-                  {crumb.name}
-                </Link>
-              )}
-            </span>
-          ))}
-        </nav>
+        </PhotoHero>
 
-        {loading && <PhotoLoader variant="grid" label="Loading album" withHeading />}
+        {loading && <PhotoLoader variant="grid" label="Loading album" />}
 
         {!loading && error && !album && (
           <PhotoEmpty
@@ -295,67 +336,22 @@ function AlbumContent({ collectionId, path }) {
 
         {album && (
           <>
-            <header className="photos-heading">
-              <div>
-                {atRoot && <span className="photos-eyebrow">COLLECTION</span>}
-                <h1
-                  title={album.name}
-                  className={album.name.length > 42 ? "is-long" : undefined}
-                >
-                  {album.name}
-                </h1>
-                <p className="photos-subtitle">
-                  {[
-                    album.albums.length > 0 &&
-                      pluralize(album.albums.length, atRoot ? "album" : "folder"),
-                    (album.photoCount > 0 || !atRoot) &&
-                      pluralize(album.photoCount, "photo"),
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                </p>
-              </div>
-
-              {album.photoCount > 0 && (
-                <div className="photoalbum-actions">
-                  <button
-                    type="button"
-                    className="app-level-button"
-                    onClick={() => {
-                      enterScreenFullscreen();
-                      setSlideshowIndex(0);
-                    }}
-                  >
-                    <Play size={16} aria-hidden="true" />
-                    Slideshow
-                  </button>
-
-                <div
-                  className="photoalbum-density"
-                  role="group"
-                  aria-label="Photo size"
-                >
-                  {DENSITIES.map((item) => (
-                    <button
-                      type="button"
-                      key={item.id}
-                      className={density === item.id ? "is-active" : ""}
-                      aria-pressed={density === item.id}
-                      onClick={() => changeDensity(item.id)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-                </div>
-              )}
-            </header>
-
             {album.albums.length > 0 && (
               <section
                 aria-label={atRoot ? "Albums" : "Folders"}
                 className="photoalbum-albums"
               >
+                <div className="photoalbum-toolbar">
+                  <span className="photoalbum-eyebrow">
+                    {atRoot ? "ALBUMS" : "FOLDERS"}
+                  </span>
+                  <span className="photoalbum-count">
+                    <strong>{album.albums.length}</strong>
+                    {album.albums.length === 1
+                      ? atRoot ? " album" : " folder"
+                      : atRoot ? " albums" : " folders"}
+                  </span>
+                </div>
                 <div className="photos-grid">
                   {album.albums.map((child, index) => (
                     <PhotoCard
@@ -380,8 +376,35 @@ function AlbumContent({ collectionId, path }) {
               </section>
             )}
 
-            {album.photoCount > 0 && album.albums.length > 0 && (
-              <h2 className="photoalbum-section-title">Photos</h2>
+            {album.photoCount > 0 && (
+              <div className="photoalbum-toolbar">
+                <span className="photoalbum-eyebrow">PHOTOS</span>
+
+                <div className="photoalbum-toolbar-end">
+                  <div
+                    className="photoalbum-density"
+                    role="group"
+                    aria-label="Photo size"
+                  >
+                    {DENSITIES.map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        className={density === item.id ? "is-active" : ""}
+                        aria-pressed={density === item.id}
+                        onClick={() => changeDensity(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className="photoalbum-count">
+                    <strong>{album.photoCount.toLocaleString()}</strong>
+                    {album.photoCount === 1 ? " photo" : " photos"}
+                  </span>
+                </div>
+              </div>
             )}
 
             <div className="photoalbum-grid" ref={gridRef}>

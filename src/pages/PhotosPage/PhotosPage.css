@@ -18,10 +18,14 @@
 }
 
 .photos-content {
+  /* The page padding, also read by the full-width banner at the top of an album. */
+  --photos-pad-x: 42px;
+  --photos-pad-top: 43px;
+
   width: 100%;
   max-width: 1800px;
   margin: 0 auto;
-  padding: 43px 42px 70px;
+  padding: var(--photos-pad-top) var(--photos-pad-x) 70px;
 }
 
 .photos-heading {
@@ -252,13 +256,19 @@
 
 @media (max-width: 1024px) {
   .photos-content {
-    padding: 34px 28px 60px;
+    --photos-pad-x: 28px;
+    --photos-pad-top: 34px;
+
+    padding: var(--photos-pad-top) var(--photos-pad-x) 60px;
   }
 }
 
 @media (max-width: 700px) {
   .photos-content {
-    padding: 26px 16px 50px;
+    --photos-pad-x: 16px;
+    --photos-pad-top: 26px;
+
+    padding: var(--photos-pad-top) var(--photos-pad-x) 50px;
   }
 
   .photos-heading {
