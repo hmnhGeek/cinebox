@@ -163,6 +163,26 @@
   font-size: 1rem;
 }
 
+.photos-field textarea {
+  min-height: 84px;
+  padding: 11px 14px;
+
+  color: #f0eee8;
+  background: #141413;
+  border: 1px solid #35332e;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+  resize: none;
+
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4740 transparent;
+}
+
+.photos-field textarea:focus,
 .photos-field input:focus {
   border-color: #c4a66a;
   outline: none;
@@ -203,19 +223,23 @@
     gap: 18px;
   }
 
-  .photos-field input {
+  .photos-field input,
+  .photos-field textarea {
     font-size: 16px;
   }
 
+  /* Same as the Create Collection dialog: a centred card with a small margin all round. */
   .photos-dialog-backdrop {
-    padding: 0;
-    align-items: flex-end;
+    padding: 12px;
+    align-items: center;
   }
 
   .photos-dialog {
     max-width: none;
-    border-radius: 16px 16px 0 0;
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 22px 18px;
+    border-radius: 11px;
   }
 }
 

@@ -11,8 +11,17 @@
 
   position: relative;
   isolation: isolate;
+  box-sizing: border-box;
+
+  /* The text sits at the bottom. The height is a minimum, so a long name and description
+     make the banner taller instead of climbing into the breadcrumb. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: calc(var(--photohero-pad-top) + 34px);
+
   width: calc(100% + var(--photohero-pad-x) * 2);
-  height: clamp(360px, 29vw, 420px);
+  min-height: clamp(360px, 29vw, 420px);
   margin: calc(var(--photohero-pad-top) * -1) calc(var(--photohero-pad-x) * -1) 6px;
   overflow: hidden;
 
@@ -41,7 +50,9 @@
 /* Just the breadcrumb (an error or an unavailable folder is shown beneath it) */
 
 .photohero.is-compact {
-  height: auto;
+  display: block;
+  min-height: 0;
+  padding-top: 0;
   margin-bottom: 0;
   -webkit-mask-image: none;
   mask-image: none;
@@ -138,10 +149,8 @@
 /* ---------- Text ---------- */
 
 .photohero-content {
-  position: absolute;
-  right: var(--photohero-pad-x);
-  bottom: 62px;
-  left: var(--photohero-pad-x);
+  position: relative;
+  margin: 0 var(--photohero-pad-x) 62px;
   z-index: 2;
 
   max-width: min(660px, 62%);
@@ -184,6 +193,16 @@
   font-size: clamp(22px, 2.5vw, 34px);
   letter-spacing: -0.8px;
   line-height: 1.2;
+}
+
+.photohero-description {
+  max-width: 52ch;
+  margin: 12px 0 0;
+
+  color: #cfcbc1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .photohero-divider {
@@ -237,7 +256,7 @@
   left: 50%;
   display: block;
   height: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 2 / 3;
   max-width: 58%;
   overflow: hidden;
 
@@ -371,8 +390,9 @@
     right: calc(var(--photohero-pad-x) + 4px);
   }
 
+  /* Stops short of the fan, which spreads wider than its box with three photos. */
   .photohero-content {
-    max-width: 58%;
+    max-width: 48%;
   }
 }
 
@@ -380,7 +400,7 @@
 
 @media (max-width: 700px) {
   .photohero {
-    height: 330px;
+    min-height: 356px;
   }
 
   .photohero-fan {
@@ -388,7 +408,7 @@
   }
 
   .photohero-content {
-    bottom: 44px;
+    margin-bottom: 44px;
     max-width: none;
   }
 

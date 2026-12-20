@@ -57,6 +57,7 @@ function PhotoHero({
   eyebrow,
   title,
   stats,
+  description = "",
   covers = [],
   loading = false,
   children,
@@ -122,6 +123,12 @@ function PhotoHero({
               <p className="photohero-stats">
                 <Images size={14} strokeWidth={1.7} aria-hidden="true" />
                 <span>{stats}</span>
+              </p>
+            )}
+
+            {description && (
+              <p className="photohero-description">
+                {description}
               </p>
             )}
 

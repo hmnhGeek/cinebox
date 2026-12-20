@@ -152,6 +152,32 @@
    Inputs
    ========================================= */
 
+.collection-modal .collection-field textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 11px 14px;
+  box-sizing: border-box;
+
+  color: #f0eee8;
+  background: #141413;
+  border: 1px solid #35332e;
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  resize: none;
+
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4740 transparent;
+}
+
+.collection-modal .collection-field textarea:focus {
+  border-color: #c4a66a;
+  outline: none;
+}
+
 .collection-modal .collection-field input {
   display: block;
 

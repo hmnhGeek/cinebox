@@ -49,12 +49,16 @@ export function getPhotoCollections(signal) {
 }
 
 /** A collection is one folder on disk; its sub-folders are found automatically as albums. */
-export function createPhotoCollection({ name, folder }) {
-  return sendJson("POST", `${BASE}/collections`, { name, folder });
+export function createPhotoCollection({ name, folder, description }) {
+  return sendJson("POST", `${BASE}/collections`, { name, folder, description });
 }
 
-export function renamePhotoCollection(collectionId, name) {
-  return sendJson("PUT", `${BASE}/collections/${id(collectionId)}`, { name });
+/** Changes the name and the description (an empty description removes it). */
+export function renamePhotoCollection(collectionId, name, description) {
+  return sendJson("PUT", `${BASE}/collections/${id(collectionId)}`, {
+    name,
+    description,
+  });
 }
 
 export function deletePhotoCollection(collectionId) {

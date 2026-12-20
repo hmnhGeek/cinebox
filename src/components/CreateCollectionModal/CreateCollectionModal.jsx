@@ -25,6 +25,7 @@ const CreateCollectionModal = ({
         const created = await createPhotoCollection({
           name: values.title.trim(),
           folder: values.folder.trim(),
+          description: values.description.trim(),
         });
 
         onClose();
@@ -95,6 +96,7 @@ const CreateCollectionModal = ({
             kind: initialKind,
             title: "",
             tagline: "",
+            description: "",
             folder: "",
           }}
           validate={(values) => {
@@ -203,6 +205,30 @@ const CreateCollectionModal = ({
                   A short description displayed beneath your collection title.
                 </p>
               </div>
+              )}
+
+              {values.kind === "photos" && (
+                <div className="collection-field">
+                  <label htmlFor="collection-description">
+                    Description{" "}
+                    <span className="collection-optional">Optional</span>
+                  </label>
+
+                  <textarea
+                    id="collection-description"
+                    name="description"
+                    rows={3}
+                    placeholder="Where and when these photos were taken"
+                    value={values.description}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    maxLength={200}
+                  />
+
+                  <p className="collection-help">
+                    A few lines shown on the collection page.
+                  </p>
+                </div>
               )}
 
               <div className="collection-field">

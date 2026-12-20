@@ -297,6 +297,7 @@ function AlbumContent({ collectionId, path }) {
           eyebrow={atRoot ? "PHOTO COLLECTION" : "ALBUM"}
           title={album?.name}
           stats={heroStats}
+          description={atRoot ? album?.collectionDescription : ""}
           covers={album?.covers}
         >
           {album && album.photoCount > 0 && (

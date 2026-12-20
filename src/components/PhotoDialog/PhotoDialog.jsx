@@ -19,16 +19,23 @@ function PhotoDialog({
   const [error, setError] = useState("");
   const formRef = useRef(null);
 
+  // The page passes a new onClose on every render; keep the latest one without
+  // re-running the effect (which would pull focus back to the first field on each keystroke).
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+
   useEffect(() => {
     formRef.current?.querySelector("input, textarea")?.focus();
 
     const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") closeRef.current();
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  }, []);
 
   const submit = async (event) => {
     event.preventDefault();

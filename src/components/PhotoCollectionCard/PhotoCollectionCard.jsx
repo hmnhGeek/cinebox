@@ -129,17 +129,19 @@ function PhotoCollectionCard({ collection, onRename, onDelete }) {
 
           <h3 title={collection.name}>{collection.name}</h3>
 
-          <p className="collection-folder" title={collection.folder}>
-            <span>{collection.folder}</span>
-          </p>
+          {collection.description && (
+            <p className="collection-tagline" title={collection.description}>
+              {collection.description}
+            </p>
+          )}
         </div>
       </Link>
 
       <button
         type="button"
         className="synchronize-collection-button photocollection-rename"
-        aria-label={`Rename ${collection.name}`}
-        title="Rename collection"
+        aria-label={`Edit ${collection.name}`}
+        title="Edit collection"
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();

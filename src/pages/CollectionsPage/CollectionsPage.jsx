@@ -131,6 +131,7 @@ const CollectionsPage = () => {
   const [photosFailed, setPhotosFailed] = useState(false);
   const [photoRename, setPhotoRename] = useState(null);
   const [photoName, setPhotoName] = useState("");
+  const [photoDescription, setPhotoDescription] = useState("");
   const [isMediaBarVisible, setIsMediaBarVisible] = useState(false);
 
   const [activeSyncIds, setActiveSyncIds] = useState(() => new Set());
@@ -212,8 +213,8 @@ const CollectionsPage = () => {
   const visiblePhotos = photosOnHome ? photoCollections : [];
 
   const submitPhotoRename = async () => {
-    await renamePhotoCollection(photoRename.id, photoName);
-    cineToast.success("Collection renamed.");
+    await renamePhotoCollection(photoRename.id, photoName, photoDescription);
+    cineToast.success("Collection updated.");
     setPhotoRename(null);
     loadPhotoCollections();
   };
@@ -939,6 +940,7 @@ const CollectionsPage = () => {
                   collection={collection}
                   onRename={(target) => {
                     setPhotoName(target.name || "");
+                    setPhotoDescription(target.description || "");
                     setPhotoRename(target);
                   }}
                   onDelete={handleDeletePhotoCollection}
@@ -951,7 +953,7 @@ const CollectionsPage = () => {
 
       {photoRename && (
         <PhotoDialog
-          title="Rename collection"
+          title="Edit collection"
           submitLabel="Save"
           busyLabel="Saving..."
           onSubmit={submitPhotoRename}
@@ -966,6 +968,17 @@ const CollectionsPage = () => {
               placeholder="Family"
               autoComplete="off"
               maxLength={80}
+            />
+          </label>
+
+          <label className="photos-field">
+            <span>Description (optional)</span>
+            <textarea
+              value={photoDescription}
+              onChange={(event) => setPhotoDescription(event.target.value)}
+              placeholder="Where and when these photos were taken"
+              rows={3}
+              maxLength={200}
             />
           </label>
         </PhotoDialog>
