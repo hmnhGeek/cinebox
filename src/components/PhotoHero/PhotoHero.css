@@ -153,7 +153,7 @@
   margin: 0 var(--photohero-pad-x) 62px;
   z-index: 2;
 
-  max-width: min(660px, 62%);
+  max-width: min(660px, 56%);
   min-width: 0;
 
   animation: photohero-reveal 800ms 100ms ease-out both;
@@ -238,45 +238,77 @@
   margin-top: 22px;
 }
 
-/* ---------- Fan of photos ---------- */
+/* ---------- Gallery of portraits ---------- */
 
-.photohero-fan {
+/* Three framed prints side by side, never overlapping. The width follows the
+   banner's height, so the tallest print always fits. */
+
+.photohero-gallery {
   position: absolute;
-  top: 72px;
-  right: calc(var(--photohero-pad-x) + 56px);
+  top: 70px;
+  right: var(--photohero-pad-x);
   bottom: 70px;
   z-index: 1;
 
-  width: min(34%, 420px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+
+  width: min(38%, calc((clamp(360px, 29vw, 420px) - 150px) * 1.9));
 }
 
 .photohero-tile {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: block;
-  height: 100%;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
   aspect-ratio: 2 / 3;
-  max-width: 58%;
   overflow: hidden;
 
-  border-radius: 9px;
+  border-radius: 12px;
   background: linear-gradient(145deg, #2a2925, #1a1917);
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(255, 255, 255, 0.09);
+    0 24px 48px rgba(0, 0, 0, 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.35);
 
   opacity: 0;
-  transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--y) + 16px))
-    rotate(var(--r));
+  transform: translateY(calc(var(--rest, 0px) + 18px));
   transition:
     opacity 560ms ease var(--delay),
-    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay);
+    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay);
+}
+
+/* The first photo takes the middle, a little larger and higher than the others. */
+
+.has-3 .photohero-tile {
+  --rest: 10px;
+}
+
+.has-3 .photohero-tile:nth-child(1) {
+  --rest: -6px;
+  flex-grow: 1.18;
+  order: 2;
+}
+
+.has-3 .photohero-tile:nth-child(2) {
+  order: 1;
+}
+
+.has-3 .photohero-tile:nth-child(3) {
+  order: 3;
+}
+
+.has-2 .photohero-tile {
+  max-width: 38%;
+}
+
+.has-1 .photohero-tile {
+  max-width: 40%;
 }
 
 .photohero-tile.is-loaded {
   opacity: 1;
-  transform: translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r));
+  transform: translateY(var(--rest, 0px));
 }
 
 .photohero-tile img {
@@ -288,6 +320,24 @@
   height: 100%;
 
   object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A champagne hairline and a soft top light over each print */
+
+.photohero-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0) 32%
+  );
+  box-shadow: inset 0 0 0 1px rgba(222, 197, 142, 0.34);
+  pointer-events: none;
 }
 
 /* ---------- Loading ---------- */
@@ -368,29 +418,27 @@
   }
 }
 
-/* The fan opens a little when the banner is hovered. */
+/* Each print comes forward on its own when pointed at. */
 
 @media (hover: hover) {
-  .photohero:hover .photohero-tile.is-loaded:nth-child(1) {
-    transform: translateX(calc(-50% + var(--x) - 3%)) translateY(var(--y))
-      rotate(calc(var(--r) - 2deg));
+  .photohero-tile.is-loaded:hover {
+    transform: translateY(calc(var(--rest, 0px) - 6px));
+    transition-delay: 0ms;
   }
 
-  .photohero:hover .photohero-tile.is-loaded:nth-child(2) {
-    transform: translateX(calc(-50% + var(--x) + 3%)) translateY(var(--y))
-      rotate(calc(var(--r) + 2deg));
+  .photohero-tile:hover img {
+    transform: scale(1.05);
   }
 }
 
 /* ---------- Tablet ---------- */
 
 @media (max-width: 1024px) {
-  .photohero-fan {
-    width: min(38%, 340px);
-    right: calc(var(--photohero-pad-x) + 4px);
+  .photohero-gallery {
+    gap: 10px;
   }
 
-  /* Stops short of the fan, which spreads wider than its box with three photos. */
+  /* Stops short of the gallery. */
   .photohero-content {
     max-width: 48%;
   }
@@ -403,7 +451,7 @@
     min-height: 356px;
   }
 
-  .photohero-fan {
+  .photohero-gallery {
     display: none;
   }
 
@@ -456,7 +504,8 @@
     animation: none;
   }
 
-  .photohero-tile {
+  .photohero-tile,
+  .photohero-tile img {
     transition: opacity 0.01ms;
   }
 
@@ -464,8 +513,11 @@
     animation: none;
   }
 
-  .photohero:hover .photohero-tile.is-loaded:nth-child(1),
-  .photohero:hover .photohero-tile.is-loaded:nth-child(2) {
-    transform: translateX(calc(-50% + var(--x))) translateY(var(--y)) rotate(var(--r));
+  .photohero-tile.is-loaded:hover {
+    transform: translateY(var(--rest, 0px));
+  }
+
+  .photohero-tile:hover img {
+    transform: none;
   }
 }

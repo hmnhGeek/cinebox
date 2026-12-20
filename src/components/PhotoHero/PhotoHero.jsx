@@ -3,34 +3,13 @@ import { Images } from "lucide-react";
 import { photoCoverUrl } from "../../service/photoApi";
 import "./PhotoHero.css";
 
-// How the little fan of photos sits on the right of the banner. x and r are the
-// resting pose; xh and rh are the pose when the banner is hovered.
-const FAN = {
-  1: [{ x: 0, y: 0, r: -3 }],
-  2: [
-    { x: -30, y: 6, r: -6 },
-    { x: 30, y: 0, r: 5 },
-  ],
-  3: [
-    { x: -50, y: 10, r: -8 },
-    { x: 50, y: 8, r: 7 },
-    { x: 0, y: 0, r: -1 },
-  ],
-};
-
-function FanTile({ url, pose, index, onFail }) {
+function HeroPrint({ url, index, onFail }) {
   const [loaded, setLoaded] = useState(false);
 
   return (
     <span
       className={`photohero-tile${loaded ? " is-loaded" : ""}`}
-      style={{
-        "--x": `${pose.x}%`,
-        "--y": `${pose.y}%`,
-        "--r": `${pose.r}deg`,
-        "--delay": `${200 + index * 120}ms`,
-        zIndex: 1 + index,
-      }}
+      style={{ "--delay": `${200 + index * 130}ms` }}
     >
       <img
         src={url}
@@ -46,7 +25,7 @@ function FanTile({ url, pose, index, onFail }) {
 
 /**
  * The top of a collection or album: the page's own photos as a soft glow, with a
- * small fan of them on the right. The breadcrumb sits on the banner, the title and
+ * gallery of up to three portraits on the right, each shown whole. The breadcrumb sits on the banner, the title and
  * counts at the bottom left, and the main action under them.
  *
  * `loading` shows a skeleton, and with no `title` the banner shrinks to just the
@@ -72,7 +51,6 @@ function PhotoHero({
     }))
     .filter((cover) => !failed.has(cover.key))
     .slice(0, 3);
-  const poses = FAN[usable.length] || [];
   const compact = !loading && !title;
 
   return (
@@ -136,12 +114,14 @@ function PhotoHero({
           </div>
 
           {usable.length > 0 && (
-            <div className="photohero-fan" aria-hidden="true">
+            <div
+              className={`photohero-gallery has-${usable.length}`}
+              aria-hidden="true"
+            >
               {usable.map((cover, index) => (
-                <FanTile
+                <HeroPrint
                   key={cover.key}
                   url={cover.tile}
-                  pose={poses[index]}
                   index={index}
                   onFail={() =>
                     setFailed((current) => new Set(current).add(cover.key))

@@ -24,6 +24,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - The homepage no longer hides the Photos section when the movie list fails to load, and a failed photo list now shows a quiet message with Try again.
 
 ### Changed
+- The photo collection and album banners show up to three framed portraits side by side, each fully visible.
 - Photo banners (collection and album) and the photo results on the search page show photos in a vertical (portrait) frame instead of a squarish one. Photo collection cards no longer show the folder path.
 - Removed unused Photos code: the loader's heading and card variants, the album card's rename and remove controls, and the old Photos page stylesheet (the shared styles now live in `components/PhotoShared`).
 - README: how to install the finished app, a project layout, and a pointer to the server's API documentation. The README no longer needs to be changed for the interface to be usable from source.
