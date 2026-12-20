@@ -5,6 +5,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Unless you say photos or movies, Knox searches both and lists matching albums under its movie picks ("Also in your photos"). Long album names are shortened.
+- Knox understands photo requests in your own words: it finds albums, counts them, picks a surprise and starts slideshows with the music mood and speed you ask for.
 - Search also finds photo collections by their description.
 - Photo collection descriptions: an optional Description field in the Create Collection dialog (Photos) and in the pencil on a photo collection card, which is now called "Edit collection" and also changes the name. The description shows under the collection card title and in full on the collection banner (at most 200 characters, so it always fits).
 - Photos in the rest of CineBox: the dashboard shows photo numbers (photos, albums, collections, size on disk) and a header line that works for photo-only libraries; the Statistics page and its PDF have a separate Photos section (the collection filter stays movies-only); the header search and the results page find photo collections, albums and photos by name and open the album; Settings has a Photos group (show on the home page, photo size, slideshow speed, music and volume, saved with the library); the Tasks menu and Settings can prepare photo thumbnails ahead of time, with progress and Stop; the Knox footer says it cannot see photos. Adding a photo collection from the dashboard now refreshes it.

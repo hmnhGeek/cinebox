@@ -110,6 +110,8 @@ function PhotoSlideshow({
   path,
   images,
   startIndex,
+  initialMusic,
+  initialSeconds,
   hasMore,
   onNeedMore,
   onClose,
@@ -127,8 +129,16 @@ function PhotoSlideshow({
   const [playing, setPlaying] = useState(true);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [trackId, setTrackId] = useState(initialTrack);
-  const [seconds, setSeconds] = useState(initialSpeed);
+  // A choice asked for in words applies to this showing only; it is not saved.
+  const [trackId, setTrackId] = useState(() =>
+    initialMusic === "off" ||
+    MUSIC_TRACKS.some((track) => track.id === initialMusic)
+      ? initialMusic
+      : initialTrack(),
+  );
+  const [seconds, setSeconds] = useState(() =>
+    SPEEDS.includes(initialSeconds) ? initialSeconds : initialSpeed(),
+  );
   const [volume, setVolume] = useState(initialVolume);
   const [muted, setMuted] = useState(false);
 

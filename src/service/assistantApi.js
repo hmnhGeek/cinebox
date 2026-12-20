@@ -68,6 +68,8 @@ async function postChat(body, signal, path = "/chat") {
     action: typeof data?.action === "string" ? data.action : "NONE",
     playTarget: data?.playTarget?.video ? data.playTarget.video : null,
     options: Array.isArray(data?.options) ? data.options : [],
+    photos: Array.isArray(data?.photos) ? data.photos : [],
+    slideshow: data?.slideshow || null,
     importPlan:
       data?.importPlan && Array.isArray(data.importPlan.candidates)
         ? data.importPlan

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { ArrowLeft, ChevronRight, ImageOff, Play, RotateCw } from "lucide-react";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
 import PhotoHero from "../../components/PhotoHero/PhotoHero";
@@ -99,7 +105,9 @@ function Thumb({ src, name, onClick, style }) {
   );
 }
 
-function AlbumContent({ collectionId, path }) {
+function AlbumContent({ collectionId, path, autoPlay }) {
+  // Kept in state: the router state is cleared once it has been used.
+  const [requested] = useState(autoPlay);
   const navigate = useNavigate();
 
   const [album, setAlbum] = useState(null);
@@ -112,8 +120,16 @@ function AlbumContent({ collectionId, path }) {
   const [errorStatus, setErrorStatus] = useState(0);
   const [density, setDensity] = useState(loadDensity);
   const [viewerIndex, setViewerIndex] = useState(null);
-  const [slideshowIndex, setSlideshowIndex] = useState(null);
+  // Set when Knox asked for a slideshow: it starts as soon as the photos arrive.
+  const [slideshowIndex, setSlideshowIndex] = useState(autoPlay ? 0 : null);
   const [width, setWidth] = useState(0);
+
+  // Used once: a reload or the back button must not start the slideshow again.
+  useEffect(() => {
+    if (autoPlay) {
+      window.history.replaceState({ ...window.history.state, usr: null }, "");
+    }
+  }, [autoPlay]);
 
   const gridRef = useRef(null);
   const sentinelRef = useRef(null);
@@ -529,6 +545,8 @@ function AlbumContent({ collectionId, path }) {
           albumId={collectionId}
           path={path}
           images={images}
+          initialMusic={requested?.music}
+          initialSeconds={requested?.seconds}
           startIndex={Math.min(slideshowIndex, images.length - 1)}
           hasMore={hasMore}
           onNeedMore={loadMore}
@@ -544,10 +562,14 @@ function PhotoAlbumPage() {
   const { collectionId } = useParams();
   const [searchParams] = useSearchParams();
   const path = searchParams.get("path") || "";
+  const location = useLocation();
+  const autoPlay = location.state?.slideshow || null;
 
   return (
     <AlbumContent
-      key={`${collectionId}|${path}`}
+      // A slideshow request starts fresh even when this album is already open.
+      key={`${collectionId}|${path}|${autoPlay ? location.key : ""}`}
+      autoPlay={autoPlay}
       collectionId={collectionId}
       path={path}
     />

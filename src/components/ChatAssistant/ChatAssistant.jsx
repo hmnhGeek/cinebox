@@ -9,6 +9,8 @@ import {
   sendAssistantActorChoice,
   sendAssistantMessage,
 } from "../../service/assistantApi";
+import { getPhotoCollections, photoCoverUrl } from "../../service/photoApi";
+import { enterScreenFullscreen } from "../../service/fullscreen";
 import cineToast from "../CineToast/CineToast";
 import "./ChatAssistant.css";
 
@@ -24,6 +26,7 @@ const SUGGESTIONS = [
     label: "Add a movie from my computer",
     prefill: "Move this movie into my collection: ",
   },
+  { label: "Surprise me with some old memories" },
   {
     label: "Find a movie I half-remember",
     prefill: "I'm trying to remember a movie where ",
@@ -145,6 +148,68 @@ function ResultCard({ result, onOpen }) {
       <ChevronRight
         className="cineguide-result-arrow"
         size={18}
+        strokeWidth={1.6}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
+const TITLE_LIMIT = 30;
+
+/**
+ * Folder names can be very long. Keeps the first whole words that fit and
+ * drops any dangling joining word.
+ */
+function shortTitle(title) {
+  const clean = title.replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+
+  if (clean.length <= TITLE_LIMIT) return clean;
+
+  const words = clean.slice(0, TITLE_LIMIT + 1).split(" ");
+
+  // The last piece is cut mid-word, unless the whole name is one long word.
+  if (words.length > 1) words.pop();
+
+  const kept = words
+    .join(" ")
+    .slice(0, TITLE_LIMIT)
+    .replace(/(?:\s+(?:and|with|of|the|at|in|on|to|for|a|an)|[\s\-–—,.;:&(|+])+$/i, "");
+
+  return `${kept}…`;
+}
+
+/** One row in the list of photo collections and albums. */
+function PhotoResult({ card, onOpen }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <button
+      type="button"
+      className="cineguide-photo"
+      onClick={() => onOpen(card)}
+      aria-label={`Open ${card.title}, ${card.meta}`}
+      title={card.title}
+    >
+      <span className="cineguide-photo-thumb">
+        {card.cover && !imageFailed ? (
+          <img
+            src={photoCoverUrl(card.cover, 320)}
+            alt=""
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+          />
+        ) : null}
+      </span>
+
+      <span className="cineguide-photo-text">
+        <span className="cineguide-photo-title">{shortTitle(card.title)}</span>
+        <span className="cineguide-photo-meta">{card.meta}</span>
+      </span>
+
+      <ChevronRight
+        className="cineguide-photo-arrow"
+        size={16}
         strokeWidth={1.6}
         aria-hidden="true"
       />
@@ -329,6 +394,56 @@ function ChatAssistant() {
     [navigate, close],
   );
 
+  const openPhotos = useCallback(
+    (card, { slideshow = false, music = "", seconds = null } = {}) => {
+      // Full screen has to be asked for while the click is still being handled.
+      if (slideshow) enterScreenFullscreen();
+
+      const query = card.path ? `?path=${encodeURIComponent(card.path)}` : "";
+      navigate(
+        `/photos/${encodeURIComponent(card.collectionId)}${query}`,
+        slideshow ? { state: { slideshow: { music, seconds } } } : undefined,
+      );
+      close();
+    },
+    [navigate, close],
+  );
+
+  // A collection that has become unavailable must not stay on screen as a card.
+  const hasPhotoCards = messages.some((message) => message.photos?.length > 0);
+
+  useEffect(() => {
+    if (!isOpen || !hasPhotoCards) return undefined;
+
+    const controller = new AbortController();
+    const prune = () =>
+      getPhotoCollections(controller.signal)
+        .then((list) => {
+          const reachable = new Set(list.map((item) => item.id));
+          setMessages((current) =>
+            current.map((message) =>
+              message.photos?.some((card) => !reachable.has(card.collectionId))
+                ? {
+                    ...message,
+                    photos: message.photos.filter((card) =>
+                      reachable.has(card.collectionId),
+                    ),
+                  }
+                : message,
+            ),
+          );
+        })
+        .catch(() => {});
+
+    prune();
+    const timer = window.setInterval(prune, 15000);
+
+    return () => {
+      window.clearInterval(timer);
+      controller.abort();
+    };
+  }, [isOpen, hasPhotoCards]);
+
   const applyResponse = useCallback(
     (data) => {
       setMessages((current) => [
@@ -337,18 +452,26 @@ function ChatAssistant() {
           role: "assistant",
           content: data.reply || "Here's what I found.",
           results: data.results,
+          photos: data.photos,
+          photosOnly: data.action === "PHOTOS",
+          show: data.slideshow,
           options: data.action === "CLARIFY" ? data.options : [],
           importPlan:
             data.action === "IMPORT_CONFIRM" ? data.importPlan : null,
         },
       ]);
 
+      // Only one album fits a slideshow request: start it, as for a movie.
+      if (data.slideshow?.start && data.photos.length === 1) {
+        openPhotos(data.photos[0], { ...data.slideshow, slideshow: true });
+      }
+
       if (data.action === "PLAY" && data.playTarget) {
         cineToast.info(data.reply, { title: ASSISTANT_NAME });
         openVideo(data.playTarget, { autoPlay: true });
       }
     },
-    [openVideo],
+    [openVideo, openPhotos],
   );
 
   const runRequest = useCallback(
@@ -386,9 +509,13 @@ function ChatAssistant() {
 
       if (!message || isSending) return;
 
+      // Photo answers can hold counts from the library, so only a note of them is sent.
       const history = messages
         .slice(-HISTORY_TURNS)
-        .map(({ role, content }) => ({ role, content }));
+        .map(({ role, content, photosOnly }) => ({
+          role,
+          content: photosOnly ? "(Showed the user's photos.)" : content,
+        }));
 
       setMessages((current) => [
         ...current,
@@ -595,6 +722,31 @@ function ChatAssistant() {
                 ))}
               </div>
             )}
+
+            {message.photos?.length > 0 && (
+              <div className="cineguide-photos">
+                {!message.photosOnly && (
+                  <span className="cineguide-also">Also in your photos</span>
+                )}
+                <div className="cineguide-photo-list">
+                  {message.photos.map((card) => (
+                    <PhotoResult
+                      key={`${card.collectionId}|${card.path}`}
+                      card={card}
+                      onOpen={(chosen) =>
+                        // After asking for a slideshow, choosing an album plays it.
+                        openPhotos(
+                          chosen,
+                          message.show && chosen.slideshow
+                            ? { ...message.show, slideshow: true }
+                            : {},
+                        )
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ))}
 
@@ -628,7 +780,7 @@ function ChatAssistant() {
             value={input}
             maxLength={MAX_MESSAGE_LENGTH}
             onChange={(event) => setInput(event.target.value)}
-            placeholder={`Ask ${ASSISTANT_NAME} for a movie, or just chat…`}
+            placeholder="Movies, photos, or just chat…"
             aria-label={`Message ${ASSISTANT_NAME}`}
             disabled={isSending}
           />
@@ -644,7 +796,7 @@ function ChatAssistant() {
         </div>
 
         <p className="cineguide-footnote">
-          Movie picks come only from your own library. Knox cannot see your photos; use the search box for those.
+          Picks come only from your own library. Photo and album names are never sent to the AI.
         </p>
       </form>
     </aside>
