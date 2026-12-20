@@ -502,3 +502,28 @@
     transition: none;
   }
 }
+
+.collection-browse {
+  flex: none;
+  align-self: stretch;
+  min-height: 40px;
+  padding: 0 16px;
+
+  color: #e2cca4;
+  font: inherit;
+  font-size: 0.85rem;
+  background: rgba(196, 166, 106, 0.1);
+  border: 0;
+  border-left: 1px solid rgba(211, 185, 139, 0.28);
+  border-radius: 0 7px 7px 0;
+  cursor: pointer;
+}
+
+.collection-browse:hover:not(:disabled) {
+  background: rgba(196, 166, 106, 0.2);
+}
+
+.collection-browse:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: -2px;
+}

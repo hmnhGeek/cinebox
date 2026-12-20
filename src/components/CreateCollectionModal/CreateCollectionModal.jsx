@@ -1,8 +1,9 @@
-import React from "react";
+import { useState } from "react";
 import { Formik } from "formik";
 import { useNavigate } from "react-router-dom";
 import { Clapperboard, Images, X, FolderOpen } from "lucide-react";
 import { createPhotoCollection } from "../../service/photoApi";
+import FolderBrowser from "../FolderBrowser/FolderBrowser";
 import "./CreateCollectionModal.css";
 
 const CreateCollectionModal = ({
@@ -13,6 +14,7 @@ const CreateCollectionModal = ({
   initialKind = "movies",
 }) => {
   const navigate = useNavigate();
+  const [browsing, setBrowsing] = useState(false);
 
   if (!isOpen) return null;
 
@@ -248,7 +250,27 @@ const CreateCollectionModal = ({
                     onChange={handleChange}
                     onBlur={handleBlur}
                   />
+
+                  <button
+                    type="button"
+                    className="collection-browse"
+                    onClick={() => setBrowsing(true)}
+                    disabled={isSubmitting}
+                  >
+                    Browse
+                  </button>
                 </div>
+
+                {browsing && (
+                  <FolderBrowser
+                    start={values.folder}
+                    onClose={() => setBrowsing(false)}
+                    onPick={(path) => {
+                      setFieldValue("folder", path);
+                      setBrowsing(false);
+                    }}
+                  />
+                )}
 
                 <p className="collection-help">
                   {values.kind === "photos"

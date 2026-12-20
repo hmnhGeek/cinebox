@@ -1,18 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPersonPhotoAlbums, photoCoverUrl } from "../../service/photoApi";
 import { pluralize } from "../../service/photoFormat";
 import "./PersonPhotoAlbums.css";
 
 /** The photo albums an actor is on. Shows nothing at all when there are none. */
-function PersonPhotoAlbums({ personId }) {
+function PersonPhotoAlbums({ personId, onCount }) {
   const [state, setState] = useState({ id: null, albums: [] });
+  // The page passes a new function on every render; only the latest one matters.
+  const reportRef = useRef(onCount);
+  useEffect(() => {
+    reportRef.current = onCount;
+  });
 
   useEffect(() => {
     const controller = new AbortController();
 
     getPersonPhotoAlbums(personId, controller.signal)
-      .then((albums) => setState({ id: personId, albums }))
+      .then((albums) => {
+        setState({ id: personId, albums });
+        reportRef.current?.(albums.length);
+      })
       .catch(() => {});
 
     return () => controller.abort();

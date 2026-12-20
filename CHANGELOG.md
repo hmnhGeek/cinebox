@@ -5,6 +5,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- A notice on a photo collection for names that are not actors yet, with Add all.
+- A Browse button for the folder when creating a collection.
+- An actor's portrait and banner can be copied from their photo albums; actors known only from photos show their albums first. The Actors filter "With photos" is now "With portrait".
 - People and tags for photo albums: tag one or many at once, approve actor suggestions from file names, review unknown names, and see an actor's photo albums on their page.
 - Unless you say photos or movies, Knox searches both and lists matching albums under its movie picks ("Also in your photos"). Long album names are shortened.
 - Knox understands photo requests in your own words: it finds albums, counts them, picks a surprise and starts slideshows with the music mood and speed you ask for.

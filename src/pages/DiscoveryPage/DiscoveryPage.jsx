@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChevronRight, LoaderCircle, Pencil, UserRound } from "lucide-react";
 import VideoCard from "../../components/videoCard/VideoCard";
 import PersonPhotoAlbums from "../../components/PersonPhotoAlbums/PersonPhotoAlbums";
-import ActorProfileEditor from "../../components/actorProfileEditor/ActorProfileEditor";
+import ActorProfileEditor from "../../components/ActorProfileEditor/ActorProfileEditor";
 import actorProfileApi from "../../service/actorProfileApi";
 import "./DiscoveryPage.css";
 import discoveryhero from "../../assets/discoveryhero.jpg";
@@ -117,6 +117,7 @@ function DiscoveryPage() {
   const [actorProfile, setActorProfile] = useState(null);
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
   const [biographyExpanded, setBiographyExpanded] = useState(false);
+  const [albumCount, setAlbumCount] = useState({ id: null, count: 0 });
 
   const discoveryType = DISCOVERY_TYPES[type];
   const isActorPage = type === "actors";
@@ -359,14 +360,28 @@ function DiscoveryPage() {
   const hasActorProfileContent =
     isActorPage && Boolean(profileImageUrl || biography);
 
+  // Someone known only from photo albums has no filmography to show.
+  const photosOnly =
+    isActorPage &&
+    !loading &&
+    !error &&
+    totalElements === 0 &&
+    albumCount.id === id &&
+    albumCount.count > 0;
+
   const openProfileEditor = () => {
     setProfileEditorOpen(true);
   };
 
   const handleActorProfileSaved = async () => {
     const updatedProfile = await actorProfileApi.getProfile(id);
+    const fresh = (url) => (url ? `${url}?v=${Date.now()}` : url);
 
-    setActorProfile(updatedProfile);
+    setActorProfile({
+      ...updatedProfile,
+      profileImageUrl: fresh(updatedProfile.profileImageUrl),
+      heroImageUrl: fresh(updatedProfile.heroImageUrl),
+    });
     setFailedHeroUrl(null);
     setProfileImageFailed(false);
     setHeroImageLoaded(false);
@@ -508,10 +523,12 @@ function DiscoveryPage() {
               ACTOR PROFILE
             </span>
 
-            <span className="discovery-hero-stat actor-hero-stat">
-              <strong>{totalElements.toLocaleString()}</strong> FILMOGRAPHY
-              TITLES
-            </span>
+            {!photosOnly && (
+              <span className="discovery-hero-stat actor-hero-stat">
+                <strong>{totalElements.toLocaleString()}</strong> FILMOGRAPHY
+                TITLES
+              </span>
+            )}
           </div>
         )}
       </section>
@@ -652,6 +669,7 @@ function DiscoveryPage() {
           </section>
         )}
 
+        {!photosOnly && (
         <section className="discovery-results-heading">
           <div className="discovery-results-title">
             <span className="discovery-section-eyebrow">
@@ -671,6 +689,7 @@ function DiscoveryPage() {
             </div>
           )}
         </section>
+        )}
 
         {error && (
           <div className="discovery-error" role="alert">
@@ -695,7 +714,7 @@ function DiscoveryPage() {
             <h2>Finding your next watch</h2>
             <p>Curating the titles in this collection...</p>
           </div>
-        ) : !error && videos.length === 0 ? (
+        ) : photosOnly ? null : !error && videos.length === 0 ? (
           <div className="discovery-state discovery-state-panel">
             <span className="discovery-empty-mark">
               <span />
@@ -777,7 +796,12 @@ function DiscoveryPage() {
         ) : null}
       </div>
 
-      {isActorPage && <PersonPhotoAlbums personId={id} />}
+      {isActorPage && (
+        <PersonPhotoAlbums
+          personId={id}
+          onCount={(count) => setAlbumCount({ id, count })}
+        />
+      )}
 
       {isActorPage && profileEditorOpen && (
         <ActorProfileEditor

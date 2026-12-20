@@ -10,6 +10,7 @@ import { ArrowLeft, ChevronRight, ImageOff, Play, RotateCw } from "lucide-react"
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
 import PhotoHero from "../../components/PhotoHero/PhotoHero";
 import PhotoAlbumTags from "../../components/PhotoAlbumTags/PhotoAlbumTags";
+import PhotoNewActors from "../../components/PhotoNewActors/PhotoNewActors";
 import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
 import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoViewer from "../../components/PhotoViewer/PhotoViewer";
@@ -388,6 +389,8 @@ function AlbumContent({ collectionId, path, autoPlay }) {
 
         {album && (
           <>
+            {atRoot && <PhotoNewActors collectionId={collectionId} />}
+
             {album.albums.length > 0 && (
               <section
                 aria-label={atRoot ? "Albums" : "Folders"}
