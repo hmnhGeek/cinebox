@@ -160,6 +160,13 @@ function AlbumContent({ collectionId, path }) {
     };
   }, [collectionId, path]);
 
+  // A collection that is not there (removed, or its folder cannot be reached) is never
+  // mentioned: the link just leads home.
+  const missing = errorStatus === 404 && error === "Collection not found";
+  useEffect(() => {
+    if (missing) navigate("/", { replace: true });
+  }, [missing, navigate]);
+
   const loadMore = useCallback(async () => {
     if (loadingMoreRef.current || !hasMore) return;
 
@@ -317,7 +324,7 @@ function AlbumContent({ collectionId, path }) {
 
         {loading && <PhotoLoader variant="grid" label="Loading album" />}
 
-        {!loading && error && !album && (
+        {!loading && error && !album && !missing && (
           <PhotoEmpty
             tone="error"
             title={

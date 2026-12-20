@@ -92,25 +92,6 @@ const SyncProgressIcon = ({ percentage = 0 }) => {
 const normalizeStatus = (status) =>
   typeof status === "string" ? status.toUpperCase() : null;
 
-const PHOTO_CACHE_KEY = "cinebox.photoCollectionsCache";
-
-function readPhotoCache() {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(PHOTO_CACHE_KEY));
-    return Array.isArray(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function writePhotoCache(list) {
-  try {
-    window.localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(list));
-  } catch {
-    // Storage may be unavailable; the list just loads from the server each time.
-  }
-}
-
 const CollectionsPage = () => {
   const { checkSyncInProgress, startSynchronization } = useSync();
 
@@ -121,13 +102,9 @@ const CollectionsPage = () => {
 
   // Photo collections come from their own list, so a problem there can never
   // hide the movie collections.
-  // The last list is kept in this browser, so the cards show at once and are then refreshed.
-  const [photoCollections, setPhotoCollections] = useState(
-    () => readPhotoCache() ?? [],
-  );
-  const [photosLoaded, setPhotosLoaded] = useState(
-    () => readPhotoCache() !== null,
-  );
+  // Never kept in the browser: a collection that cannot be reached must not appear at all.
+  const [photoCollections, setPhotoCollections] = useState([]);
+  const [photosLoaded, setPhotosLoaded] = useState(false);
   const [photosFailed, setPhotosFailed] = useState(false);
   const [photoRename, setPhotoRename] = useState(null);
   const [photoName, setPhotoName] = useState("");
@@ -180,7 +157,6 @@ const CollectionsPage = () => {
       .then((data) => {
         setPhotoCollections(data);
         setPhotosFailed(false);
-        writePhotoCache(data);
       })
       .catch((err) => {
         if (err.name === "AbortError" || signal?.aborted) return;
@@ -194,6 +170,13 @@ const CollectionsPage = () => {
   }, []);
 
   useEffect(() => {
+    // Clear the copy of the list that an earlier version kept in this browser.
+    try {
+      window.localStorage.removeItem("cinebox.photoCollectionsCache");
+    } catch {
+      // Storage may be unavailable.
+    }
+
     const controller = new AbortController();
     loadPhotoCollections(controller.signal);
     // The server answers from its last count and recounts in the background, so ask once

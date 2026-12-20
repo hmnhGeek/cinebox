@@ -1,11 +1,11 @@
 import { photoCoverUrl, photoImageUrl, searchPhotos } from "./photoApi";
 
-const KEEP_MS = 60000;
+const KEEP_MS = 10000;
 const recent = new Map();
 
 /**
  * Photo search, shared by the header dropdown and the results page: the same question asked
- * within a minute is answered from the first one (so "View all results" opens at once).
+ * within a few seconds is answered from the first one (so "View all results" opens at once).
  * A failed search is not remembered.
  */
 export function searchPhotosShared(query, signal) {
