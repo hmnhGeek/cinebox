@@ -1,0 +1,57 @@
+.photonewactors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin: 0 0 22px;
+  padding: 16px 20px;
+  background: #1c1b19;
+  border: 1px solid #35332e;
+  border-left: 2px solid #c4a66a;
+  border-radius: 10px;
+}
+
+.photonewactors-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.photonewactors h2 {
+  margin: 0;
+  color: #f0eee8;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.photonewactors p {
+  margin: 6px 0 0;
+  color: #a5a197;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.photonewactors-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photonewactors-actions > * {
+  min-height: 40px;
+}
+
+.photonewactors button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.photonewactors-actions > *:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.photonewactors a {
+  text-decoration: none;
+}

@@ -1,0 +1,258 @@
+/* =========================================
+   CineBox — shared Photos styles (page padding, grid, buttons, dialog)
+   ========================================= */
+
+/* The dialog sits on the body, outside the page, so it needs the colours too. */
+.photos-dialog-backdrop,
+.photos-page {
+  --photos-bg: #141413;
+  --photos-surface: #1c1b19;
+  --photos-surface-hover: #23221f;
+  --photos-border: #35332e;
+  --photos-gold: #c4a66a;
+  --photos-text: #f0eee8;
+  --photos-secondary: #a5a197;
+  --photos-danger: #d9847c;
+}
+
+.photos-page {
+  min-height: calc(100vh - 70px);
+  background: var(--photos-bg);
+  color: var(--photos-text);
+}
+
+.photos-content {
+  /* The page padding, also read by the full-width banner at the top of an album. */
+  --photos-pad-x: 42px;
+  --photos-pad-top: 43px;
+
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: var(--photos-pad-top) var(--photos-pad-x) 70px;
+}
+
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+/* ---------- buttons, shared by the Photos screens ---------- */
+
+.photos-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+
+  color: var(--photos-secondary);
+  background: transparent;
+  border: 1px solid var(--photos-border);
+  border-radius: 7px;
+
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.photos-secondary-button:hover:not(:disabled) {
+  color: var(--photos-gold);
+  border-color: var(--photos-gold);
+}
+
+.photos-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+
+  color: var(--photos-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.photos-icon-button:hover {
+  color: var(--photos-gold);
+}
+
+.photos-page :focus-visible,
+.photos-dialog :focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+/* ---------- states ---------- */
+
+/* ---------- dialog ---------- */
+
+.photos-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+
+  background: rgba(8, 8, 7, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.photos-dialog {
+  width: 100%;
+  max-width: 480px;
+  padding: 24px;
+
+  color: #f0eee8;
+  background: #1c1b19;
+  border: 1px solid #35332e;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.photos-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.photos-dialog-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.photos-dialog-note {
+  margin: 10px 0 20px;
+  color: #a5a197;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.photos-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.photos-field span {
+  color: #a5a197;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.photos-field input {
+  min-height: 44px;
+  padding: 0 14px;
+
+  color: #f0eee8;
+  background: #141413;
+  border: 1px solid #35332e;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 1rem;
+}
+
+.photos-field textarea {
+  min-height: 84px;
+  padding: 11px 14px;
+
+  color: #f0eee8;
+  background: #141413;
+  border: 1px solid #35332e;
+  border-radius: 8px;
+
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+  resize: none;
+
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4740 transparent;
+}
+
+.photos-field textarea:focus,
+.photos-field input:focus {
+  border-color: #c4a66a;
+  outline: none;
+}
+
+.photos-dialog-error {
+  margin: 0 0 14px;
+  color: #d9847c;
+  font-size: 0.88rem;
+}
+
+.photos-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 1024px) {
+  .photos-content {
+    --photos-pad-x: 28px;
+    --photos-pad-top: 34px;
+
+    padding: var(--photos-pad-top) var(--photos-pad-x) 60px;
+  }
+}
+
+@media (max-width: 700px) {
+  .photos-content {
+    --photos-pad-x: 16px;
+    --photos-pad-top: 26px;
+
+    padding: var(--photos-pad-top) var(--photos-pad-x) 50px;
+  }
+
+  .photos-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .photos-field input,
+  .photos-field textarea {
+    font-size: 16px;
+  }
+
+  /* Same as the Create Collection dialog: a centred card with a small margin all round. */
+  .photos-dialog-backdrop {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .photos-dialog {
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 22px 18px;
+    border-radius: 11px;
+  }
+}
+
+.photos-dialog-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+}

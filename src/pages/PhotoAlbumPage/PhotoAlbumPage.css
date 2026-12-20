@@ -1,0 +1,279 @@
+/* Album page. Shares the Photos home styles (photos-*) for cards and states. */
+
+.photoalbum-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+
+  color: #a5a197;
+  font-size: 0.85rem;
+}
+
+.photoalbum-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.photoalbum-crumbs a {
+  color: #a5a197;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.photoalbum-crumbs a:hover {
+  color: #c4a66a;
+}
+
+.photoalbum-crumbs [aria-current="page"] {
+  color: #f0eee8;
+}
+
+/* A long folder name is shortened with an ellipsis; hover shows the full name. */
+.photoalbum-crumbs {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.photoalbum-crumbs a,
+.photoalbum-crumbs [aria-current="page"] {
+  min-width: 0;
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.photoalbum-crumbs [aria-current="page"] {
+  max-width: 44ch;
+}
+
+.photoalbum-crumb {
+  min-width: 0;
+}
+
+.photoalbum-crumbs > a:first-child {
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .photoalbum-crumbs a {
+    max-width: 14ch;
+  }
+
+  .photoalbum-crumbs [aria-current="page"] {
+    max-width: 22ch;
+  }
+}
+
+.photoalbum-albums {
+  margin-bottom: 38px;
+}
+
+/* Section toolbar: a gold eyebrow, the count, and (for photos) the size control.
+   Same pattern as the results heading on the movie collection page. */
+
+.photoalbum-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 10px 0 24px;
+  padding: 0 0 16px;
+
+  border-bottom: 1px solid #35332e;
+}
+
+.photoalbum-eyebrow {
+  color: #c4a66a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  line-height: 1.5;
+}
+
+.photoalbum-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+.photoalbum-count {
+  flex: none;
+
+  color: #a5a197;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.photoalbum-count strong {
+  color: #dec58e;
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+
+.photoalbum-density {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #35332e;
+  border-radius: 9px;
+}
+
+.photoalbum-density button {
+  min-height: 34px;
+  padding: 0 14px;
+
+  color: #a5a197;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    background 180ms ease;
+}
+
+.photoalbum-density button:hover {
+  color: #f0eee8;
+}
+
+.photoalbum-density button.is-active {
+  color: #c4a66a;
+  background: #23221f;
+}
+
+.photoalbum-density button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.photoalbum-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.photoalbum-row {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+
+.photoalbum-photo {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+
+  background: #1c1b19;
+  border: 0;
+  border-radius: 3px;
+  cursor: zoom-in;
+
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.photoalbum-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoalbum-photo:hover {
+  z-index: 2;
+  transform: scale(1.025);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.photoalbum-photo:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: -2px;
+  z-index: 2;
+}
+
+.photoalbum-photo-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #77736a;
+}
+
+.photoalbum-more .photoloader {
+  width: 100%;
+}
+
+.photoalbum-more {
+  display: flex;
+  justify-content: center;
+  min-height: 60px;
+  padding: 24px 0;
+}
+
+@media (max-width: 600px) {
+  .photoalbum-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+  }
+
+  .photoalbum-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.8px;
+  }
+
+  .photoalbum-count {
+    font-size: 10px;
+  }
+
+  .photoalbum-count strong {
+    font-size: 17px;
+  }
+
+  /* Eyebrow and count share the first row; the size control gets its own row. */
+  .photoalbum-toolbar-end {
+    display: contents;
+  }
+
+  .photoalbum-count {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .photoalbum-density {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .photoalbum-density button {
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoalbum-photo {
+    transition: none;
+  }
+
+  .photoalbum-photo:hover {
+    transform: none;
+  }
+}

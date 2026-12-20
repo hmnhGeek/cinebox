@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { syncPhotoPrefs } from "./service/photoPrefs";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import VideoPage from "./pages/VideoPage/VideoPage";
 import CollectionsPage from "./pages/CollectionsPage/CollectionsPage";
 import CollectionVideosPage from "./pages/CollectionsVideoPage/CollectionsVideoPage";
@@ -6,6 +8,8 @@ import DiscoveryPage from "./pages/DiscoveryPage/DiscoveryPage";
 import SearchResultsPage from "./pages/SearchResultsPage/SearchResultsPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import Header from "./components/Header/Header";
+import PhotoAlbumPage from "./pages/PhotoAlbumPage/PhotoAlbumPage";
+import PhotoTagsPage from "./pages/PhotoTagsPage/PhotoTagsPage";
 import { SyncProvider } from "./context/SyncContext";
 import { SyncAllProvider } from "./context/SyncAllContext";
 import DashboardPage from "./pages/DashboardPage/DashboardPage";
@@ -19,6 +23,11 @@ import ActorsPage from "./pages/ActorsPage/ActorsPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
 function App() {
+  useEffect(() => {
+    // Photo preferences are saved in CineBox; keep this browser in step with them.
+    syncPhotoPrefs();
+  }, []);
+
   return (
     <SyncProvider>
      <SyncAllProvider>
@@ -65,6 +74,16 @@ function App() {
                 <Route
                   path="/dashboard/statistics"
                   element={<StatisticsPage />}
+                />
+
+                <Route path="/photos" element={<Navigate to="/" replace />} />
+                <Route
+                  path="/photos/:collectionId/tags"
+                  element={<PhotoTagsPage />}
+                />
+                <Route
+                  path="/photos/:collectionId"
+                  element={<PhotoAlbumPage />}
                 />
 
                 <Route path="/settings" element={<SettingsPage />} />

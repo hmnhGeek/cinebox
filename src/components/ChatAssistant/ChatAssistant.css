@@ -828,3 +828,121 @@
   margin-top: 10px;
   padding-left: 0;
 }
+
+/* ---------- photo results ---------- */
+
+.cineguide-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cineguide-also {
+  color: #a5a197;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cineguide-photo-list {
+  overflow: hidden;
+
+  background: linear-gradient(180deg, #1e1d1a, #191816);
+  border: 1px solid #302e29;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.cineguide-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 10px 7px 7px;
+
+  color: #f0eee8;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.cineguide-photo + .cineguide-photo {
+  border-top: 1px solid rgba(196, 166, 106, 0.12);
+}
+
+.cineguide-photo:hover {
+  background: #23221f;
+}
+
+.cineguide-photo:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.cineguide-photo-thumb {
+  flex: none;
+  width: 36px;
+  height: 46px;
+  overflow: hidden;
+
+  background: #2a2925;
+  border-radius: 6px;
+}
+
+.cineguide-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cineguide-photo-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cineguide-photo-title,
+.cineguide-photo-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cineguide-photo-title {
+  font-size: 0.86rem;
+  letter-spacing: 0.01em;
+}
+
+.cineguide-photo-meta {
+  color: #a5a197;
+  font-size: 0.72rem;
+}
+
+.cineguide-photo-arrow {
+  flex: none;
+  color: #77736a;
+  transition:
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.cineguide-photo:hover .cineguide-photo-arrow {
+  color: #dec58e;
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cineguide-photo,
+  .cineguide-photo-arrow {
+    transition: none;
+  }
+}

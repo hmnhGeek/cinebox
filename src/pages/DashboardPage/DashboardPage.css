@@ -178,6 +178,14 @@
   overflow-wrap: anywhere;
 }
 
+.dashboard-photos {
+  margin-top: 22px;
+}
+
+.dashboard-photos .dashboard-row {
+  margin-bottom: 12px;
+}
+
 .dashboard-main {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
@@ -597,6 +605,15 @@
     order: 2;
     margin-top: 14px;
     gap: 10px;
+  }
+
+  .dashboard-photos {
+    order: 2;
+    margin-top: 18px;
+  }
+
+  .dashboard-photos .dashboard-stats {
+    margin-top: 0;
   }
 
   .dashboard-recent {

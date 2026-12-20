@@ -104,6 +104,33 @@ export const actorProfileApi = {
     return handleResponse(response);
   },
 
+  /** Clears the portrait, banner and biography. The actor stays. */
+  async removeProfile(personId) {
+    const response = await fetch(getPersonProfileUrl(personId), {
+      method: "DELETE",
+      headers: { Accept: "application/json" },
+    });
+
+    return handleResponse(response);
+  },
+
+  /** Copies a photo from an album into the profile. kind is "image" or "hero-image". */
+  async useAlbumPhoto(personId, kind, { collectionId, path, imageId }) {
+    const response = await fetch(
+      `${getPersonProfileUrl(personId)}/${kind}/from-album`,
+      {
+        method: "PUT",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ collectionId, path, imageId }),
+      },
+    );
+
+    return handleResponse(response);
+  },
+
   async updateProfileImage(personId, file) {
     const url = `${getPersonProfileUrl(personId)}/image`;
     return uploadImage(url, file, "Profile portrait");

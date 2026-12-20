@@ -329,12 +329,12 @@ function ActorsPage() {
               title={
                 hasProfileImage
                   ? "Show all actors"
-                  : "Show only actors with profile photos"
+                  : "Show only actors with a portrait"
               }
             >
               <ImageIcon size={15} strokeWidth={1.8} aria-hidden="true" />
 
-              <span>With photos</span>
+              <span>With portrait</span>
 
               <span className="actors-filter-indicator" aria-hidden="true" />
             </button>
@@ -377,12 +377,12 @@ function ActorsPage() {
             <ImageIcon size={30} strokeWidth={1.3} />
 
             <h2>
-              {hasProfileImage ? "No actors with photos" : "No actors found"}
+              {hasProfileImage ? "No actors with a portrait" : "No actors found"}
             </h2>
 
             <p>
               {hasProfileImage
-                ? "No actors with stored profile photos were found in your collection. Try the full directory instead."
+                ? "No actors with a portrait were found in your collection. Try the full directory instead."
                 : "Actors will appear here when they are available in your library."}
             </p>
 

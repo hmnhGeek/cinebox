@@ -3,13 +3,17 @@ import {
   AlertCircle,
   CheckCircle2,
   ImagePlus,
+  Images,
   LoaderCircle,
   Save,
+  Trash2,
   Upload,
   UserRound,
   X,
 } from "lucide-react";
 import actorProfileApi from "../../service/actorProfileApi";
+import ActorAlbumPicker from "../ActorAlbumPicker/ActorAlbumPicker";
+import { getPersonPhotoAlbums } from "../../service/photoApi";
 import "./ActorProfileEditor.css";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
@@ -65,17 +69,21 @@ function ImageField({
   onFileChange,
   previewAlt,
   disabled = false,
+  pick = null,
+  onFromAlbum = null,
 }) {
   const inputRef = useRef(null);
   const [previewError, setPreviewError] = useState(false);
 
   const previewUrl = useMemo(() => {
+    if (pick) return pick.previewUrl;
+
     if (!selectedFile) {
       return currentUrl || "";
     }
 
     return URL.createObjectURL(selectedFile);
-  }, [selectedFile, currentUrl]);
+  }, [pick, selectedFile, currentUrl]);
 
   useEffect(() => {
     return () => {
@@ -123,7 +131,7 @@ function ImageField({
         </label>
 
         <span className="actor-editor-field-status">
-          {selectedFile
+          {selectedFile || pick
             ? "NEW IMAGE"
             : currentUrl
               ? "CURRENT IMAGE"
@@ -166,7 +174,7 @@ function ImageField({
 
         <span className="actor-editor-image-action">
           <Upload size={15} />
-          {selectedFile
+          {selectedFile || pick
             ? "Change image"
             : currentUrl
               ? "Replace image"
@@ -187,14 +195,16 @@ function ImageField({
 
       <div className="actor-editor-file-footer">
         <span className="actor-editor-file-name">
-          {selectedFile
-            ? selectedFile.name
-            : currentUrl
+          {pick
+            ? `From album: ${pick.name}`
+            : selectedFile
+              ? selectedFile.name
+              : currentUrl
               ? "Existing image will be retained"
               : "No image selected"}
         </span>
 
-        {selectedFile && (
+        {(selectedFile || pick) && (
           <button
             type="button"
             className="actor-editor-clear-file"
@@ -205,6 +215,18 @@ function ImageField({
           </button>
         )}
       </div>
+
+      {onFromAlbum && (
+        <button
+          type="button"
+          className="actor-editor-from-album"
+          onClick={onFromAlbum}
+          disabled={disabled}
+        >
+          <Images size={15} aria-hidden="true" />
+          Choose from their albums
+        </button>
+      )}
     </div>
   );
 }
@@ -218,6 +240,12 @@ function ActorProfileEditor({
 }) {
   const [heroFile, setHeroFile] = useState(null);
   const [portraitFile, setPortraitFile] = useState(null);
+  const [heroPick, setHeroPick] = useState(null);
+  const [portraitPick, setPortraitPick] = useState(null);
+  const [picking, setPicking] = useState("");
+  const [hasAlbums, setHasAlbums] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [biography, setBiography] = useState(profile?.biography || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -237,9 +265,21 @@ function ActorProfileEditor({
   const modeLabel = isComplete ? "Edit Actor Profile" : "Add Actor Profile";
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    getPersonPhotoAlbums(personId, controller.signal)
+      .then((albums) => setHasAlbums(albums.length > 0))
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [personId]);
+
+  useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape" && !saving) {
-        onClose();
+      // While the photo picker is open, Escape closes only that.
+      if (event.key === "Escape" && !saving && !picking && !removing) {
+        if (confirmingRemove) setConfirmingRemove(false);
+        else onClose();
       }
     };
 
@@ -248,9 +288,27 @@ function ActorProfileEditor({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose, saving]);
+  }, [onClose, saving, picking, removing, confirmingRemove]);
+
+  const hasSavedProfile = Boolean(
+    heroUrl || portraitUrl || profile?.biography?.trim(),
+  );
+
+  const handleRemove = async () => {
+    setError("");
+    setRemoving(true);
+    try {
+      await actorProfileApi.removeProfile(personId);
+      await onSaved();
+    } catch (cause) {
+      setError(`Profile could not be removed: ${cause.message}`);
+      setConfirmingRemove(false);
+      setRemoving(false);
+    }
+  };
 
   const handleHeroFileChange = (file) => {
+    setHeroPick(null);
     if (file?.invalidFile) {
       setHeroFile(null);
       setHeroFileError(file.validationError);
@@ -259,11 +317,13 @@ function ActorProfileEditor({
     }
 
     setHeroFile(file);
+    setHeroPick(null);
     setHeroFileError("");
     setError("");
   };
 
   const handlePortraitFileChange = (file) => {
+    setPortraitPick(null);
     if (file?.invalidFile) {
       setPortraitFile(null);
       setPortraitFileError(file.validationError);
@@ -272,6 +332,7 @@ function ActorProfileEditor({
     }
 
     setPortraitFile(file);
+    setPortraitPick(null);
     setPortraitFileError("");
     setError("");
   };
@@ -281,11 +342,11 @@ function ActorProfileEditor({
 
     if (portraitFileError) return portraitFileError;
 
-    if (!heroUrl && !heroFile) {
+    if (!heroUrl && !heroFile && !heroPick) {
       return "A hero image is required. Choose an image to continue.";
     }
 
-    if (!portraitUrl && !portraitFile) {
+    if (!portraitUrl && !portraitFile && !portraitPick) {
       return "A profile portrait is required. Choose an image to continue.";
     }
 
@@ -340,6 +401,32 @@ function ActorProfileEditor({
         } catch (cause) {
           throw new Error(
             `Hero image could not be saved: ${cause.message || "Request failed."}`,
+          );
+        }
+      }
+
+      if (heroPick) {
+        try {
+          await actorProfileApi.useAlbumPhoto(personId, "hero-image", heroPick);
+          completed.push("Hero image");
+          setCompletedSteps([...completed]);
+        } catch (cause) {
+          throw new Error(
+            `Hero image could not be saved: ${cause.message || "Request failed."}`,
+            { cause },
+          );
+        }
+      }
+
+      if (portraitPick) {
+        try {
+          await actorProfileApi.useAlbumPhoto(personId, "image", portraitPick);
+          completed.push("Profile portrait");
+          setCompletedSteps([...completed]);
+        } catch (cause) {
+          throw new Error(
+            `Profile portrait could not be saved: ${cause.message || "Request failed."}`,
+            { cause },
           );
         }
       }
@@ -441,6 +528,8 @@ function ActorProfileEditor({
               onFileChange={handleHeroFileChange}
               previewAlt="Hero artwork preview"
               disabled={saving}
+              pick={heroPick}
+              onFromAlbum={hasAlbums ? () => setPicking("hero") : null}
             />
 
             <ImageField
@@ -452,6 +541,8 @@ function ActorProfileEditor({
               onFileChange={handlePortraitFileChange}
               previewAlt="Profile portrait preview"
               disabled={saving}
+              pick={portraitPick}
+              onFromAlbum={hasAlbums ? () => setPicking("portrait") : null}
             />
           </div>
 
@@ -516,12 +607,57 @@ function ActorProfileEditor({
             </div>
           )}
 
+          {confirmingRemove && (
+            <div
+              className="actor-editor-confirm"
+              role="alertdialog"
+              aria-label="Remove this profile?"
+            >
+              <p>
+                <strong>Remove this profile?</strong>
+                The portrait, banner and biography are deleted. The actor,
+                their movies and their albums stay.
+              </p>
+              <div className="actor-editor-actions">
+                <button
+                  type="button"
+                  className="actor-editor-cancel"
+                  onClick={() => setConfirmingRemove(false)}
+                  disabled={removing}
+                  autoFocus
+                >
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  className="actor-editor-remove"
+                  onClick={handleRemove}
+                  disabled={removing}
+                >
+                  {removing ? "Removing..." : "Remove profile"}
+                </button>
+              </div>
+            </div>
+          )}
+
           <footer className="actor-editor-footer">
             <span className="actor-editor-required-note">
               <span aria-hidden="true">*</span> All fields are required
             </span>
 
             <div className="actor-editor-actions">
+              {hasSavedProfile && !confirmingRemove && (
+                <button
+                  type="button"
+                  className="actor-editor-remove"
+                  onClick={() => setConfirmingRemove(true)}
+                  disabled={saving}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  Remove profile
+                </button>
+              )}
+
               <button
                 type="button"
                 className="actor-editor-cancel"
@@ -555,6 +691,24 @@ function ActorProfileEditor({
           </footer>
         </form>
       </section>
+
+      {picking && (
+        <ActorAlbumPicker
+          personId={personId}
+          title={picking === "hero" ? "Choose a hero image" : "Choose a portrait"}
+          onClose={() => setPicking("")}
+          onPick={(pick) => {
+            if (picking === "hero") {
+              handleHeroFileChange(null);
+              setHeroPick(pick);
+            } else {
+              handlePortraitFileChange(null);
+              setPortraitPick(pick);
+            }
+            setPicking("");
+          }}
+        />
+      )}
     </div>
   );
 }

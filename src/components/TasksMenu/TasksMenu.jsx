@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   CheckCircle2,
   Clapperboard,
+  Images,
   ListChecks,
   LoaderCircle,
   Square,
@@ -9,6 +10,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePreviewTasks } from "../../context/PreviewContext";
+import usePhotoThumbnails, {
+  describeJob,
+} from "../PhotoTasks/usePhotoThumbnails";
 import "./TasksMenu.css";
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -142,6 +146,92 @@ function TaskRow({ task, onStart, onCancel }) {
   );
 }
 
+function PhotoJobRow({ job, onStart, onStop }) {
+  const [busy, setBusy] = useState(false);
+  const running = job.state === "QUEUED" || job.state === "RUNNING";
+  const percent = job.total > 0 ? Math.round((job.done / job.total) * 100) : 0;
+  const problem = job.state === "FAILED";
+
+  const run = async (action) => {
+    setBusy(true);
+    try {
+      await action(job.collectionId);
+    } catch {
+      // The next refresh shows the real state.
+    }
+    setBusy(false);
+  };
+
+  return (
+    <li className={`tasksmenu-row ${running ? "is-active" : ""}`}>
+      <div className="tasksmenu-row-top">
+        <span className="tasksmenu-row-icon" aria-hidden="true">
+          {running ? (
+            <LoaderCircle size={16} strokeWidth={1.7} className="is-spinning" />
+          ) : problem ? (
+            <TriangleAlert size={16} strokeWidth={1.7} />
+          ) : (
+            <Images size={16} strokeWidth={1.6} />
+          )}
+        </span>
+
+        <div className="tasksmenu-row-text">
+          <p className="tasksmenu-row-title">{job.collectionName}</p>
+          <p className="tasksmenu-row-summary">{describeJob(job)}</p>
+        </div>
+
+        {running ? (
+          <button
+            type="button"
+            className="tasksmenu-button"
+            onClick={() => run(onStop)}
+            disabled={busy}
+            aria-label={`Stop preparing thumbnails for ${job.collectionName}`}
+          >
+            <Square size={13} strokeWidth={1.8} aria-hidden="true" />
+            Stop
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`tasksmenu-button${job.state === "IDLE" || job.state === "CANCELLED" || problem ? " tasksmenu-button--primary" : ""}`}
+            onClick={() => run(onStart)}
+            disabled={busy}
+            aria-label={`Prepare thumbnails for ${job.collectionName}`}
+          >
+            {problem
+              ? "Try again"
+              : job.state === "CANCELLED"
+                ? "Resume"
+                : job.state === "DONE"
+                  ? "Check again"
+                  : "Prepare"}
+          </button>
+        )}
+      </div>
+
+      {running && job.total > 0 && (
+        <div className="tasksmenu-progress">
+          <div
+            className="tasksmenu-progress-track"
+            role="progressbar"
+            aria-label={`Thumbnail progress for ${job.collectionName}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+          >
+            <div
+              className="tasksmenu-progress-fill"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+          <span className="tasksmenu-progress-count">{percent}%</span>
+        </div>
+      )}
+    </li>
+  );
+}
+
 function TasksMenu() {
   const {
     tasks,
@@ -153,6 +243,7 @@ function TasksMenu() {
     loadTitles,
   } = usePreviewTasks();
 
+  const photoTasks = usePhotoThumbnails();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -191,8 +282,10 @@ function TasksMenu() {
     setOpen((value) => !value);
   };
 
-  const label = activeCount
-    ? `Tasks, ${plural(activeCount, "job")} running`
+  const running = activeCount + photoTasks.activeCount;
+
+  const label = running
+    ? `Tasks, ${plural(running, "job")} running`
     : needsAttention
       ? `Tasks, ${needsAttention} ${needsAttention === 1 ? "collection needs" : "collections need"} previews`
       : "Tasks";
@@ -210,7 +303,7 @@ function TasksMenu() {
         aria-controls={open ? panelId : undefined}
         onClick={toggle}
       >
-        {activeCount > 0 ? (
+        {running > 0 ? (
           <LoaderCircle
             size={17}
             strokeWidth={1.7}
@@ -221,7 +314,7 @@ function TasksMenu() {
           <ListChecks size={17} strokeWidth={1.6} aria-hidden="true" />
         )}
 
-        {activeCount === 0 && needsAttention > 0 && (
+        {running === 0 && needsAttention > 0 && (
           <span className="tasksmenu-dot" aria-hidden="true" />
         )}
       </button>
@@ -263,8 +356,26 @@ function TasksMenu() {
             </ul>
           )}
 
+          {photoTasks.jobs.length > 0 && (
+            <>
+              <div className="tasksmenu-head tasksmenu-head--second">
+                <h2 className="tasksmenu-title">Photo thumbnails</h2>
+              </div>
+              <ul className="tasksmenu-list">
+                {photoTasks.jobs.map((job) => (
+                  <PhotoJobRow
+                    key={job.collectionId}
+                    job={job}
+                    onStart={photoTasks.start}
+                    onStop={photoTasks.stop}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+
           <div className="tasksmenu-foot">
-            <p>You can keep watching while previews are created.</p>
+            <p>You can keep watching while these run.</p>
             <button
               type="button"
               className="tasksmenu-link"

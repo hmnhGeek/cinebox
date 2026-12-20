@@ -1,0 +1,60 @@
+.photoalbumlabels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photoalbumlabels li {
+  max-width: 100%;
+}
+
+.photoalbumlabels-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 12px;
+
+  color: #cfcbc1;
+  font-size: 0.8rem;
+  text-decoration: none;
+  background: rgba(20, 20, 19, 0.55);
+  border: 1px solid rgba(240, 238, 232, 0.14);
+  border-radius: 999px;
+}
+
+.photoalbumlabels-chip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.photoalbumlabels-chip svg {
+  flex: none;
+  color: #c4a66a;
+}
+
+.photoalbumlabels-chip.is-link {
+  min-height: 34px;
+}
+
+.photoalbumlabels-chip.is-person {
+  min-height: 34px;
+  color: #e2cca4;
+  border-color: rgba(211, 185, 139, 0.4);
+}
+
+.photoalbumlabels-chip.is-link:hover,
+.photoalbumlabels-chip.is-person:hover {
+  border-color: #dec58e;
+}
+
+.photoalbumlabels-chip.is-link:focus-visible,
+.photoalbumlabels-chip.is-person:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}

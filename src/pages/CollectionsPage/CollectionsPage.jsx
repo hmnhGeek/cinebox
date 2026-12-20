@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import {
@@ -15,6 +15,14 @@ import {
 import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import MediaBar from "../../components/MediaBar/MediaBar";
 import CollectionCover from "../../components/CollectionCover/CollectionCover";
+import PhotoCollectionCard from "../../components/PhotoCollectionCard/PhotoCollectionCard";
+import PhotoDialog from "../../components/PhotoDialog/PhotoDialog";
+import {
+  deletePhotoCollection,
+  getPhotoCollections,
+  renamePhotoCollection,
+} from "../../service/photoApi";
+import { showPhotosOnHome } from "../../service/photoPrefs";
 import ContinueWatching from "../ContinueWatching/ContinueWatching";
 import { useSync } from "../../context/SyncContext";
 import cineToast from "../../components/CineToast/CineToast";
@@ -91,6 +99,16 @@ const CollectionsPage = () => {
   const [loading, setLoading] = useState(true);
   const [isCollectionModalOpen, setCollectionModalOpen] = useState(false);
   const [error, setError] = useState(null);
+
+  // Photo collections come from their own list, so a problem there can never
+  // hide the movie collections.
+  // Never kept in the browser: a collection that cannot be reached must not appear at all.
+  const [photoCollections, setPhotoCollections] = useState([]);
+  const [photosLoaded, setPhotosLoaded] = useState(false);
+  const [photosFailed, setPhotosFailed] = useState(false);
+  const [photoRename, setPhotoRename] = useState(null);
+  const [photoName, setPhotoName] = useState("");
+  const [photoDescription, setPhotoDescription] = useState("");
   const [isMediaBarVisible, setIsMediaBarVisible] = useState(false);
 
   const [activeSyncIds, setActiveSyncIds] = useState(() => new Set());
@@ -133,6 +151,73 @@ const CollectionsPage = () => {
       cancelled = true;
     };
   }, []);
+
+  const loadPhotoCollections = useCallback((signal) => {
+    return getPhotoCollections(signal)
+      .then((data) => {
+        setPhotoCollections(data);
+        setPhotosFailed(false);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError" || signal?.aborted) return;
+        // The movies are unaffected; the Photos section says it could not load.
+        setPhotoCollections([]);
+        setPhotosFailed(true);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setPhotosLoaded(true);
+      });
+  }, []);
+
+  useEffect(() => {
+    // Clear the copy of the list that an earlier version kept in this browser.
+    try {
+      window.localStorage.removeItem("cinebox.photoCollectionsCache");
+    } catch {
+      // Storage may be unavailable.
+    }
+
+    const controller = new AbortController();
+    loadPhotoCollections(controller.signal);
+    // The server answers from its last count and recounts in the background, so ask once
+    // more a moment later to pick up anything that changed in the folders.
+    const again = window.setTimeout(
+      () => loadPhotoCollections(controller.signal),
+      3000,
+    );
+    return () => {
+      window.clearTimeout(again);
+      controller.abort();
+    };
+  }, [loadPhotoCollections]);
+
+  // The Photos setting can keep photo collections off the home page.
+  const photosOnHome = showPhotosOnHome();
+  const visiblePhotos = photosOnHome ? photoCollections : [];
+
+  const submitPhotoRename = async () => {
+    await renamePhotoCollection(photoRename.id, photoName, photoDescription);
+    cineToast.success("Collection updated.");
+    setPhotoRename(null);
+    loadPhotoCollections();
+  };
+
+  const handleDeletePhotoCollection = async (collection) => {
+    try {
+      await deletePhotoCollection(collection.id);
+      setPhotoCollections((previous) =>
+        previous.filter((item) => item.id !== collection.id),
+      );
+      cineToast.success(`"${collection.name}" deleted. Your photos were not touched.`, {
+        title: "Collection deleted",
+      });
+    } catch (err) {
+      cineToast.error(err.message || "Failed to delete collection.", {
+        title: "Couldn't delete collection",
+        duration: 5000,
+      });
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -604,6 +689,7 @@ const CollectionsPage = () => {
         isOpen={isCollectionModalOpen}
         onClose={() => setCollectionModalOpen(false)}
         onCreate={handleCreateCollection}
+        onPhotoCreated={() => loadPhotoCollections()}
       />
 
       <main
@@ -639,7 +725,12 @@ const CollectionsPage = () => {
           </div>
         )}
 
-        {!loading && !error && collections.length === 0 && (
+        {!loading &&
+          !error &&
+          photosLoaded &&
+          collections.length === 0 &&
+          visiblePhotos.length === 0 &&
+          !photosFailed && (
           <section className="collections-empty">
             <div className="empty-icon-tile">
               <CollectionIcon />
@@ -648,8 +739,8 @@ const CollectionsPage = () => {
             <h2>Your library starts here</h2>
 
             <p>
-              Create your first collection to bring your movie library together
-              in one place.
+              Create your first collection to bring your movies or photos
+              together in one place.
             </p>
 
             <button
@@ -669,7 +760,11 @@ const CollectionsPage = () => {
             aria-label="Your collections"
           >
             <div className="collections-section-heading">
-              <h2>All collections</h2>
+              <h2>
+                {visiblePhotos.length > 0 || photosFailed
+                  ? "Movies"
+                  : "All collections"}
+              </h2>
 
               <span className="collections-count">
                 {collections.length}{" "}
@@ -781,7 +876,96 @@ const CollectionsPage = () => {
             </div>
           </section>
         )}
+
+        {photosOnHome && photosLoaded && photosFailed && (
+          <section
+            className="collections-section collections-photos-section"
+            aria-label="Your photo collections"
+          >
+            <div className="collections-section-heading">
+              <h2>Photos</h2>
+            </div>
+
+            <div className="collections-photos-error" role="alert">
+              <span>Couldn't load your photo collections.</span>
+              <button
+                type="button"
+                className="collections-photos-retry"
+                onClick={() => {
+                  setPhotosLoaded(false);
+                  loadPhotoCollections();
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          </section>
+        )}
+
+        {visiblePhotos.length > 0 && (
+          <section
+            className="collections-section collections-photos-section"
+            aria-label="Your photo collections"
+          >
+            <div className="collections-section-heading">
+              <h2>Photos</h2>
+
+              <span className="collections-count">
+                {visiblePhotos.length}{" "}
+                {visiblePhotos.length === 1 ? "collection" : "collections"}
+              </span>
+            </div>
+
+            <div className="collections-grid">
+              {visiblePhotos.map((collection) => (
+                <PhotoCollectionCard
+                  key={collection.id}
+                  collection={collection}
+                  onRename={(target) => {
+                    setPhotoName(target.name || "");
+                    setPhotoDescription(target.description || "");
+                    setPhotoRename(target);
+                  }}
+                  onDelete={handleDeletePhotoCollection}
+                />
+              ))}
+            </div>
+          </section>
+        )}
       </main>
+
+      {photoRename && (
+        <PhotoDialog
+          title="Edit collection"
+          submitLabel="Save"
+          busyLabel="Saving..."
+          onSubmit={submitPhotoRename}
+          onClose={() => setPhotoRename(null)}
+        >
+          <label className="photos-field">
+            <span>Name</span>
+            <input
+              type="text"
+              value={photoName}
+              onChange={(event) => setPhotoName(event.target.value)}
+              placeholder="Family"
+              autoComplete="off"
+              maxLength={80}
+            />
+          </label>
+
+          <label className="photos-field">
+            <span>Description (optional)</span>
+            <textarea
+              value={photoDescription}
+              onChange={(event) => setPhotoDescription(event.target.value)}
+              placeholder="Where and when these photos were taken"
+              rows={3}
+              maxLength={200}
+            />
+          </label>
+        </PhotoDialog>
+      )}
     </div>
   );
 };

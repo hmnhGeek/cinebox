@@ -1,0 +1,682 @@
+.photoslideshow {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+
+  height: 100dvh;
+  overflow: hidden;
+
+  color: #f0eee8;
+  background: #000;
+  animation: photoslideshow-in 500ms ease both;
+}
+
+.photoslideshow.is-idle {
+  cursor: none;
+}
+
+/* ---------- the photos ----------
+   Only transform, opacity and clip-path are animated, and every moving layer is
+   promoted to its own compositor layer, so changes stay smooth on a laptop GPU. */
+
+.photoslideshow {
+  --fx-ms: 1300ms;
+  --fx-ease: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.photoslideshow-layer {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  backface-visibility: hidden;
+  will-change: transform, opacity, clip-path;
+}
+
+/* The newest photo always sits on top of the one leaving. */
+.photoslideshow-layer.is-previous {
+  z-index: 0;
+}
+
+.photoslideshow-layer.is-current {
+  z-index: 1;
+}
+
+/* A soft colour wash behind the photo. It is drawn small and scaled up, which is
+   far cheaper than blurring a full-screen element. */
+.photoslideshow-backdrop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 20%;
+  height: 20%;
+
+  background-position: center;
+  background-size: cover;
+  filter: blur(5px) brightness(0.42) saturate(1.1);
+  transform: translate(-50%, -50%) scale(5.2);
+}
+
+.photoslideshow-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+
+  will-change: transform;
+  animation: photoslideshow-drift-0 var(--photoslideshow-seconds, 8s) linear both;
+}
+
+.photoslideshow-frame.drift-1 {
+  animation-name: photoslideshow-drift-1;
+}
+
+.photoslideshow-frame.drift-2 {
+  animation-name: photoslideshow-drift-2;
+}
+
+.photoslideshow-frame.drift-3 {
+  animation-name: photoslideshow-drift-3;
+}
+
+.photoslideshow-layer img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+
+  user-select: none;
+}
+
+/* ---------- transitions (the entering photo) ---------- */
+
+.photoslideshow-layer.is-current {
+  animation-duration: var(--fx-ms);
+  animation-timing-function: var(--fx-ease);
+  animation-fill-mode: both;
+}
+
+.photoslideshow-layer.is-current.fx-fade {
+  animation-name: fx-fade-in;
+}
+
+.photoslideshow-layer.is-current.fx-push-left {
+  animation-name: fx-push-left-in;
+}
+
+.photoslideshow-layer.is-current.fx-push-right {
+  animation-name: fx-push-right-in;
+}
+
+.photoslideshow-layer.is-current.fx-push-up {
+  animation-name: fx-push-up-in;
+}
+
+.photoslideshow-layer.is-current.fx-push-down {
+  animation-name: fx-push-down-in;
+}
+
+.photoslideshow-layer.is-current.fx-zoom-in {
+  animation-name: fx-zoom-in-in;
+}
+
+.photoslideshow-layer.is-current.fx-zoom-out {
+  animation-name: fx-zoom-out-in;
+}
+
+.photoslideshow-layer.is-current.fx-wipe {
+  animation-name: fx-wipe-in;
+}
+
+.photoslideshow-layer.is-current.fx-iris {
+  animation-name: fx-iris-in;
+}
+
+.photoslideshow-layer.is-current.fx-drift {
+  animation-name: fx-drift-in;
+}
+
+/* ---------- transitions (the leaving photo) ---------- */
+
+.photoslideshow-layer.is-previous.fx-push-left,
+.photoslideshow-layer.is-previous.fx-push-right,
+.photoslideshow-layer.is-previous.fx-push-up,
+.photoslideshow-layer.is-previous.fx-push-down,
+.photoslideshow-layer.is-previous.fx-zoom-in,
+.photoslideshow-layer.is-previous.fx-drift {
+  animation-duration: var(--fx-ms);
+  animation-timing-function: var(--fx-ease);
+  animation-fill-mode: both;
+}
+
+.photoslideshow-layer.is-previous.fx-push-left {
+  animation-name: fx-push-left-out;
+}
+
+.photoslideshow-layer.is-previous.fx-push-right {
+  animation-name: fx-push-right-out;
+}
+
+.photoslideshow-layer.is-previous.fx-push-up {
+  animation-name: fx-push-up-out;
+}
+
+.photoslideshow-layer.is-previous.fx-push-down {
+  animation-name: fx-push-down-out;
+}
+
+.photoslideshow-layer.is-previous.fx-zoom-in {
+  animation-name: fx-zoom-in-out;
+}
+
+.photoslideshow-layer.is-previous.fx-drift {
+  animation-name: fx-drift-out;
+}
+
+.photoslideshow-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent 22%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 30%);
+
+  transition: opacity 500ms ease;
+}
+
+.photoslideshow.is-idle .photoslideshow-vignette {
+  opacity: 0;
+}
+
+/* ---------- controls ---------- */
+
+.photoslideshow-top,
+.photoslideshow-bottom {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+.photoslideshow-top {
+  top: 0;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+
+.photoslideshow-bottom {
+  bottom: 0;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.photoslideshow.is-idle .photoslideshow-top {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.photoslideshow.is-idle .photoslideshow-bottom {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.photoslideshow-count {
+  color: #dcd8cd;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.photoslideshow-transport,
+.photoslideshow-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.photoslideshow-tools {
+  min-width: 0;
+}
+
+.photoslideshow-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+
+  color: #f0eee8;
+  background: rgba(20, 20, 19, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.photoslideshow-button:hover:not(:disabled),
+.photoslideshow-button.is-on {
+  color: #c4a66a;
+  border-color: rgba(196, 166, 106, 0.5);
+}
+
+.photoslideshow-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.photoslideshow-play {
+  width: 52px;
+  height: 52px;
+
+  color: #17140e;
+  background: #d3b98b;
+  border-color: #d3b98b;
+}
+
+.photoslideshow-play:hover:not(:disabled) {
+  color: #17140e;
+  background: #e2cca4;
+  border-color: #e2cca4;
+}
+
+.photoslideshow-music-button {
+  padding: 0 16px;
+  max-width: 220px;
+}
+
+.photoslideshow-music-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photoslideshow :focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+/* ---------- music and speed panel ---------- */
+
+.photoslideshow-panel {
+  position: absolute;
+  right: 20px;
+  bottom: 88px;
+  z-index: 4;
+
+  width: min(340px, calc(100% - 40px));
+  max-height: calc(100dvh - 130px);
+  padding: 18px;
+  overflow-y: auto;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4740 transparent;
+
+  background: rgba(28, 27, 25, 0.94);
+  border: 1px solid #35332e;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(14px);
+
+  animation: photoslideshow-panel-in 220ms ease both;
+}
+
+.photoslideshow-panel h2 {
+  margin: 0 0 10px;
+  color: #c4a66a;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.photoslideshow-panel h2:not(:first-child) {
+  margin-top: 18px;
+}
+
+.photoslideshow-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.photoslideshow-tracks h3 {
+  margin: 10px 0 0;
+  padding: 0 12px;
+  color: #77736a;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.photoslideshow-tracks h3:first-child {
+  margin-top: 0;
+}
+
+.photoslideshow-tracks button,
+.photoslideshow-speeds button {
+  color: #a5a197;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.photoslideshow-tracks button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+.photoslideshow-tracks strong {
+  color: #f0eee8;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.photoslideshow-tracks span {
+  font-size: 0.78rem;
+}
+
+.photoslideshow-tracks button:hover,
+.photoslideshow-speeds button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.photoslideshow-tracks button.is-selected,
+.photoslideshow-speeds button.is-selected {
+  color: #c4a66a;
+  background: #23221f;
+  border-color: rgba(196, 166, 106, 0.45);
+}
+
+.photoslideshow-tracks button.is-selected strong {
+  color: #dec58e;
+}
+
+.photoslideshow-volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 12px;
+  color: #a5a197;
+  font-size: 0.8rem;
+}
+
+.photoslideshow-volume input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #c4a66a;
+}
+
+.photoslideshow-speeds {
+  display: flex;
+  gap: 6px;
+}
+
+.photoslideshow-speeds button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 8px;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.photoslideshow-note {
+  margin: 16px 0 0;
+  color: #77736a;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* ---------- progress ---------- */
+
+.photoslideshow-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.photoslideshow-progress span {
+  display: block;
+  height: 100%;
+  background: #c4a66a;
+  transform-origin: left;
+  animation: photoslideshow-progress linear both;
+}
+
+.photoslideshow-progress .is-paused {
+  animation-play-state: paused;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes photoslideshow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fx-push-left-in {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fx-push-left-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-28%, 0, 0); opacity: 0.2; }
+}
+
+@keyframes fx-push-right-in {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fx-push-right-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(28%, 0, 0); opacity: 0.2; }
+}
+
+@keyframes fx-push-up-in {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fx-push-up-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -28%, 0); opacity: 0.2; }
+}
+
+@keyframes fx-push-down-in {
+  from { transform: translate3d(0, -100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes fx-push-down-out {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 28%, 0); opacity: 0.2; }
+}
+
+@keyframes fx-zoom-in-in {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fx-zoom-in-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes fx-zoom-out-in {
+  from { opacity: 0; transform: scale(1.16); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fx-wipe-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes fx-iris-in {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(75% at 50% 50%); }
+}
+
+@keyframes fx-drift-in {
+  from { opacity: 0; transform: translate3d(5%, 0, 0) scale(1.08); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes fx-drift-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(-5%, 0, 0) scale(0.96); }
+}
+
+/* A slow, gentle drift while a photo is on screen (four directions). */
+@keyframes photoslideshow-drift-0 {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(-0.8%, -0.5%, 0); }
+}
+
+@keyframes photoslideshow-drift-1 {
+  from { transform: scale(1.07) translate3d(0.8%, 0.5%, 0); }
+  to { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes photoslideshow-drift-2 {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.07) translate3d(0.8%, -0.5%, 0); }
+}
+
+@keyframes photoslideshow-drift-3 {
+  from { transform: scale(1.07) translate3d(-0.8%, 0.5%, 0); }
+  to { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes photoslideshow-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes photoslideshow-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 700px) {
+  .photoslideshow-top,
+  .photoslideshow-bottom {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .photoslideshow-bottom {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .photoslideshow-music-button {
+    max-width: 160px;
+  }
+
+  .photoslideshow-panel {
+    right: 12px;
+    bottom: 132px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100dvh - 180px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoslideshow,
+  .photoslideshow-panel {
+    animation: none;
+  }
+
+  /* No drift and only a short fade for people who asked for less motion. */
+  .photoslideshow-frame {
+    animation: none;
+  }
+
+  .photoslideshow-layer.is-current,
+  .photoslideshow-layer.is-previous {
+    animation-name: fx-fade-in;
+    animation-duration: 400ms;
+  }
+
+  .photoslideshow-layer.is-previous {
+    animation-name: none;
+  }
+
+  .photoslideshow-top,
+  .photoslideshow-bottom,
+  .photoslideshow-vignette,
+  .photoslideshow-button {
+    transition: none;
+  }
+}

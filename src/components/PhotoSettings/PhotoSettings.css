@@ -1,0 +1,106 @@
+.photosettings-row {
+  flex-wrap: wrap;
+}
+
+.photosettings-control {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.photosettings-choice {
+  display: inline-flex;
+  padding: 3px;
+  background: #1c1b19;
+  border: 1px solid #35332e;
+  border-radius: 9px;
+}
+
+.photosettings-choice button {
+  min-width: 62px;
+  min-height: 36px;
+  padding: 0 14px;
+  color: #a5a197;
+  font: inherit;
+  font-size: 12.5px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.photosettings-choice button:hover:not(:disabled) {
+  color: #f0eee8;
+}
+
+.photosettings-choice button.is-active {
+  color: #dec58e;
+  background: rgba(196, 166, 106, 0.14);
+}
+
+.photosettings-choice button:focus-visible,
+.photosettings-range:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.photosettings-choice button:disabled,
+.photosettings-range:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.photosettings-range {
+  width: 190px;
+  accent-color: #c4a66a;
+}
+
+.photosettings-failed {
+  padding: 22px 0;
+  color: #a5a197;
+  font-size: 13px;
+}
+
+.photosettings-failed p {
+  margin: 0 0 12px;
+}
+
+@media (max-width: 700px) {
+  .settings-row.photosettings-row {
+    align-items: stretch;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .photosettings-row .settings-row-content {
+    width: 100%;
+  }
+
+  .photosettings-control {
+    width: 100%;
+  }
+
+  .photosettings-choice {
+    width: 100%;
+  }
+
+  .photosettings-choice button {
+    flex: 1;
+  }
+
+  .photosettings-range {
+    width: 100%;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photosettings-choice button {
+    transition: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, BarChart3, Download, LoaderCircle } from "lucide-react";
 import cineToast from "../../components/CineToast/CineToast";
 import { getStatistics } from "../../service/dashboardApi";
+import { getPhotoStatistics } from "../../service/photoApi";
 import DashboardTabs from "./DashboardTabs";
 import StatisticsFilter from "./StatisticsFilter";
 import { buildInsights } from "./statisticsInsights";
@@ -161,6 +162,88 @@ function CollectionsTable({ items }) {
   );
 }
 
+function PhotoStatistics({ stats }) {
+  const biggest = stats.biggestAlbums ?? [];
+  const most = Math.max(1, ...biggest.map((album) => album.photos));
+
+  return (
+    <section
+      className="statistics-photos"
+      aria-labelledby="statistics-photos-title"
+    >
+      <div className="statistics-photos-head">
+        <h2 id="statistics-photos-title">Your photos in numbers</h2>
+        <p>
+          Photo collections are counted on their own. The collection filter
+          above only applies to movies.
+        </p>
+      </div>
+
+      <div className="dashboard-stats statistics-headline">
+        {[
+          ["PHOTOS", stats.photos.toLocaleString()],
+          ["ALBUMS", stats.albums.toLocaleString()],
+          ["COLLECTIONS", stats.collections.toLocaleString()],
+          ["ON DISK", formatSize(stats.sizeBytes)],
+        ].map(([label, value]) => (
+          <div className="dashboard-card dashboard-stat" key={label}>
+            <span className="dashboard-label">{label}</span>
+            <span className="dashboard-stat-value">{value}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="statistics-grid">
+        <Panel title="PHOTO COLLECTIONS" wide>
+          <div className="statistics-table-scroll">
+            <table className="statistics-table statistics-table--photos">
+              <thead>
+                <tr>
+                  <th scope="col">Collection</th>
+                  <th scope="col">Albums</th>
+                  <th scope="col">Photos</th>
+                  <th scope="col">Size</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.perCollection.map((item) => (
+                  <tr key={item.id}>
+                    <th scope="row">{item.name}</th>
+                    <td>{item.albums.toLocaleString()}</td>
+                    <td>{item.photos.toLocaleString()}</td>
+                    <td>{formatSize(item.sizeBytes)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+
+        {biggest.length > 0 && (
+          <Panel title="BIGGEST ALBUMS" note="by photo count" wide>
+            <ul className="statistics-albums">
+              {biggest.map((album) => (
+                <li key={`${album.collectionId}/${album.path}`}>
+                  <span className="statistics-album-name">{album.name}</span>
+                  <span className="statistics-album-collection">
+                    {album.collectionName}
+                  </span>
+                  <span className="statistics-album-bar" aria-hidden="true">
+                    <i style={{ width: `${(album.photos / most) * 100}%` }} />
+                  </span>
+                  <span className="statistics-album-count">
+                    {album.photos.toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function StatisticsPage() {
   const [selected, setSelected] = useState(null);
   const [result, setResult] = useState(null);
@@ -168,6 +251,7 @@ export default function StatisticsPage() {
   const [attempt, setAttempt] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [withArtwork, setWithArtwork] = useState(true);
+  const [photoStats, setPhotoStats] = useState(null);
 
   const key = `${attempt}:${selected ? selected.join(",") : "all"}`;
 
@@ -183,6 +267,19 @@ export default function StatisticsPage() {
     return () => controller.abort();
   }, [key, selected]);
 
+  // Photo numbers do not depend on the movie filter, so they load once.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getPhotoStatistics(controller.signal)
+      .then(setPhotoStats)
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [attempt]);
+
+  const hasPhotos = (photoStats?.photos ?? 0) > 0;
+
   // While a new selection loads, the previous numbers stay on screen, dimmed.
   const stats = result?.data ?? null;
   const error = failedKey === key;
@@ -197,7 +294,7 @@ export default function StatisticsPage() {
       const titles = result.selected
         ? stats.collections.map((item) => item.title)
         : null;
-      await downloadStatisticsPdf(stats, titles, withArtwork);
+      await downloadStatisticsPdf(stats, titles, withArtwork, photoStats);
       cineToast.success("Your report has been downloaded.", {
         title: "Report ready",
       });
@@ -209,7 +306,7 @@ export default function StatisticsPage() {
     } finally {
       setExporting(false);
     }
-  }, [stats, result, withArtwork]);
+  }, [stats, result, withArtwork, photoStats]);
 
   const summary = stats ? summarise(stats) : null;
   const insights = stats ? buildInsights(stats, Boolean(result.selected)) : null;
@@ -295,7 +392,7 @@ export default function StatisticsPage() {
         </div>
       )}
 
-      {stats && stats.movies === 0 && (
+      {stats && stats.movies === 0 && !(hasPhotos && !selected) && (
         <div className="dashboard-card statistics-none">
           <BarChart3 size={34} strokeWidth={1.3} aria-hidden="true" />
           <h2>{selected ? "No movies in this selection" : "No statistics yet"}</h2>
@@ -396,6 +493,8 @@ export default function StatisticsPage() {
           </div>
         </div>
       )}
+
+      {stats && hasPhotos && <PhotoStatistics stats={photoStats} />}
     </main>
   );
 }

@@ -642,7 +642,118 @@
     overflow-wrap: anywhere;
   }
 
-  .statistics-table tr > :nth-child(3) {
+  .statistics-table:not(.statistics-table--photos) tr > :nth-child(3) {
     display: none;
+  }
+}
+
+/* ----- photos ----- */
+
+.statistics-photos {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 1px solid #302e29;
+}
+
+.statistics-photos-head h2 {
+  margin: 0;
+  color: #f0eee8;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.statistics-photos-head p {
+  margin: 6px 0 18px;
+  color: #a5a197;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.statistics-albums {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statistics-albums li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(60px, 1.4fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.statistics-album-name {
+  overflow: hidden;
+  color: #f0eee8;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statistics-album-collection {
+  overflow: hidden;
+  color: #a5a197;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.statistics-album-bar {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  background: #302e29;
+  border-radius: 2px;
+}
+
+.statistics-album-bar i {
+  display: block;
+  height: 100%;
+  background: #c4a66a;
+  border-radius: 2px;
+  transition: width 400ms ease;
+}
+
+.statistics-album-count {
+  min-width: 36px;
+  color: #dec58e;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .statistics-photos {
+    margin-top: 28px;
+    padding-top: 22px;
+  }
+
+  .statistics-albums li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .statistics-album-collection {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .statistics-album-bar {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .statistics-album-count {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statistics-album-bar i {
+    transition: none;
   }
 }

@@ -1,0 +1,76 @@
+/* =========================================
+   CineBox — Photos skeleton loading states
+   Same look as the movie skeletons: a dark
+   tile with a soft light that slides across.
+   ========================================= */
+
+.photoloader {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 0 40px;
+}
+
+.photoloader-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every skeleton piece shares the movie shimmer. */
+.photoloader-tile {
+  display: block;
+  background: linear-gradient(105deg, #1c1b19 15%, #282620 35%, #1c1b19 55%);
+  background-size: 220% 100%;
+  animation: photoloader-shimmer 1.5s ease-in-out infinite;
+}
+
+.photoloader-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid rgba(240, 238, 232, 0.035);
+  border-radius: 3px;
+}
+
+.photoloader-shapes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.photoloader-row {
+  display: flex;
+  gap: 4px;
+  height: clamp(110px, 16vw, 190px);
+}
+
+.photoloader-row.is-more {
+  height: clamp(90px, 11vw, 140px);
+}
+
+.photoloader-more {
+  padding: 4px 0 28px;
+}
+
+@keyframes photoloader-shimmer {
+  to {
+    background-position-x: -220%;
+  }
+}
+
+@media (max-width: 700px) {
+  .photoloader-row:nth-child(n + 3) {
+    display: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoloader-tile {
+    animation: none;
+    background: #1c1b19;
+  }
+}

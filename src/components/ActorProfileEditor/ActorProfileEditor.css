@@ -856,3 +856,93 @@
     transition: none !important;
   }
 }
+
+.actor-editor-from-album {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+
+  color: #e2cca4;
+  font: inherit;
+  font-size: 0.82rem;
+  background: rgba(196, 166, 106, 0.08);
+  border: 1px solid rgba(211, 185, 139, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.actor-editor-from-album:hover:not(:disabled) {
+  border-color: #dec58e;
+}
+
+.actor-editor-from-album:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: 2px;
+}
+
+/* Removing a profile: quiet until asked, then confirmed. */
+.actor-editor-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 17px;
+
+  color: #d9847c;
+  font: inherit;
+  font-size: 0.85rem;
+  background: transparent;
+  border: 1px solid rgba(217, 132, 124, 0.4);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.actor-editor-remove:hover:not(:disabled) {
+  border-color: #d9847c;
+}
+
+.actor-editor-remove:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.actor-editor-remove:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.actor-editor-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(217, 132, 124, 0.4);
+  border-radius: 10px;
+}
+
+.actor-editor-confirm p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: #a5a197;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.actor-editor-confirm strong {
+  display: block;
+  color: #f0eee8;
+  font-weight: 500;
+}
+
+.actor-editor-footer .actor-editor-actions,
+.actor-editor-confirm .actor-editor-actions {
+  flex-wrap: wrap;
+}

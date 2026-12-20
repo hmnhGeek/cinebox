@@ -152,6 +152,32 @@
    Inputs
    ========================================= */
 
+.collection-modal .collection-field textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 11px 14px;
+  box-sizing: border-box;
+
+  color: #f0eee8;
+  background: #141413;
+  border: 1px solid #35332e;
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  resize: none;
+
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4740 transparent;
+}
+
+.collection-modal .collection-field textarea:focus {
+  border-color: #c4a66a;
+  outline: none;
+}
+
 .collection-modal .collection-field input {
   display: block;
 
@@ -415,4 +441,89 @@
   .collection-modal *::after {
     transition: none !important;
   }
+}
+
+/* ---------- collection type (Movies / Photos) ---------- */
+
+.collection-type-label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #d8d4c8;
+  font-size: 0.82rem;
+}
+
+.collection-type {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.collection-type-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+
+  color: #a5a197;
+  font: inherit;
+  background: #090909;
+
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  cursor: pointer;
+
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.collection-type-option:hover:not(:disabled) {
+  color: #f0eee8;
+  border-color: #5a5648;
+}
+
+.collection-type-option.is-selected {
+  color: #dec58e;
+  background: rgba(196, 166, 106, 0.1);
+  border-color: #c4a66a;
+}
+
+.collection-type-option:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-type-option {
+    transition: none;
+  }
+}
+
+.collection-browse {
+  flex: none;
+  align-self: stretch;
+  min-height: 40px;
+  padding: 0 16px;
+
+  color: #e2cca4;
+  font: inherit;
+  font-size: 0.85rem;
+  background: rgba(196, 166, 106, 0.1);
+  border: 0;
+  border-left: 1px solid rgba(211, 185, 139, 0.28);
+  border-radius: 0 7px 7px 0;
+  cursor: pointer;
+}
+
+.collection-browse:hover:not(:disabled) {
+  background: rgba(196, 166, 106, 0.2);
+}
+
+.collection-browse:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: -2px;
 }
