@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-20
+
+Adds photos: collections, albums, a slideshow with music, and people and tags.
+
 ### Documentation
 
 - Describe photos in the README, and say that thumbnails are saved beside photos.
