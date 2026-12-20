@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Each album page shows its people and tags; actors link to their page and tags open search.
 - Remove profile in the actor profile editor, with a confirmation.
 - A notice on a photo collection for names that are not actors yet, with Add all.
 - A Browse button for the folder when creating a collection.

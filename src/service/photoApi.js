@@ -146,6 +146,14 @@ export function getPhotoLabels(collectionId, signal) {
   return request(`${BASE}/collections/${id(collectionId)}/labels`, { signal });
 }
 
+/** The people and tags on one album. */
+export function getAlbumLabels(collectionId, path, signal) {
+  return request(
+    `${BASE}/collections/${id(collectionId)}/album-labels?${new URLSearchParams({ path })}`,
+    { signal },
+  );
+}
+
 /** { paths, addPeople, addTags, removePeople, removeTags } */
 export function changePhotoLabels(collectionId, change) {
   return sendJson("POST", `${BASE}/collections/${id(collectionId)}/labels`, change);

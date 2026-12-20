@@ -9,6 +9,7 @@ import {
 import { ArrowLeft, ChevronRight, ImageOff, Play, RotateCw } from "lucide-react";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
 import PhotoHero from "../../components/PhotoHero/PhotoHero";
+import PhotoAlbumLabels from "../../components/PhotoAlbumLabels/PhotoAlbumLabels";
 import PhotoAlbumTags from "../../components/PhotoAlbumTags/PhotoAlbumTags";
 import PhotoNewActors from "../../components/PhotoNewActors/PhotoNewActors";
 import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
@@ -113,6 +114,8 @@ function AlbumContent({ collectionId, path, autoPlay }) {
   const navigate = useNavigate();
 
   const [album, setAlbum] = useState(null);
+  // Bumped after tagging, so the names under the title are read again.
+  const [labelsVersion, setLabelsVersion] = useState(0);
   const [images, setImages] = useState([]);
   const [nextPage, setNextPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -324,6 +327,15 @@ function AlbumContent({ collectionId, path, autoPlay }) {
           stats={heroStats}
           description={atRoot ? album?.collectionDescription : ""}
           covers={album?.covers}
+          details={
+            album && album.photoCount > 0 ? (
+              <PhotoAlbumLabels
+                collectionId={collectionId}
+                path={path}
+                version={labelsVersion}
+              />
+            ) : null
+          }
         >
           {album && album.photoCount > 0 && (
             <button
@@ -344,6 +356,7 @@ function AlbumContent({ collectionId, path, autoPlay }) {
               path={path}
               hasPhotos={album.photoCount > 0}
               atRoot={atRoot}
+              onChanged={() => setLabelsVersion((v) => v + 1)}
             />
           )}
         </PhotoHero>

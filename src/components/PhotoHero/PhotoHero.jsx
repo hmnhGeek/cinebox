@@ -39,6 +39,7 @@ function PhotoHero({
   description = "",
   covers = [],
   loading = false,
+  details = null,
   children,
 }) {
   const [failed, setFailed] = useState(() => new Set());
@@ -109,6 +110,8 @@ function PhotoHero({
                 {description}
               </p>
             )}
+
+            {details}
 
             {children && <div className="photohero-actions">{children}</div>}
           </div>
