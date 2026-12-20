@@ -521,3 +521,41 @@
     transform: none;
   }
 }
+
+/* Secondary actions sit on artwork, so they need more presence than on a flat page. */
+.photohero-actions .photos-secondary-button {
+  color: #e9dcc0;
+  text-decoration: none;
+  background: rgba(196, 166, 106, 0.1);
+  border-color: rgba(222, 197, 142, 0.42);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.08),
+    0 8px 22px rgba(0, 0, 0, 0.3);
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+
+.photohero-actions .photos-secondary-button svg {
+  color: #dec58e;
+}
+
+.photohero-actions .photos-secondary-button:hover:not(:disabled) {
+  color: #fbf0d6;
+  background: rgba(196, 166, 106, 0.2);
+  border-color: #dec58e;
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photohero-actions .photos-secondary-button {
+    transition: none;
+  }
+
+  .photohero-actions .photos-secondary-button:hover:not(:disabled) {
+    transform: none;
+  }
+}

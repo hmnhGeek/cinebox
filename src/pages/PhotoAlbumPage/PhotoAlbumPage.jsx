@@ -9,6 +9,7 @@ import {
 import { ArrowLeft, ChevronRight, ImageOff, Play, RotateCw } from "lucide-react";
 import PhotoCard from "../../components/PhotoCard/PhotoCard";
 import PhotoHero from "../../components/PhotoHero/PhotoHero";
+import PhotoAlbumTags from "../../components/PhotoAlbumTags/PhotoAlbumTags";
 import PhotoEmpty from "../../components/PhotoEmpty/PhotoEmpty";
 import PhotoLoader from "../../components/PhotoLoader/PhotoLoader";
 import PhotoViewer from "../../components/PhotoViewer/PhotoViewer";
@@ -335,6 +336,14 @@ function AlbumContent({ collectionId, path, autoPlay }) {
               <Play size={16} aria-hidden="true" />
               Slideshow
             </button>
+          )}
+          {album && (
+            <PhotoAlbumTags
+              collectionId={collectionId}
+              path={path}
+              hasPhotos={album.photoCount > 0}
+              atRoot={atRoot}
+            />
           )}
         </PhotoHero>
 

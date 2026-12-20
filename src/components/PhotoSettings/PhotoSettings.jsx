@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import cineToast from "../CineToast/CineToast";
-import { MUSIC_TRACKS } from "../../service/slideshowMusic";
 import { savePhotoPrefs, syncPhotoPrefs } from "../../service/photoPrefs";
 import usePhotoThumbnails, {
   describeJob,
@@ -121,11 +120,6 @@ export default function PhotoSettings() {
   const waiting = tasks.jobs.filter(
     (job) => job.state !== "QUEUED" && job.state !== "RUNNING",
   );
-  const music = [
-    { id: "off", name: "No music" },
-    ...MUSIC_TRACKS.map(({ id, name }) => ({ id, name })),
-  ];
-
   return (
     <>
       <div className="settings-row">
@@ -179,27 +173,8 @@ export default function PhotoSettings() {
       </Row>
 
       <Row
-        title="Slideshow music"
-        description="The theme that plays by default. You can change it any time during a slideshow."
-      >
-        <select
-          className="photosettings-select"
-          aria-label="Slideshow music"
-          value={prefs.slideshowMusic}
-          disabled={saving}
-          onChange={(event) => save({ slideshowMusic: event.target.value })}
-        >
-          {music.map((track) => (
-            <option key={track.id} value={track.id}>
-              {track.name}
-            </option>
-          ))}
-        </select>
-      </Row>
-
-      <Row
         title="Music volume"
-        description="The starting volume for slideshow music."
+        description="The starting volume. Each slideshow plays a surprise theme."
       >
         <input
           type="range"
@@ -209,7 +184,6 @@ export default function PhotoSettings() {
           max="100"
           step="5"
           value={prefs.slideshowVolume}
-          disabled={prefs.slideshowMusic === "off"}
           onChange={(event) => changeVolume(Number(event.target.value))}
         />
       </Row>

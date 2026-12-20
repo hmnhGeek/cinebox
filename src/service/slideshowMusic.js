@@ -177,13 +177,79 @@ function strings(ctx, dest, notes, t, dur, gain = 0.03) {
   });
 }
 
+const noiseBuffers = new WeakMap();
+
+/** Two seconds of white noise, made once per audio context. */
+function noiseBuffer(ctx) {
+  let buffer = noiseBuffers.get(ctx);
+
+  if (!buffer) {
+    buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    noiseBuffers.set(ctx, buffer);
+  }
+
+  return buffer;
+}
+
+/** Filtered noise, for rain, surf, claps, crackle and air. */
+function noise(ctx, dest, t, dur, o = {}) {
+  const {
+    gain = 0.02,
+    type = "lowpass",
+    freq = 1200,
+    q = 0.7,
+    attack = 0.02,
+    release = 0.2,
+  } = o;
+
+  const source = ctx.createBufferSource();
+  source.buffer = noiseBuffer(ctx);
+  source.loop = true;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+
+  const env = ctx.createGain();
+  const hold = Math.max(dur, attack + 0.01);
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.linearRampToValueAtTime(gain, t + attack);
+  env.gain.setTargetAtTime(0.0001, t + hold, release / 3);
+
+  source.connect(filter);
+  filter.connect(env);
+  env.connect(dest);
+  source.start(t, Math.random() * 1.5);
+  source.stop(t + hold + release + 0.1);
+}
+
+/** A wooden mallet: short and round. */
+function marimba(ctx, dest, midi, t, gain = 0.07) {
+  [
+    [1, 1, 0.7],
+    [4, 0.18, 0.15],
+  ].forEach(([multiple, level, release]) =>
+    tone(ctx, dest, {
+      freq: hz(midi) * multiple,
+      t,
+      dur: 0.02,
+      attack: 0.004,
+      release,
+      gain: gain * level,
+    }),
+  );
+}
+
 /* ---------------------------------------------------------------- tracks */
 
 const TRACKS = [
   {
     id: "soft-dawn",
     name: "Soft Dawn",
-    mood: "Soft",
+    mood: "Calm",
     description: "Warm pads with distant bells",
     bpm: 58,
     chords: [
@@ -206,7 +272,7 @@ const TRACKS = [
   {
     id: "velvet-evening",
     name: "Velvet Evening",
-    mood: "Smooth",
+    mood: "Warm",
     description: "Rolled electric-piano chords",
     bpm: 68,
     chords: [
@@ -230,7 +296,7 @@ const TRACKS = [
   {
     id: "moonlit-piano",
     name: "Moonlit Piano",
-    mood: "Soft",
+    mood: "Dreamy",
     description: "A slow, rolling arpeggio",
     bpm: 64,
     chords: [
@@ -273,7 +339,7 @@ const TRACKS = [
   {
     id: "golden-hour",
     name: "Golden Hour",
-    mood: "Cinematic",
+    mood: "Happy",
     description: "A slow, sweeping melody",
     bpm: 56,
     chords: [
@@ -299,6 +365,377 @@ const TRACKS = [
           type: "triangle",
           lowpass: 2200,
         });
+      });
+    },
+  },
+  {
+    id: "rainy-window",
+    name: "Rainy Window",
+    mood: "Calm",
+    description: "Soft rain and mellow keys",
+    bpm: 62,
+    chords: [
+      [45, 52, 55, 60, 64],
+      [38, 50, 53, 57, 60],
+      [43, 50, 53, 59, 64],
+      [36, 48, 52, 55, 59],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      noise(ctx, dest, t, len, { gain: 0.012, type: "bandpass", freq: 2400, q: 0.4, attack: 0.6, release: 1.2 });
+      for (let i = 0; i < 14; i += 1) {
+        noise(ctx, dest, t + Math.random() * len, 0.01, { gain: 0.02, type: "highpass", freq: 4200, attack: 0.002, release: 0.05 });
+      }
+      pad(ctx, dest, chord.slice(1), t, len + 1, { gain: 0.02, lowpass: 650 });
+      sub(ctx, dest, chord[0], t, len, 0.05);
+      const beat = len / 4;
+      [0, 1.5, 2.5].forEach((b, i) => {
+        keys(ctx, dest, chord[(i * 2) % chord.length] + 12, t + b * beat, 0.055, 2.4);
+      });
+    },
+  },
+  {
+    id: "ocean-drift",
+    name: "Ocean Drift",
+    mood: "Calm",
+    description: "Rolling waves under airy chords",
+    bpm: 50,
+    chords: [
+      [43, 50, 55, 57, 62],
+      [48, 52, 55, 59, 62],
+      [45, 52, 55, 59, 60],
+      [41, 48, 52, 55, 57],
+    ],
+    bar(ctx, dest, chord, t, len, n) {
+      noise(ctx, dest, t, len * 0.55, { gain: 0.05, freq: 520, attack: len * 0.45, release: len * 0.7 });
+      noise(ctx, dest, t + len * 0.35, len * 0.2, { gain: 0.008, type: "highpass", freq: 3000, attack: 1.1, release: 2.4 });
+      pad(ctx, dest, chord, t, len + 1.8, { gain: 0.04, lowpass: 1100 });
+      sub(ctx, dest, chord[0] - 12, t, len, 0.05);
+      if (n % 2 === 1) bell(ctx, dest, chord[3] + 24, t + len * 0.5, 0.025);
+    },
+  },
+  {
+    id: "candlelight",
+    name: "Candlelight",
+    mood: "Warm",
+    description: "Slow, warm strings",
+    bpm: 54,
+    chords: [
+      [41, 53, 57, 60, 64],
+      [38, 50, 53, 57, 60],
+      [46, 53, 58, 62, 65],
+      [36, 52, 55, 58, 62],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      pad(ctx, dest, chord.slice(1), t, len + 1.6, { gain: 0.042, lowpass: 750, type: "sawtooth" });
+      sub(ctx, dest, chord[0], t, len, 0.06);
+      const beat = len / 4;
+      [
+        [1, 4],
+        [2.5, 3],
+      ].forEach(([b, i]) =>
+        tone(ctx, dest, {
+          freq: hz(chord[i] + 12),
+          t: t + b * beat,
+          dur: beat,
+          attack: 0.35,
+          release: 2,
+          gain: 0.035,
+          type: "triangle",
+          lowpass: 1800,
+        }),
+      );
+    },
+  },
+  {
+    id: "first-dance",
+    name: "First Dance",
+    mood: "Warm",
+    description: "A gentle piano waltz",
+    bpm: 68,
+    chords: [
+      [48, 55, 60, 64],
+      [45, 52, 57, 60],
+      [41, 53, 57, 60],
+      [43, 53, 59, 62],
+    ],
+    bar(ctx, dest, chord, t, len, n) {
+      const beat = len / 6;
+      pad(ctx, dest, chord.slice(1), t, len + 0.8, { gain: 0.016, lowpass: 650 });
+      [0, 3].forEach((start, half) => {
+        keys(ctx, dest, chord[0] + (half ? 7 : 0), t + start * beat, 0.075, 2);
+        [1, 2].forEach((b) =>
+          chord.slice(1).forEach((midi) => {
+            keys(ctx, dest, midi, t + (start + b) * beat, 0.022, 1.1);
+          }),
+        );
+      });
+      keys(ctx, dest, chord[(n % 3) + 1] + 12, t, 0.06, 2.6);
+      keys(ctx, dest, chord[((n + 1) % 3) + 1] + 12, t + 4 * beat, 0.045, 2);
+    },
+  },
+  {
+    id: "midnight-lounge",
+    name: "Midnight Lounge",
+    mood: "Warm",
+    description: "A slow bass line and smoky keys",
+    bpm: 66,
+    chords: [
+      [38, 53, 57, 60, 64],
+      [43, 53, 59, 64, 69],
+      [36, 52, 55, 59, 62],
+      [45, 55, 58, 61, 64],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      const beat = len / 4;
+      [0, 7, 10, 7].forEach((step, i) => {
+        pluck(ctx, dest, chord[0] + step, t + i * beat, 0.1, 1.1);
+      });
+      [1.62, 3.62].forEach((b) => {
+        chord.slice(1).forEach((midi, i) => {
+          keys(ctx, dest, midi, t + b * beat + i * 0.025, 0.03, 1.6);
+        });
+      });
+      // Brushes on the second and fourth beats, with a lazy swing between.
+      [1, 3].forEach((b) => {
+        noise(ctx, dest, t + b * beat, 0.12, { gain: 0.018, type: "bandpass", freq: 3200, q: 0.6, attack: 0.03, release: 0.25 });
+        noise(ctx, dest, t + (b + 0.66) * beat, 0.03, { gain: 0.009, type: "highpass", freq: 5000, attack: 0.004, release: 0.1 });
+      });
+      pad(ctx, dest, chord.slice(1), t, len + 0.8, { gain: 0.016, lowpass: 600 });
+    },
+  },
+  {
+    id: "silk",
+    name: "Silk",
+    mood: "Warm",
+    description: "A soft pulse under hushed chords",
+    bpm: 58,
+    chords: [
+      [40, 55, 59, 62, 66],
+      [36, 52, 55, 59, 64],
+      [45, 55, 60, 64, 71],
+      [35, 54, 57, 63, 66],
+    ],
+    bar(ctx, dest, chord, t, len, n) {
+      const beat = len / 4;
+      pad(ctx, dest, chord.slice(1), t, len + 1.4, { gain: 0.036, lowpass: 750, type: "sawtooth" });
+      sub(ctx, dest, chord[0], t, len * 0.9, 0.07);
+      [0, 0.45, 2, 2.45].forEach((b, i) => {
+        boom(ctx, dest, t + b * beat, i % 2 ? 0.03 : 0.06);
+      });
+      noise(ctx, dest, t + 2.6 * beat, beat * 0.5, { gain: 0.006, type: "bandpass", freq: 1800, q: 0.8, attack: beat * 0.4, release: 0.8 });
+      const at = n % 2 ? 1.5 : 1;
+      tone(ctx, dest, {
+        freq: hz(chord[4] + 12),
+        t: t + at * beat,
+        dur: beat * 1.3,
+        attack: 0.3,
+        release: 1.8,
+        gain: 0.028,
+        lowpass: 2000,
+        type: "triangle",
+      });
+    },
+  },
+  {
+    id: "sunday-stroll",
+    name: "Sunday Stroll",
+    mood: "Happy",
+    description: "Light, bouncing strings",
+    bpm: 92,
+    chords: [
+      [48, 60, 64, 67],
+      [43, 59, 62, 67],
+      [45, 60, 64, 69],
+      [41, 60, 65, 69],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      const beat = len / 4;
+      [0, 2].forEach((b, i) => {
+        pluck(ctx, dest, chord[0] + (i ? 7 : 0), t + b * beat, 0.09, 0.9);
+      });
+      [1, 2, 3, 2, 1, 3, 2, 3].forEach((i, n) => {
+        const swing = n % 2 ? beat * 0.08 : 0;
+        pluck(ctx, dest, chord[i] + 12, t + n * beat * 0.5 + swing, 0.05, 0.8);
+      });
+      pad(ctx, dest, chord.slice(1), t, len, { gain: 0.012, lowpass: 900 });
+    },
+  },
+  {
+    id: "picnic",
+    name: "Picnic",
+    mood: "Happy",
+    description: "Cheerful marimba and soft claps",
+    bpm: 104,
+    chords: [
+      [41, 65, 69, 72],
+      [46, 65, 70, 74],
+      [48, 64, 67, 72],
+      [41, 65, 69, 72],
+    ],
+    bar(ctx, dest, chord, t, len, n) {
+      const beat = len / 4;
+      [0, 1.5, 2, 3.5].forEach((b) => marimba(ctx, dest, chord[0], t + b * beat, 0.08));
+      const tune = n % 2 ? [3, 2, 1, 2, 3, 1] : [1, 2, 3, 1, 3, 2];
+      [0, 0.5, 1.5, 2, 2.5, 3].forEach((b, i) => {
+        marimba(ctx, dest, chord[tune[i]], t + b * beat, 0.065);
+      });
+      [1, 3].forEach((b) => {
+        noise(ctx, dest, t + b * beat, 0.02, { gain: 0.05, type: "bandpass", freq: 1500, q: 1.2, attack: 0.003, release: 0.12 });
+      });
+    },
+  },
+  {
+    id: "lemonade",
+    name: "Lemonade",
+    mood: "Happy",
+    description: "A sunny, strummed tune",
+    bpm: 96,
+    chords: [
+      [48, 60, 64, 67, 72],
+      [45, 60, 64, 69, 72],
+      [41, 60, 65, 69, 72],
+      [43, 59, 62, 67, 74],
+    ],
+    bar(ctx, dest, chord, t, len, n) {
+      const beat = len / 4;
+      // Down and up strums, like a ukulele.
+      [0, 1, 1.5, 2.5, 3, 3.5].forEach((b, i) => {
+        const strings = chord.slice(1);
+        if (i === 2 || i === 3 || i === 5) strings.reverse();
+        strings.forEach((midi, k) => {
+          pluck(ctx, dest, midi, t + b * beat + k * 0.018, 0.032, 0.6);
+        });
+      });
+      [0, 2].forEach((b, i) => {
+        pluck(ctx, dest, chord[0] + (i ? 7 : 0), t + b * beat, 0.09, 0.8);
+      });
+      if (n % 2 === 1) {
+        [2, 3, 4, 3].forEach((i, k) => {
+          marimba(ctx, dest, chord[i] + 12, t + (2 + k * 0.5) * beat, 0.04);
+        });
+      }
+    },
+  },
+  {
+    id: "confetti",
+    name: "Confetti",
+    mood: "Happy",
+    description: "A bright, skipping beat",
+    bpm: 112,
+    chords: [
+      [43, 62, 67, 71],
+      [48, 64, 67, 72],
+      [40, 64, 67, 71],
+      [50, 62, 66, 69],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      const beat = len / 4;
+      [0, 1, 2, 3].forEach((b) => {
+        boom(ctx, dest, t + b * beat, 0.07);
+        noise(ctx, dest, t + (b + 0.5) * beat, 0.02, { gain: 0.02, type: "highpass", freq: 6000, attack: 0.002, release: 0.07 });
+        pluck(ctx, dest, chord[0] + (b % 2 ? 12 : 0), t + (b + 0.5) * beat, 0.07, 0.5);
+      });
+      [1, 3].forEach((b) => {
+        noise(ctx, dest, t + b * beat, 0.02, { gain: 0.045, type: "bandpass", freq: 1600, q: 1.1, attack: 0.003, release: 0.14 });
+      });
+      [1, 2, 3, 2, 3, 1, 2, 3].forEach((i, k) => {
+        bell(ctx, dest, chord[i] + 12, t + k * beat * 0.5, k % 2 ? 0.018 : 0.03);
+      });
+      [0.5, 2.5].forEach((b) => {
+        chord.slice(1).forEach((midi) => keys(ctx, dest, midi, t + b * beat, 0.022, 0.8));
+      });
+    },
+  },
+  {
+    id: "old-cinema",
+    name: "Old Cinema",
+    mood: "Nostalgic",
+    description: "A vintage piano with crackle",
+    bpm: 76,
+    chords: [
+      [45, 52, 57, 60],
+      [38, 53, 57, 62],
+      [40, 52, 56, 62],
+      [45, 52, 57, 60],
+    ],
+    bar(ctx, dest, chord, t, len, n) {
+      noise(ctx, dest, t, len, { gain: 0.004, type: "bandpass", freq: 3200, q: 0.5, attack: 0.3, release: 0.4 });
+      for (let i = 0; i < 9; i += 1) {
+        noise(ctx, dest, t + Math.random() * len, 0.006, { gain: 0.035 * Math.random(), type: "highpass", freq: 2200, attack: 0.001, release: 0.02 });
+      }
+      const beat = len / 6;
+      [0, 3].forEach((start) => {
+        pluck(ctx, dest, chord[0], t + start * beat, 0.085, 1.2);
+        [1, 2].forEach((b) =>
+          chord.slice(1).forEach((midi) => {
+            pluck(ctx, dest, midi, t + (start + b) * beat, 0.022, 0.7);
+          }),
+        );
+      });
+      const tune = [3, 2, 1, 2];
+      keys(ctx, dest, chord[tune[n % 4]] + 12, t, 0.06, 1.8);
+      keys(ctx, dest, chord[tune[(n + 1) % 4]] + 12, t + 4 * beat, 0.045, 1.4);
+    },
+  },
+  {
+    id: "music-box",
+    name: "Music Box",
+    mood: "Nostalgic",
+    description: "A delicate, chiming melody",
+    bpm: 66,
+    chords: [
+      [72, 76, 79, 84],
+      [69, 72, 76, 81],
+      [65, 69, 72, 77],
+      [67, 71, 74, 79],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      const step = len / 8;
+      [0, 2, 1, 3, 2, 1, 3, 2].forEach((i, n) => {
+        bell(ctx, dest, chord[i] + 12, t + n * step, n % 4 === 0 ? 0.05 : 0.034);
+      });
+      pad(ctx, dest, [chord[0] - 24, chord[1] - 24, chord[2] - 24], t, len + 1, { gain: 0.016, lowpass: 700 });
+    },
+  },
+  {
+    id: "starfield",
+    name: "Starfield",
+    mood: "Dreamy",
+    description: "Deep pads and faint sparkles",
+    bpm: 46,
+    chords: [
+      [36, 48, 55, 62, 64],
+      [44, 51, 55, 60, 63],
+      [41, 48, 55, 57, 64],
+      [39, 46, 53, 55, 62],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      pad(ctx, dest, chord.slice(1), t, len + 2.5, { gain: 0.05, lowpass: 700, type: "sawtooth" });
+      sub(ctx, dest, chord[0] - 12, t, len + 1, 0.06);
+      for (let i = 0; i < 5; i += 1) {
+        const midi = chord[1 + Math.floor(Math.random() * 4)] + 36;
+        bell(ctx, dest, midi, t + Math.random() * len, 0.014);
+      }
+    },
+  },
+  {
+    id: "snowfall",
+    name: "Snowfall",
+    mood: "Dreamy",
+    description: "Sparse bells over a soft hush",
+    bpm: 52,
+    chords: [
+      [50, 57, 62, 66, 69],
+      [47, 54, 59, 62, 66],
+      [43, 55, 59, 62, 66],
+      [45, 52, 57, 61, 64],
+    ],
+    bar(ctx, dest, chord, t, len) {
+      noise(ctx, dest, t, len, { gain: 0.006, freq: 900, attack: 1.5, release: 2 });
+      pad(ctx, dest, chord.slice(0, 3), t, len + 2, { gain: 0.028, lowpass: 800 });
+      const beat = len / 4;
+      [0, 1.5, 2.5, 3.25].forEach((b, i) => {
+        bell(ctx, dest, chord[4 - (i % 3)] + 12, t + b * beat, 0.035);
       });
     },
   },

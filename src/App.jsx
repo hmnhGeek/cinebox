@@ -9,6 +9,7 @@ import SearchResultsPage from "./pages/SearchResultsPage/SearchResultsPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import Header from "./components/Header/Header";
 import PhotoAlbumPage from "./pages/PhotoAlbumPage/PhotoAlbumPage";
+import PhotoTagsPage from "./pages/PhotoTagsPage/PhotoTagsPage";
 import { SyncProvider } from "./context/SyncContext";
 import { SyncAllProvider } from "./context/SyncAllContext";
 import DashboardPage from "./pages/DashboardPage/DashboardPage";
@@ -76,6 +77,10 @@ function App() {
                 />
 
                 <Route path="/photos" element={<Navigate to="/" replace />} />
+                <Route
+                  path="/photos/:collectionId/tags"
+                  element={<PhotoTagsPage />}
+                />
                 <Route
                   path="/photos/:collectionId"
                   element={<PhotoAlbumPage />}

@@ -43,33 +43,15 @@
 }
 
 .photosettings-choice button:focus-visible,
-.photosettings-select:focus-visible,
 .photosettings-range:focus-visible {
   outline: 2px solid #c4a66a;
   outline-offset: 2px;
 }
 
 .photosettings-choice button:disabled,
-.photosettings-select:disabled,
 .photosettings-range:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.photosettings-select {
-  min-width: 190px;
-  min-height: 40px;
-  padding: 0 12px;
-  color: #f0eee8;
-  font: inherit;
-  font-size: 13px;
-  background: #1c1b19;
-  border: 1px solid #35332e;
-  border-radius: 8px;
-}
-
-.photosettings-select:hover:not(:disabled) {
-  border-color: #c4a66a;
 }
 
 .photosettings-range {
@@ -111,7 +93,6 @@
     flex: 1;
   }
 
-  .photosettings-select,
   .photosettings-range {
     width: 100%;
     font-size: 16px;

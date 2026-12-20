@@ -336,6 +336,9 @@
   max-height: calc(100dvh - 130px);
   padding: 18px;
   overflow-y: auto;
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4740 transparent;
 
   background: rgba(28, 27, 25, 0.94);
   border: 1px solid #35332e;
@@ -363,6 +366,20 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.photoslideshow-tracks h3 {
+  margin: 10px 0 0;
+  padding: 0 12px;
+  color: #77736a;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.photoslideshow-tracks h3:first-child {
+  margin-top: 0;
 }
 
 .photoslideshow-tracks button,

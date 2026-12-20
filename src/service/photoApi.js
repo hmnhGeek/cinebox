@@ -139,3 +139,32 @@ export function getPhotoSettings(signal) {
 export function updatePhotoSettings(changes) {
   return sendJson("PUT", `${BASE}/settings`, changes);
 }
+
+/* ----- people and tags ----- */
+
+export function getPhotoLabels(collectionId, signal) {
+  return request(`${BASE}/collections/${id(collectionId)}/labels`, { signal });
+}
+
+/** { paths, addPeople, addTags, removePeople, removeTags } */
+export function changePhotoLabels(collectionId, change) {
+  return sendJson("POST", `${BASE}/collections/${id(collectionId)}/labels`, change);
+}
+
+export function getPhotoLabelSuggestions(collectionId, signal) {
+  return request(`${BASE}/collections/${id(collectionId)}/label-suggestions`, {
+    signal,
+  });
+}
+
+/** Adds a name the files mention as an actor (create), or drops it. */
+export function resolvePhotoName(collectionId, name, create) {
+  return sendJson("POST", `${BASE}/collections/${id(collectionId)}/label-names`, {
+    name,
+    create,
+  });
+}
+
+export function getPersonPhotoAlbums(personId, signal) {
+  return request(`${BASE}/people/${id(personId)}/albums`, { signal });
+}

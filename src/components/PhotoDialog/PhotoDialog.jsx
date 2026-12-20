@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import "../PhotoShared/PhotoShared.css";
 
@@ -50,7 +51,9 @@ function PhotoDialog({
     }
   };
 
-  return (
+  // Rendered on the body: inside the album banner, whose animation uses a transform,
+  // a fixed overlay would be boxed into the banner.
+  return createPortal(
     <div
       className="photos-dialog-backdrop"
       onMouseDown={(event) => {
@@ -103,7 +106,8 @@ function PhotoDialog({
           </button>
         </footer>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

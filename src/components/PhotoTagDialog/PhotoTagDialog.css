@@ -1,0 +1,108 @@
+.phototags-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.phototags-label {
+  color: #a5a197;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.phototags-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 120px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.phototags-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 2px 2px 11px;
+
+  color: #f0eee8;
+  font-size: 0.8rem;
+  border: 1px solid #35332e;
+  border-radius: 999px;
+}
+
+.phototags-chips li span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.phototags-chips li.is-new {
+  border-color: #c4a66a;
+  color: #e2cca4;
+}
+
+.phototags-chips button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+
+  color: #a5a197;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.phototags-chips button:hover {
+  color: #dec58e;
+}
+
+.phototags-add {
+  display: flex;
+  gap: 8px;
+}
+
+.phototags-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+
+  color: #f0eee8;
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+  background: #141413;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+}
+
+.phototags-add input:focus {
+  border-color: #c4a66a;
+  outline: none;
+}
+
+.phototags-add button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+
+  color: #dec58e;
+  background: transparent;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.phototags-add button:hover {
+  border-color: #c4a66a;
+}

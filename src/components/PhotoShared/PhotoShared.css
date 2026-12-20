@@ -2,6 +2,8 @@
    CineBox — shared Photos styles (page padding, grid, buttons, dialog)
    ========================================= */
 
+/* The dialog sits on the body, outside the page, so it needs the colours too. */
+.photos-dialog-backdrop,
 .photos-page {
   --photos-bg: #141413;
   --photos-surface: #1c1b19;
@@ -11,7 +13,9 @@
   --photos-text: #f0eee8;
   --photos-secondary: #a5a197;
   --photos-danger: #d9847c;
+}
 
+.photos-page {
   min-height: calc(100vh - 70px);
   background: var(--photos-bg);
   color: var(--photos-text);

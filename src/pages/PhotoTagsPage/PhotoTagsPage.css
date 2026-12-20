@@ -1,0 +1,258 @@
+.phototagspage {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.phototagspage-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #a5a197;
+  font-size: 0.8rem;
+}
+
+.phototagspage-crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.phototagspage-crumbs a:hover {
+  color: #dec58e;
+}
+
+.phototagspage-header h1 {
+  margin: 18px 0 4px;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.6px;
+}
+
+.phototagspage-header p {
+  margin: 0 0 24px;
+  color: #a5a197;
+  font-size: 0.85rem;
+}
+
+.phototagspage-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px 6px;
+  background: #1c1b19;
+  border: 1px solid #302e29;
+  border-radius: 12px;
+}
+
+.phototagspage-panel h2 {
+  margin: 0 0 4px;
+  color: #dec58e;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.phototagspage-panel ul,
+.phototagspage-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phototagspage-panel li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.phototagspage-panel li + li {
+  border-top: 1px solid rgba(196, 166, 106, 0.12);
+}
+
+.phototagspage-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phototagspage-link {
+  min-height: 40px;
+  padding: 0 10px;
+  color: #a5a197;
+  font: inherit;
+  font-size: 0.82rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.phototagspage-link:hover:not(:disabled) {
+  color: #dec58e;
+}
+
+.phototagspage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 12px;
+}
+
+.phototagspage-toolbar input {
+  flex: 1;
+  min-width: 200px;
+  min-height: 40px;
+  padding: 0 12px;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+  background: #1c1b19;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+}
+
+.phototagspage-toolbar input:focus {
+  border-color: #c4a66a;
+  outline: none;
+}
+
+.phototagspage-toolbar .is-active {
+  color: #dec58e;
+  border-color: #c4a66a;
+}
+
+/* Stays in reach while working down a long list. */
+.phototagspage-selection {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  background: #141413;
+  border-bottom: 1px solid #302e29;
+}
+
+.phototagspage-selection label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding-left: 8px;
+  color: #a5a197;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.phototagspage input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #c4a66a;
+}
+
+.phototagspage-selection .app-level-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.phototagspage-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid rgba(196, 166, 106, 0.1);
+  transition: background-color 200ms ease;
+}
+
+.phototagspage-list li:hover,
+.phototagspage-list li.is-selected {
+  background: #1c1b19;
+}
+
+.phototagspage-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px 8px;
+  cursor: pointer;
+}
+
+.phototagspage-row img {
+  flex: none;
+  width: 42px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #2a2925;
+}
+
+.phototagspage-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.phototagspage-name {
+  overflow: hidden;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.phototagspage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #77736a;
+  font-size: 0.74rem;
+}
+
+.phototagspage-chips em {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 9px;
+  color: #a5a197;
+  font-style: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid #35332e;
+  border-radius: 999px;
+}
+
+.phototagspage-chips em.is-person {
+  color: #e2cca4;
+  border-color: rgba(196, 166, 106, 0.45);
+}
+
+.phototagspage-none {
+  color: #a5a197;
+  text-align: center;
+}
+
+.phototagspage-more {
+  display: flex;
+  margin: 20px auto 0;
+}
+
+@media (max-width: 700px) {
+  .phototagspage {
+    padding: 20px 14px 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phototagspage-list li {
+    transition: none;
+  }
+}

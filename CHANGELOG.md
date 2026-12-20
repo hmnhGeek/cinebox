@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- People and tags for photo albums: tag one or many at once, approve actor suggestions from file names, review unknown names, and see an actor's photo albums on their page.
 - Unless you say photos or movies, Knox searches both and lists matching albums under its movie picks ("Also in your photos"). Long album names are shortened.
 - Knox understands photo requests in your own words: it finds albums, counts them, picks a surprise and starts slideshows with the music mood and speed you ask for.
 - Search also finds photo collections by their description.
@@ -24,6 +25,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - The homepage no longer hides the Photos section when the movie list fails to load, and a failed photo list now shows a quiet message with Try again.
 
 ### Changed
+- Slideshows play a random music theme each time; the default music setting is gone.
+- Fourteen more slideshow themes, listed by mood.
 - The photo collection and album banners show up to three framed portraits side by side, each fully visible.
 - Photo banners (collection and album) and the photo results on the search page show photos in a vertical (portrait) frame instead of a squarish one. Photo collection cards no longer show the folder path.
 - Removed unused Photos code: the loader's heading and card variants, the album card's rename and remove controls, and the old Photos page stylesheet (the shared styles now live in `components/PhotoShared`).

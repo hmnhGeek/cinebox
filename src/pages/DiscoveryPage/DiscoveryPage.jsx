@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChevronRight, LoaderCircle, Pencil, UserRound } from "lucide-react";
 import VideoCard from "../../components/videoCard/VideoCard";
+import PersonPhotoAlbums from "../../components/PersonPhotoAlbums/PersonPhotoAlbums";
 import ActorProfileEditor from "../../components/actorProfileEditor/ActorProfileEditor";
 import actorProfileApi from "../../service/actorProfileApi";
 import "./DiscoveryPage.css";
@@ -775,6 +776,8 @@ function DiscoveryPage() {
           </>
         ) : null}
       </div>
+
+      {isActorPage && <PersonPhotoAlbums personId={id} />}
 
       {isActorPage && profileEditorOpen && (
         <ActorProfileEditor

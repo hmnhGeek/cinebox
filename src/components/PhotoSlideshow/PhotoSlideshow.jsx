@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -53,12 +53,14 @@ function saveSetting(key, value) {
   }
 }
 
-function initialTrack() {
-  const saved = readSetting("cinebox.slideshowMusic", MUSIC_TRACKS[0].id);
+const MUSIC_MOODS = [...new Set(MUSIC_TRACKS.map((track) => track.mood))];
 
-  return saved === "off" || MUSIC_TRACKS.some((track) => track.id === saved)
-    ? saved
-    : MUSIC_TRACKS[0].id;
+/** A surprise each time: any theme except the one heard last. */
+function randomTrack() {
+  const last = readSetting("cinebox.slideshowLastTrack", "");
+  const options = MUSIC_TRACKS.filter((track) => track.id !== last);
+
+  return options[Math.floor(Math.random() * options.length)].id;
 }
 
 function initialSpeed() {
@@ -134,7 +136,7 @@ function PhotoSlideshow({
     initialMusic === "off" ||
     MUSIC_TRACKS.some((track) => track.id === initialMusic)
       ? initialMusic
-      : initialTrack(),
+      : randomTrack(),
   );
   const [seconds, setSeconds] = useState(() =>
     SPEEDS.includes(initialSeconds) ? initialSeconds : initialSpeed(),
@@ -252,6 +254,7 @@ function PhotoSlideshow({
   useEffect(() => {
     if (trackId === "off") return undefined;
 
+    saveSetting("cinebox.slideshowLastTrack", trackId);
     const music = startMusic(trackId, 0);
     musicRef.current = music;
 
@@ -332,12 +335,6 @@ function PhotoSlideshow({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [wake, step, close, panelOpen]);
-
-  const chooseTrack = (id) => {
-    setTrackId(id);
-    saveSetting("cinebox.slideshowMusic", id);
-    savePhotoPrefs({ slideshowMusic: id }).catch(() => {});
-  };
 
   const chooseSpeed = (value) => {
     setSeconds(value);
@@ -497,27 +494,30 @@ function PhotoSlideshow({
         <section className="photoslideshow-panel" aria-label="Music and speed">
           <h2>Music</h2>
           <div className="photoslideshow-tracks" role="radiogroup" aria-label="Music">
-            {MUSIC_TRACKS.map((track) => (
-              <button
-                type="button"
-                key={track.id}
-                role="radio"
-                aria-checked={trackId === track.id}
-                className={trackId === track.id ? "is-selected" : ""}
-                onClick={() => chooseTrack(track.id)}
-              >
-                <strong>{track.name}</strong>
-                <span>
-                  {track.mood}, {track.description.toLowerCase()}
-                </span>
-              </button>
+            {MUSIC_MOODS.map((mood) => (
+              <Fragment key={mood}>
+                <h3>{mood}</h3>
+                {MUSIC_TRACKS.filter((track) => track.mood === mood).map((track) => (
+                  <button
+                    type="button"
+                    key={track.id}
+                    role="radio"
+                    aria-checked={trackId === track.id}
+                    className={trackId === track.id ? "is-selected" : ""}
+                    onClick={() => setTrackId(track.id)}
+                  >
+                    <strong>{track.name}</strong>
+                    <span>{track.description}</span>
+                  </button>
+                ))}
+              </Fragment>
             ))}
             <button
               type="button"
               role="radio"
               aria-checked={trackId === "off"}
               className={trackId === "off" ? "is-selected" : ""}
-              onClick={() => chooseTrack("off")}
+              onClick={() => setTrackId("off")}
             >
               <strong>No music</strong>
               <span>Photos only</span>

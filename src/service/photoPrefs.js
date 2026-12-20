@@ -7,7 +7,6 @@ import { getPhotoSettings, updatePhotoSettings } from "./photoApi";
 
 const KEYS = {
   seconds: "cinebox.slideshowSeconds",
-  music: "cinebox.slideshowMusic",
   volume: "cinebox.slideshowVolume",
   density: "cinebox.photoDensity",
   showOnHome: "cinebox.photosOnHome",
@@ -24,7 +23,6 @@ function store(key, value) {
 function mirror(prefs) {
   if (!prefs) return;
   store(KEYS.seconds, prefs.slideshowSeconds);
-  store(KEYS.music, prefs.slideshowMusic);
   store(KEYS.volume, prefs.slideshowVolume / 100);
   store(KEYS.density, prefs.density);
   store(KEYS.showOnHome, prefs.showOnHome);
