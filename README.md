@@ -4,11 +4,9 @@
 
 # CineBox
 
-CineBox is a personal, self-hosted movie library with a cinematic black-and-gold interface. This repository is the web interface (React and Vite). It talks to the backend in [cinebox-server](https://github.com/hmnhGeek/cinebox-server).
+CineBox is a personal, self-hosted movie and photo library with a cinematic black-and-gold interface. This repository is the web interface (React and Vite). It talks to the backend in [cinebox-server](https://github.com/hmnhGeek/cinebox-server).
 
 ## Features
-
-- **Photos:** add a photo collection from the same Add collection dialog (type Photos). It shows on the home page in its own Photos section; albums open with a banner, a justified grid, a viewer and a full-screen slideshow with five music themes. Photos also appear in search, on the dashboard and in the statistics. Slideshow and photo-size preferences are in Settings.
 
 - Browse collections as poster fans, with movie grids, previews and a media bar.
 - Search by title, tags, genres, studios, actors and directors.
@@ -17,6 +15,14 @@ CineBox is a personal, self-hosted movie library with a cinematic black-and-gold
 - Actor pages with profile editing, and metadata management (see [the metadata guide](src/user-guides/Metadata-Management.md)).
 - An optional chat assistant for natural-language search and recommendations.
 - A settings page for playback, discovery, library and assistant preferences.
+
+## Photos
+
+- Add a photo collection from the same Add collection dialog (type Photos), and pick its folder with **Browse**. Browse works on the computer running CineBox.
+- Albums open with a banner, a justified grid, a viewer and a full-screen slideshow. The music is generated in the browser, with a different theme each time.
+- Tag albums with people and tags. Names that are not actors yet are offered on the collection page.
+- Choose an actor's portrait and banner from their albums, or upload them.
+- Photos also appear on the home page, in search, on the dashboard, in the statistics and in the assistant.
 
 ## Install the finished app
 
