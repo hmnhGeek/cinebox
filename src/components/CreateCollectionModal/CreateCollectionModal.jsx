@@ -274,7 +274,7 @@ const CreateCollectionModal = ({
 
                 <p className="collection-help">
                   {values.kind === "photos"
-                    ? "Every folder inside it becomes an album automatically. CineBox only reads your photos."
+                    ? "Every folder inside it becomes an album automatically. Your photos are never changed; small thumbnails are saved in a hidden folder beside them."
                     : "Enter the absolute path accessible to your backend."}
                 </p>
 
