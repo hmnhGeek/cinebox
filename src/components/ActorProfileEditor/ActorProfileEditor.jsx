@@ -6,6 +6,7 @@ import {
   Images,
   LoaderCircle,
   Save,
+  Trash2,
   Upload,
   UserRound,
   X,
@@ -243,6 +244,8 @@ function ActorProfileEditor({
   const [portraitPick, setPortraitPick] = useState(null);
   const [picking, setPicking] = useState("");
   const [hasAlbums, setHasAlbums] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [biography, setBiography] = useState(profile?.biography || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -274,8 +277,9 @@ function ActorProfileEditor({
   useEffect(() => {
     const handleKeyDown = (event) => {
       // While the photo picker is open, Escape closes only that.
-      if (event.key === "Escape" && !saving && !picking) {
-        onClose();
+      if (event.key === "Escape" && !saving && !picking && !removing) {
+        if (confirmingRemove) setConfirmingRemove(false);
+        else onClose();
       }
     };
 
@@ -284,7 +288,24 @@ function ActorProfileEditor({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose, saving, picking]);
+  }, [onClose, saving, picking, removing, confirmingRemove]);
+
+  const hasSavedProfile = Boolean(
+    heroUrl || portraitUrl || profile?.biography?.trim(),
+  );
+
+  const handleRemove = async () => {
+    setError("");
+    setRemoving(true);
+    try {
+      await actorProfileApi.removeProfile(personId);
+      await onSaved();
+    } catch (cause) {
+      setError(`Profile could not be removed: ${cause.message}`);
+      setConfirmingRemove(false);
+      setRemoving(false);
+    }
+  };
 
   const handleHeroFileChange = (file) => {
     setHeroPick(null);
@@ -586,12 +607,57 @@ function ActorProfileEditor({
             </div>
           )}
 
+          {confirmingRemove && (
+            <div
+              className="actor-editor-confirm"
+              role="alertdialog"
+              aria-label="Remove this profile?"
+            >
+              <p>
+                <strong>Remove this profile?</strong>
+                The portrait, banner and biography are deleted. The actor,
+                their movies and their albums stay.
+              </p>
+              <div className="actor-editor-actions">
+                <button
+                  type="button"
+                  className="actor-editor-cancel"
+                  onClick={() => setConfirmingRemove(false)}
+                  disabled={removing}
+                  autoFocus
+                >
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  className="actor-editor-remove"
+                  onClick={handleRemove}
+                  disabled={removing}
+                >
+                  {removing ? "Removing..." : "Remove profile"}
+                </button>
+              </div>
+            </div>
+          )}
+
           <footer className="actor-editor-footer">
             <span className="actor-editor-required-note">
               <span aria-hidden="true">*</span> All fields are required
             </span>
 
             <div className="actor-editor-actions">
+              {hasSavedProfile && !confirmingRemove && (
+                <button
+                  type="button"
+                  className="actor-editor-remove"
+                  onClick={() => setConfirmingRemove(true)}
+                  disabled={saving}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  Remove profile
+                </button>
+              )}
+
               <button
                 type="button"
                 className="actor-editor-cancel"

@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Remove profile in the actor profile editor, with a confirmation.
 - A notice on a photo collection for names that are not actors yet, with Add all.
 - A Browse button for the folder when creating a collection.
 - An actor's portrait and banner can be copied from their photo albums; actors known only from photos show their albums first. The Actors filter "With photos" is now "With portrait".

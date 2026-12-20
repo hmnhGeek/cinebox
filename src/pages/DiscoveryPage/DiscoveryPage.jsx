@@ -510,7 +510,9 @@ function DiscoveryPage() {
 
             <h1>{discoveryName || `${discoveryType.title} Collection`}</h1>
 
-            <p>{discoveryDescription}</p>
+            <p>
+              {photosOnly ? `Photo albums of ${discoveryName}.` : discoveryDescription}
+            </p>
 
             <div className="discovery-hero-divider" />
           </div>
