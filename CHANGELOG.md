@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-21
+
+No functional changes to the interface. The version is aligned with the CineBox 1.6.0 release (LAN mode with one-time device codes).
+
+### Documentation
+
+- The security policy describes LAN mode.
+
 ## 1.5.0 - 2026-12-20
 
 Adds photos: collections, albums, a slideshow with music, and people and tags.
