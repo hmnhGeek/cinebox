@@ -812,6 +812,12 @@ function DiscoveryPage() {
           profile={actorProfile}
           onClose={() => setProfileEditorOpen(false)}
           onSaved={handleActorProfileSaved}
+          onMerged={() => {
+            // The actor now has the films of the merged ones: load everything again.
+            setProfileEditorOpen(false);
+            setPage(0);
+            setRetryKey((key) => key + 1);
+          }}
         />
       )}
     </main>
