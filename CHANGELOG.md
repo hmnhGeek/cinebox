@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- "Merge duplicates" in the actor profile editor: search for other names of the same person, see what each brings, choose the name to keep and confirm. It works full screen on phones.
+
 ## 1.6.0 - 2026-12-21
 
 No functional changes to the interface. The version is aligned with the CineBox 1.6.0 release (LAN mode with one-time device codes).

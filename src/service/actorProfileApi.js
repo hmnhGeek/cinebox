@@ -131,6 +131,40 @@ export const actorProfileApi = {
     return handleResponse(response);
   },
 
+  /** Actors whose name (or a merged-away name) contains the text. */
+  async searchActors(query, options = {}) {
+    const params = new URLSearchParams({ q: query, size: "8", page: "0" });
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/discovery/actors?${params.toString()}`,
+      { signal: options.signal, headers: { Accept: "application/json" } },
+    );
+    const data = await handleResponse(response);
+    return Array.isArray(data?.content) ? data.content : [];
+  },
+
+  /** What merging these actors would move; nothing changes. */
+  async previewMerge(ids, options = {}) {
+    const params = new URLSearchParams();
+    ids.forEach((id) => params.append("ids", id));
+    const response = await fetch(
+      `${PEOPLE_API}/merge-preview?${params.toString()}`,
+      { signal: options.signal, headers: { Accept: "application/json" } },
+    );
+    return handleResponse(response);
+  },
+
+  async mergeActors(personId, duplicateIds, displayName) {
+    const response = await fetch(
+      `${PEOPLE_API}/${encodeURIComponent(String(personId))}/merge`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ duplicateIds, displayName }),
+      },
+    );
+    return handleResponse(response);
+  },
+
   async updateProfileImage(personId, file) {
     const url = `${getPersonProfileUrl(personId)}/image`;
     return uploadImage(url, file, "Profile portrait");

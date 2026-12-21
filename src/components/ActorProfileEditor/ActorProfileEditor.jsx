@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import actorProfileApi from "../../service/actorProfileApi";
 import ActorAlbumPicker from "../ActorAlbumPicker/ActorAlbumPicker";
+import ActorMergeDialog from "../ActorMergeDialog/ActorMergeDialog";
 import { getPersonPhotoAlbums } from "../../service/photoApi";
 import "./ActorProfileEditor.css";
 
@@ -237,7 +238,9 @@ function ActorProfileEditor({
   profile,
   onClose,
   onSaved,
+  onMerged,
 }) {
+  const [mergeOpen, setMergeOpen] = useState(false);
   const [heroFile, setHeroFile] = useState(null);
   const [portraitFile, setPortraitFile] = useState(null);
   const [heroPick, setHeroPick] = useState(null);
@@ -277,7 +280,7 @@ function ActorProfileEditor({
   useEffect(() => {
     const handleKeyDown = (event) => {
       // While the photo picker is open, Escape closes only that.
-      if (event.key === "Escape" && !saving && !picking && !removing) {
+      if (event.key === "Escape" && !saving && !picking && !removing && !mergeOpen) {
         if (confirmingRemove) setConfirmingRemove(false);
         else onClose();
       }
@@ -288,7 +291,7 @@ function ActorProfileEditor({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose, saving, picking, removing, confirmingRemove]);
+  }, [onClose, saving, picking, removing, confirmingRemove, mergeOpen]);
 
   const hasSavedProfile = Boolean(
     heroUrl || portraitUrl || profile?.biography?.trim(),
@@ -646,6 +649,15 @@ function ActorProfileEditor({
             </span>
 
             <div className="actor-editor-actions">
+              <button
+                type="button"
+                className="actor-editor-cancel"
+                onClick={() => setMergeOpen(true)}
+                disabled={saving}
+              >
+                Merge duplicates
+              </button>
+
               {hasSavedProfile && !confirmingRemove && (
                 <button
                   type="button"
@@ -691,6 +703,18 @@ function ActorProfileEditor({
           </footer>
         </form>
       </section>
+
+      {mergeOpen && (
+        <ActorMergeDialog
+          personId={personId}
+          actorName={actorName}
+          onClose={() => setMergeOpen(false)}
+          onMerged={async (result) => {
+            setMergeOpen(false);
+            await onMerged?.(result);
+          }}
+        />
+      )}
 
       {picking && (
         <ActorAlbumPicker
