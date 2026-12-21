@@ -25,7 +25,7 @@ function formatRuntime(minutes) {
   return `${rest}m`;
 }
 
-function FavoritePoster({ item, index, onOpen, onRemove }) {
+function FavoritePoster({ item, onOpen, onRemove }) {
   const [broken, setBroken] = useState(false);
 
   const meta = [item.year, formatRuntime(item.runtimeMinutes)]
@@ -33,41 +33,33 @@ function FavoritePoster({ item, index, onOpen, onRemove }) {
     .join("  ·  ");
 
   return (
-    <li
-      className="favorites-item"
-      style={{ "--favorites-index": Math.min(index, 14) }}
-    >
+    <li className="favorites-item">
       <button
         type="button"
-        className="favorites-poster"
+        className="favorites-card"
         onClick={() => onOpen(item)}
         aria-label={`Open ${item.title}`}
       >
-        {broken ? (
-          <span className="favorites-poster__fallback" aria-hidden="true">
-            <Gem size={26} strokeWidth={1.4} />
-            <span>{item.title}</span>
-          </span>
-        ) : (
-          <img
-            className="favorites-poster__image"
-            src={resolveFavoriteImageUrl(item.posterUrl)}
-            alt=""
-            loading="lazy"
-            onError={() => setBroken(true)}
-          />
-        )}
-
-        <span className="favorites-poster__shade" aria-hidden="true" />
-
-        <span className="favorites-poster__info">
-          <span className="favorites-poster__title">{item.title}</span>
-          {meta && <span className="favorites-poster__meta">{meta}</span>}
-          {item.genres?.length > 0 && (
-            <span className="favorites-poster__genres">
-              {item.genres.join("  ·  ")}
+        <span className="favorites-card-poster">
+          {broken ? (
+            <span className="favorites-card-placeholder" aria-hidden="true">
+              <Gem size={26} strokeWidth={1.4} />
             </span>
+          ) : (
+            <img
+              src={resolveFavoriteImageUrl(item.posterUrl)}
+              alt=""
+              loading="lazy"
+              onError={() => setBroken(true)}
+            />
           )}
+
+          <span className="favorites-card-shade" aria-hidden="true" />
+        </span>
+
+        <span className="favorites-card-info">
+          <span className="favorites-card-title">{item.title}</span>
+          {meta && <span className="favorites-card-meta">{meta}</span>}
         </span>
       </button>
 
@@ -179,103 +171,99 @@ export default function FavoritesPage() {
     navigate(`/videos/${item.collectionId}/${item.mediaItemId}`);
   }
 
-  const backdrop = items[0]
-    ? resolveFavoriteImageUrl(items[0].posterUrl)
-    : "";
-
   return (
-    <main className="favorites-page">
-      <header className="favorites-hero">
-        {backdrop && (
-          <div
-            className="favorites-hero__backdrop"
-            style={{ backgroundImage: `url("${backdrop}")` }}
-            aria-hidden="true"
-          />
-        )}
+    <main className="app favorites-page">
+      <section className="favorites-content">
+        <div className="favorites-heading">
+          <div className="favorites-heading-copy">
+            <span className="favorites-eyebrow">HAND-PICKED</span>
 
-        <div className="favorites-hero__content">
-          <span className="favorites-eyebrow">
-            <Gem size={14} strokeWidth={1.6} aria-hidden="true" />
-            HAND-PICKED
-          </span>
-          <h1>Favourites</h1>
-          <p>
-            {loading
-              ? "Gathering your films…"
-              : total > 0
-                ? `${total} ${total === 1 ? "film" : "films"} you keep coming back to.`
-                : "The films you love, kept together."}
-          </p>
-        </div>
-      </header>
+            <h1>Favourites</h1>
 
-      {error && (
-        <div className="favorites-state" role="alert">
-          <h2>Favourites could not be loaded</h2>
-          <p>{error}</p>
-          <button type="button" className="favorites-button" onClick={retry}>
-            Try again
-          </button>
-        </div>
-      )}
+            <p>The films you love, kept together as posters.</p>
+          </div>
 
-      {!error && loading && (
-        <ul className="favorites-grid" aria-busy="true" aria-label="Loading">
-          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-            <li key={index} className="favorites-skeleton" />
-          ))}
-        </ul>
-      )}
-
-      {!error && !loading && items.length === 0 && (
-        <div className="favorites-state">
-          <span className="favorites-state__icon" aria-hidden="true">
-            <Gem size={30} strokeWidth={1.3} />
-          </span>
-          <h2>Nothing here yet</h2>
-          <p>
-            Open any film and choose “Add to Favourites”. It will be waiting
-            here, as a poster.
-          </p>
-          <button
-            type="button"
-            className="favorites-button"
-            onClick={() => navigate("/")}
-          >
-            Browse your films
-          </button>
-        </div>
-      )}
-
-      {!error && !loading && items.length > 0 && (
-        <>
-          <ul className="favorites-grid">
-            {items.map((item, index) => (
-              <FavoritePoster
-                key={item.mediaItemId}
-                item={item}
-                index={index}
-                onOpen={openItem}
-                onRemove={handleRemove}
-              />
-            ))}
-          </ul>
-
-          {hasMore && (
-            <div className="favorites-more">
-              <button
-                type="button"
-                className="favorites-button"
-                onClick={loadMore}
-                disabled={loadingMore}
-              >
-                {loadingMore ? "Loading…" : "Show more"}
-              </button>
+          {!loading && !error && total > 0 && (
+            <div className="favorites-count">
+              <Gem size={14} strokeWidth={1.6} aria-hidden="true" />
+              <span>
+                {total} {total === 1 ? "film" : "films"}
+              </span>
             </div>
           )}
-        </>
-      )}
+        </div>
+
+        {error && (
+          <div className="favorites-state" role="alert">
+            <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
+            <h2>Favourites could not be loaded</h2>
+            <p>{error}</p>
+            <button type="button" className="favorites-button" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {!error && loading && (
+          <ul className="favorites-grid" aria-busy="true" aria-label="Loading">
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <li key={index} className="favorites-skeleton" />
+            ))}
+          </ul>
+        )}
+
+        {!error && !loading && items.length === 0 && (
+          <div className="favorites-state">
+            <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
+            <h2>Nothing here yet</h2>
+            <p>
+              Open any film and choose “Add to Favourites”. It will be waiting
+              here, as a poster.
+            </p>
+            <button
+              type="button"
+              className="favorites-button"
+              onClick={() => navigate("/")}
+            >
+              Browse your films
+            </button>
+          </div>
+        )}
+
+        {!error && !loading && items.length > 0 && (
+          <>
+            <ul className="favorites-grid">
+              {items.map((item) => (
+                <FavoritePoster
+                  key={item.mediaItemId}
+                  item={item}
+                  onOpen={openItem}
+                  onRemove={handleRemove}
+                />
+              ))}
+            </ul>
+
+            {hasMore ? (
+              <div className="favorites-more">
+                <button
+                  type="button"
+                  className="favorites-button"
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                >
+                  {loadingMore ? "Loading…" : "Show more"}
+                </button>
+              </div>
+            ) : (
+              <div className="favorites-end">
+                <span aria-hidden="true" />
+                <p>You’ve reached the end of your favourites</p>
+                <span aria-hidden="true" />
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </main>
   );
 }
