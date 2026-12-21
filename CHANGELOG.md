@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.7.0 - 2026-12-21
+
+Adds merging of duplicate actors.
+
 ### Added
 - "Merge duplicates" in the actor profile editor: search for other names of the same person, see what each brings, choose the name to keep and confirm. It works full screen on phones.
 
