@@ -8,6 +8,7 @@ import {
   Search,
   Settings,
   UsersRound,
+  Gem,
   X,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
@@ -356,6 +357,18 @@ function Header() {
         >
           <UsersRound size={17} aria-hidden="true" />
           <span>Actors</span>
+        </button>
+
+        <button
+          type="button"
+          className={`header-navigation-link ${location.pathname.startsWith("/favorites") ? "is-active" : ""}`}
+          onClick={() => navigate("/favorites")}
+          aria-label="Favourites"
+          aria-current={location.pathname.startsWith("/favorites") ? "page" : undefined}
+          title="Favourites"
+        >
+          <Gem size={17} aria-hidden="true" />
+          <span>Favourites</span>
         </button>
       </nav>
 

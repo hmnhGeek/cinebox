@@ -1,0 +1,151 @@
+.action-menu {
+  display: inline-flex;
+}
+
+.action-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+
+  border: 1px solid rgba(196, 166, 106, 0.35);
+  background: rgba(28, 27, 25, 0.72);
+  color: #dec58e;
+
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    opacity 220ms ease;
+}
+
+.action-menu__trigger--button {
+  width: 52px;
+  height: 52px;
+  border-radius: 7px;
+}
+
+.action-menu__trigger--card {
+  width: 36px;
+  height: 36px;
+  border-color: rgba(240, 238, 232, 0.16);
+  border-radius: 999px;
+  background: rgba(11, 11, 11, 0.55);
+  color: #f0eee8;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.action-menu__trigger:hover,
+.action-menu__trigger.is-open {
+  border-color: #c4a66a;
+  background: rgba(196, 166, 106, 0.14);
+  color: #eddaaf;
+}
+
+.action-menu__trigger:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.action-menu__panel {
+  position: fixed;
+  z-index: 1200;
+  min-width: 220px;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+
+  border: 1px solid #35332e;
+  border-radius: 10px;
+
+  background: rgba(28, 27, 25, 0.94);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 22px 48px rgba(0, 0, 0, 0.6);
+
+  animation: action-menu-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.action-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+
+  border: 0;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #f0eee8;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.action-menu__item svg {
+  flex-shrink: 0;
+  color: #c4a66a;
+}
+
+.action-menu__item:hover:not(:disabled),
+.action-menu__item:focus-visible {
+  outline: none;
+  background: rgba(196, 166, 106, 0.12);
+  color: #eddaaf;
+}
+
+.action-menu__item:focus-visible {
+  box-shadow: 0 0 0 2px #c4a66a inset;
+}
+
+.action-menu__item:disabled {
+  color: #77736a;
+  cursor: default;
+}
+
+.action-menu__item.is-active {
+  color: #dec58e;
+}
+
+.action-menu__item.is-active svg {
+  fill: rgba(222, 197, 142, 0.28);
+}
+
+@keyframes action-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .action-menu__item {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-menu__panel {
+    animation: none;
+  }
+
+  .action-menu__trigger,
+  .action-menu__item {
+    transition: none;
+  }
+}

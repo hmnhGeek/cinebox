@@ -1,3 +1,10 @@
+import ActionMenu from "../../components/ActionMenu/ActionMenu";
+import { Check, Gem, Pencil } from "lucide-react";
+import {
+  ensureFavoriteIds,
+  toggleFavorite,
+  useFavoriteIds,
+} from "../../service/favoritesStore";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getVideoMetadata } from "../../service/collectionApi";
@@ -177,6 +184,11 @@ function VideoPage() {
   const [initialPlaybackTime, setInitialPlaybackTime] = useState(0);
   const [playbackCompleted, setPlaybackCompleted] = useState(false);
   const [markingCompleted, setMarkingCompleted] = useState(false);
+  const favoriteIds = useFavoriteIds();
+
+  useEffect(() => {
+    ensureFavoriteIds();
+  }, []);
 
   const navigationTechnicalInfo = location.state?.videoTechnicalInfo || null;
 
@@ -1010,62 +1022,41 @@ function VideoPage() {
                 </span>
               </button>
 
-              <button
-                type="button"
-                className={`mark-completed-button${playbackCompleted ? " is-completed" : ""}`}
-                onClick={handleMarkAsCompleted}
-                disabled={
-                  playbackProgressLoading ||
-                  markingCompleted ||
-                  playbackCompleted
-                }
-              >
-                {playbackCompleted ? (
-                  <>
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="17"
-                      height="17"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m5 12 4 4L19 6" />
-                    </svg>
-                    <span>Completed</span>
-                  </>
-                ) : (
-                  <span>
-                    {markingCompleted ? "Marking..." : "Mark as completed"}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                className="metadata-management-trigger"
-                style={{ marginTop: 0 }}
-                onClick={() => setIsMetadataManagerOpen(true)}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="17"
-                  height="17"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-                </svg>
-                <span>Edit metadata</span>
-              </button>
+              <ActionMenu
+                label="More actions"
+                items={[
+                  {
+                    key: "completed",
+                    label: playbackCompleted
+                      ? "Completed"
+                      : markingCompleted
+                        ? "Marking..."
+                        : "Mark as completed",
+                    icon: Check,
+                    onSelect: handleMarkAsCompleted,
+                    disabled:
+                      playbackProgressLoading ||
+                      markingCompleted ||
+                      playbackCompleted,
+                  },
+                  {
+                    key: "favourite",
+                    label: favoriteIds.has(mediaItemId)
+                      ? "Remove from Favourites"
+                      : "Add to Favourites",
+                    icon: Gem,
+                    active: favoriteIds.has(mediaItemId),
+                    onSelect: () =>
+                      toggleFavorite(mediaItemId, metadata.title),
+                  },
+                  {
+                    key: "metadata",
+                    label: "Edit metadata",
+                    icon: Pencil,
+                    onSelect: () => setIsMetadataManagerOpen(true),
+                  },
+                ]}
+              />
             </div>
 
             {playError && (

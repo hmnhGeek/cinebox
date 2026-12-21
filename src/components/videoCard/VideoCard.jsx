@@ -1,4 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Gem } from "lucide-react";
+import {
+  ensureFavoriteIds,
+  toggleFavorite,
+  useFavoriteIds,
+} from "../../service/favoritesStore";
 import PreviewBadge from "../PreviewBadge/PreviewBadge";
 import "./VideoCard.css";
 
@@ -12,6 +18,12 @@ function VideoCard({
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [previewReady, setPreviewReady] = useState(false);
+  const favoriteIds = useFavoriteIds();
+  const isFavorite = favoriteIds.has(video.id);
+
+  useEffect(() => {
+    ensureFavoriteIds();
+  }, []);
 
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -65,7 +77,28 @@ function VideoCard({
       </div>
 
       <div className="video-info">
-        <h3>{video.title}</h3>
+        <div className="video-info__row">
+          <h3>{video.title}</h3>
+
+          <button
+            type="button"
+            className={`video-card__favorite${isFavorite ? " is-on" : ""}`}
+            aria-pressed={isFavorite}
+            aria-label={
+              isFavorite
+                ? `Remove ${video.title} from Favourites`
+                : `Add ${video.title} to Favourites`
+            }
+            title={isFavorite ? "Remove from Favourites" : "Add to Favourites"}
+            onClick={(event) => {
+              event.stopPropagation();
+              toggleFavorite(video.id, video.title);
+            }}
+          >
+            <Gem size={16} strokeWidth={1.6} aria-hidden="true" />
+          </button>
+        </div>
+
         {video.plot && <p>{video.plot}</p>}
       </div>
     </div>

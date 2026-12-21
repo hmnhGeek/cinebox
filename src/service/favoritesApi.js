@@ -1,0 +1,60 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
+  /\/$/,
+  "",
+);
+
+const FAVORITES_API_URL = `${API_BASE_URL}/api/v1/favorites`;
+
+async function handleResponse(response) {
+  if (!response.ok) {
+    const message = await response.text().catch(() => "");
+    throw new Error(message || `Request failed (${response.status})`);
+  }
+
+  return response.json();
+}
+
+export function resolveFavoriteImageUrl(url) {
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+export async function getFavorites({ page = 0, size = 60 } = {}) {
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  });
+
+  return handleResponse(await fetch(`${FAVORITES_API_URL}?${params}`));
+}
+
+export async function getFavoriteIds() {
+  return handleResponse(await fetch(`${FAVORITES_API_URL}/ids`));
+}
+
+export async function getFavoriteStatus(mediaItemId) {
+  return handleResponse(
+    await fetch(
+      `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
+    ),
+  );
+}
+
+export async function addFavorite(mediaItemId) {
+  return handleResponse(
+    await fetch(
+      `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
+      { method: "PUT" },
+    ),
+  );
+}
+
+export async function removeFavorite(mediaItemId) {
+  return handleResponse(
+    await fetch(
+      `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
+      { method: "DELETE" },
+    ),
+  );
+}
