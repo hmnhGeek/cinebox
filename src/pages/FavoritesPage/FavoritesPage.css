@@ -105,6 +105,231 @@
   outline-offset: -2px;
 }
 
+/* Collection filter */
+.favorites-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -12px 0 28px;
+}
+
+.favorites-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--cinebox-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cinebox-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.favorites-chip span {
+  color: var(--cinebox-muted);
+  font-size: 11px;
+}
+
+.favorites-chip:hover,
+.favorites-chip.is-active {
+  border-color: var(--cinebox-gold);
+  color: var(--cinebox-gold-light);
+}
+
+.favorites-chip.is-active {
+  background: rgba(196, 166, 106, 0.12);
+}
+
+.favorites-chip:focus-visible {
+  outline: 1px solid var(--cinebox-gold-light);
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .favorites-chip {
+    min-height: 40px;
+  }
+}
+
+/* Collection menu, used when there are many collections */
+.favorites-menu {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: -12px 0 28px;
+}
+
+.favorites-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 260px;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 14px 0 16px;
+  border: 1px solid #35332e;
+  border-radius: 4px;
+  background: #1c1b19;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.favorites-menu-trigger small {
+  color: #a5a197;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.favorites-menu-trigger strong,
+.favorites-menu-option strong {
+  overflow: hidden;
+  flex: 1;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorites-menu-trigger span,
+.favorites-menu-option span {
+  color: #77736a;
+  font-size: 11px;
+}
+
+.favorites-menu-trigger svg {
+  flex: 0 0 auto;
+  color: #c4a66a;
+}
+
+.favorites-menu-trigger:hover,
+.favorites-menu-trigger[aria-expanded="true"] {
+  border-color: #c4a66a;
+}
+
+.favorites-menu-trigger:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.favorites-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid #35332e;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211f1c, #171614);
+  box-shadow: 0 28px 48px -14px rgba(0, 0, 0, 0.75);
+}
+
+.favorites-menu-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border: 1px solid #35332e;
+  border-radius: 4px;
+  color: #a5a197;
+}
+
+.favorites-menu-search:focus-within {
+  border-color: #c4a66a;
+}
+
+.favorites-menu-search input {
+  width: 100%;
+  height: 36px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 13px;
+}
+
+.favorites-menu-panel ul {
+  max-height: min(320px, 45dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-color: #35332e transparent;
+  scrollbar-width: thin;
+}
+
+.favorites-menu-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 3px;
+  color: #f0eee8;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.favorites-menu-option svg {
+  flex: 0 0 auto;
+  color: #c4a66a;
+  visibility: hidden;
+}
+
+.favorites-menu-option[aria-selected="true"] svg {
+  visibility: visible;
+}
+
+.favorites-menu-option[aria-selected="true"] strong {
+  color: #dec58e;
+}
+
+.favorites-menu-option.is-current {
+  background: rgba(196, 166, 106, 0.12);
+}
+
+.favorites-menu-empty {
+  margin: 0;
+  padding: 10px;
+  color: #a5a197;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .favorites-menu,
+  .favorites-menu-trigger {
+    width: 100%;
+  }
+
+  .favorites-menu-panel {
+    width: 100%;
+  }
+
+  .favorites-menu-search input {
+    font-size: 16px;
+  }
+}
+
+@media (hover: none) {
+  .favorites-menu-trigger,
+  .favorites-menu-option {
+    min-height: 44px;
+  }
+}
+
 /* Grid */
 .favorites-grid {
   display: grid;

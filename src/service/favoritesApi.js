@@ -22,11 +22,16 @@ export function resolveFavoriteImageUrl(url) {
   return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 
-export async function getFavorites({ page = 0, size = 60 } = {}) {
+export async function getFavoriteCollections() {
+  return handleResponse(await fetch(`${FAVORITES_API_URL}/collections`));
+}
+
+export async function getFavorites({ page = 0, size = 60, collectionId = "" } = {}) {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
   });
+  if (collectionId) params.set("collectionId", collectionId);
 
   return handleResponse(await fetch(`${FAVORITES_API_URL}?${params}`));
 }

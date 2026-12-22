@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Gem, X } from "lucide-react";
 import {
+  getFavoriteCollections,
   getFavorites,
   removeFavorite,
   resolveFavoriteImageUrl,
@@ -13,11 +14,45 @@ import {
   getPhotoFavorites,
   usePhotoFavoritesVersion,
 } from "../../service/photoFavorites";
+import CollectionChips from "./CollectionChips";
 import "./FavoritesPage.css";
 
 const PAGE_SIZE = 60;
 const SKELETON_COUNT = 12;
 const TAB_KEY = "cinebox.favouritesTab";
+
+const CHOICE_KEY = "cinebox.favouritesCollection.";
+
+function loadChoice(tab) {
+  try {
+    return window.localStorage.getItem(CHOICE_KEY + tab) || "";
+  } catch {
+    return "";
+  }
+}
+
+function saveChoice(tab, value) {
+  try {
+    window.localStorage.setItem(CHOICE_KEY + tab, value);
+  } catch {
+    // Remembering the filter is only a convenience.
+  }
+}
+
+/* The collections found among the favourite albums and photos. */
+function photoCollectionsOf(data) {
+  const found = new Map();
+  for (const entry of [...(data?.albums ?? []), ...(data?.photos ?? [])]) {
+    const known = found.get(entry.collectionId) ?? {
+      collectionId: entry.collectionId,
+      name: entry.collectionName,
+      count: 0,
+    };
+    known.count += 1;
+    found.set(entry.collectionId, known);
+  }
+  return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
 
 function loadTab() {
   try {
@@ -134,7 +169,54 @@ export default function FavoritesPage() {
     }
   }
 
+  const [filmChoice, setFilmChoice] = useState(() => loadChoice("films"));
+  const [photoChoice, setPhotoChoice] = useState(() => loadChoice("photos"));
+  const [filmCollections, setFilmCollections] = useState(null);
+
+  const refreshFilmCollections = useCallback(() => {
+    getFavoriteCollections()
+      .then(setFilmCollections)
+      .catch(() => setFilmCollections([]));
+  }, []);
+
+  useEffect(() => {
+    refreshFilmCollections();
+  }, [refreshFilmCollections]);
+
+  // A remembered collection that is gone, locked or emptied falls back to All.
+  const filmFilter =
+    !filmCollections || filmCollections.some((c) => c.collectionId === filmChoice)
+      ? filmChoice
+      : "";
+
+  // The tab shows every favourite film, not only the filtered ones.
+  const filmTotal = filmCollections
+    ? filmCollections.reduce((sum, c) => sum + c.count, 0)
+    : null;
+
   const photoTotal = photos ? photos.albums.length + photos.photos.length : null;
+
+  const photoCollections = photoCollectionsOf(photos);
+  const photoFilter = photoCollections.some((c) => c.collectionId === photoChoice)
+    ? photoChoice
+    : "";
+  const inFilter = (entry) => !photoFilter || entry.collectionId === photoFilter;
+  const shownPhotos = photos && {
+    albums: photos.albums.filter(inFilter),
+    photos: photos.photos.filter(inFilter),
+  };
+
+  function chooseFilmCollection(value) {
+    setLoading(true);
+    setFilmChoice(value);
+    saveChoice("films", value);
+  }
+
+  function choosePhotoCollection(value) {
+    setPhotoChoice(value);
+    saveChoice("photos", value);
+  }
+
 
   const applyFirstPage = useCallback((data) => {
     setItems(data.content || []);
@@ -153,7 +235,7 @@ export default function FavoritesPage() {
   useEffect(() => {
     let cancelled = false;
 
-    getFavorites({ page: 0, size: PAGE_SIZE })
+    getFavorites({ page: 0, size: PAGE_SIZE, collectionId: filmFilter })
       .then((data) => {
         if (!cancelled) applyFirstPage(data);
       })
@@ -164,13 +246,13 @@ export default function FavoritesPage() {
     return () => {
       cancelled = true;
     };
-  }, [applyFirstPage, showLoadError]);
+  }, [applyFirstPage, showLoadError, filmFilter]);
 
   function retry() {
     setLoading(true);
     setError("");
 
-    getFavorites({ page: 0, size: PAGE_SIZE })
+    getFavorites({ page: 0, size: PAGE_SIZE, collectionId: filmFilter })
       .then(applyFirstPage)
       .catch(showLoadError);
   }
@@ -179,7 +261,11 @@ export default function FavoritesPage() {
     setLoadingMore(true);
 
     try {
-      const data = await getFavorites({ page: page + 1, size: PAGE_SIZE });
+      const data = await getFavorites({
+        page: page + 1,
+        size: PAGE_SIZE,
+        collectionId: filmFilter,
+      });
       setItems((current) => [...current, ...(data.content || [])]);
       setPage(page + 1);
       setHasMore(!data.last);
@@ -204,6 +290,7 @@ export default function FavoritesPage() {
     try {
       await removeFavorite(item.mediaItemId);
       forgetFavorite(item.mediaItemId);
+      refreshFilmCollections();
       cineToast.info(`${item.title} left your Favourites.`, {
         title: "Removed from Favourites",
       });
@@ -236,7 +323,7 @@ export default function FavoritesPage() {
 
         <div className="favorites-tabs" role="tablist" aria-label="Favourite types">
           {[
-            ["films", "Films", loading || error ? null : total],
+            ["films", "Films", filmTotal],
             ["photos", "Photos", photoTotal],
           ].map(([key, label, count]) => (
             <button
@@ -254,8 +341,22 @@ export default function FavoritesPage() {
         </div>
 
         {tab === "photos" ? (
+          <CollectionChips
+            collections={photoCollections}
+            value={photoFilter}
+            onChange={choosePhotoCollection}
+          />
+        ) : (
+          <CollectionChips
+            collections={filmCollections ?? []}
+            value={filmFilter}
+            onChange={chooseFilmCollection}
+          />
+        )}
+
+        {tab === "photos" ? (
           <FavoritePhotos
-            data={photos}
+            data={shownPhotos}
             error={photosError}
             onRetry={() => setPhotosAttempt((value) => value + 1)}
           />
