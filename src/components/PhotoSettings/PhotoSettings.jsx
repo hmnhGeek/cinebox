@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import cineToast from "../CineToast/CineToast";
 import { savePhotoPrefs, syncPhotoPrefs } from "../../service/photoPrefs";
 import usePhotoThumbnails, {
@@ -45,6 +46,7 @@ function Choice({ label, value, options, disabled, onChange }) {
 }
 
 export default function PhotoSettings() {
+  const { isAdmin } = useAuth();
   const [prefs, setPrefs] = useState(null);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -188,28 +190,30 @@ export default function PhotoSettings() {
         />
       </Row>
 
-      <div className="settings-row">
-        <div className="settings-row-content">
-          <h3>Prepare photo thumbnails</h3>
-          <p>
-            {tasks.jobs.length === 0
-              ? "Add a photo collection and its thumbnails can be prepared here, so big albums open quickly. They are saved in a hidden folder next to your photos."
-              : tasks.activeCount > 0
-                ? `${tasks.activeCount === 1 ? "A collection is" : `${tasks.activeCount} collections are`} being prepared. Follow or stop it from the Tasks menu in the navigation bar.`
-                : waiting.length === 1
-                  ? describeJob(waiting[0])
-                  : "Thumbnails are made when an album is first opened. Prepare them now so big albums open quickly. They are saved in a hidden folder next to your photos; your photos are never changed."}
-          </p>
+      {isAdmin && (
+        <div className="settings-row">
+          <div className="settings-row-content">
+            <h3>Prepare photo thumbnails</h3>
+            <p>
+              {tasks.jobs.length === 0
+                ? "Add a photo collection and its thumbnails can be prepared here, so big albums open quickly. They are saved in a hidden folder next to your photos."
+                : tasks.activeCount > 0
+                  ? `${tasks.activeCount === 1 ? "A collection is" : `${tasks.activeCount} collections are`} being prepared. Follow or stop it from the Tasks menu in the navigation bar.`
+                  : waiting.length === 1
+                    ? describeJob(waiting[0])
+                    : "Thumbnails are made when an album is first opened. Prepare them now so big albums open quickly. They are saved in a hidden folder next to your photos; your photos are never changed."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="settings-action-button"
+            onClick={tasks.startAll}
+            disabled={tasks.activeCount > 0 || waiting.length === 0}
+          >
+            {tasks.activeCount > 0 ? "In progress" : "Prepare all"}
+          </button>
         </div>
-        <button
-          type="button"
-          className="settings-action-button"
-          onClick={tasks.startAll}
-          disabled={tasks.activeCount > 0 || waiting.length === 0}
-        >
-          {tasks.activeCount > 0 ? "In progress" : "Prepare all"}
-        </button>
-      </div>
+      )}
     </>
   );
 }

@@ -6,6 +6,7 @@ import React, {
   useCallback,
 } from "react";
 
+import { useAuth } from "./AuthContext";
 import {
   syncCollection,
   getSyncStatus,
@@ -16,6 +17,7 @@ const SyncContext = createContext(null);
 const ACTIVE_STATUSES = ["QUEUED", "IN_PROGRESS"];
 
 export const SyncProvider = ({ children }) => {
+  const { isAdmin } = useAuth();
   const [syncStatusByCollection, setSyncStatusByCollection] = useState({});
   const [syncProgressByCollection, setSyncProgressByCollection] = useState({});
   const [hasReceivedProgressByCollection, setHasReceivedProgressByCollection] =
@@ -40,6 +42,9 @@ export const SyncProvider = ({ children }) => {
   }, []);
 
   const checkSyncInProgress = useCallback(async (collectionId) => {
+    // Synchronizing is the administrator's job; a member is told nothing about it.
+    if (!isAdmin) return false;
+
     try {
       const response = await getSyncStatus(collectionId);
       return ACTIVE_STATUSES.includes(response?.status);
@@ -48,7 +53,7 @@ export const SyncProvider = ({ children }) => {
       // Fail safely if status cannot be verified.
       return true;
     }
-  }, []);
+  }, [isAdmin]);
 
   const startSynchronization = useCallback(
     async (collectionId, onComplete, openModal) => {

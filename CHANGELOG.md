@@ -4,6 +4,17 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Profile photos, set from the account menu or, by an administrator, when adding or managing someone. The picture is cropped and shrunk in the browser before it is sent.
+- User accounts: screens to create the administrator, sign in and choose a password, and an account menu to change the password or sign out.
+- Settings has a Users section for administrators: add people, choose their role and collections, reset a password, disable or delete an account.
+- Members see only what they may use: no dashboard, tasks, sync, deleting, metadata or tag editing, or library maintenance.
+- Sort, tab and size choices kept in the browser are now separate for each person.
+
+### Changed
+- Scrollbars across the app are slim and dark instead of the system's light ones.
+- The dev server proxies the API to `VITE_PROXY_TARGET` (an existing `VITE_API_BASE_URL` still works), and the app always calls the address that served it.
+
 ### Fixed
 - A movie resumed from a saved position started playing again from the beginning after it finished. It now stays stopped, like a movie watched from the start.
 

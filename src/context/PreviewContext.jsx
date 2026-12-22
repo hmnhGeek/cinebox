@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useAuth } from "./AuthContext";
 import {
   cancelPreviewGeneration,
   getAllPreviewStatuses,
@@ -30,6 +31,7 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
  * a job is active, and announces when a job ends on any page.
  */
 export function PreviewProvider({ children }) {
+  const { isAdmin } = useAuth();
   const [statusById, setStatusById] = useState({});
   const [titleById, setTitleById] = useState({});
   const [loaded, setLoaded] = useState(false);
@@ -117,6 +119,8 @@ export function PreviewProvider({ children }) {
   );
 
   const refresh = useCallback(async () => {
+    if (!isAdmin) return;
+
     try {
       const list = await getAllPreviewStatuses();
       applyAll(Array.isArray(list) ? list : []);
@@ -132,7 +136,7 @@ export function PreviewProvider({ children }) {
         );
       }
     }
-  }, [applyAll]);
+  }, [applyAll, isAdmin]);
 
   useEffect(() => {
     refreshRef.current = refresh;

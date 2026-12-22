@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 import { getPhotoLabels, resolvePhotoName } from "../../service/photoApi";
@@ -11,6 +12,7 @@ const actorsText = (count) => (count === 1 ? "1 person" : `${count} people`);
 
 /** Names on this collection's albums that are not actors yet. Nothing when there are none. */
 function PhotoNewActors({ collectionId }) {
+  const { isAdmin } = useAuth();
   const [state, setState] = useState({ id: null, names: [] });
   const [busy, setBusy] = useState(false);
 
@@ -31,7 +33,7 @@ function PhotoNewActors({ collectionId }) {
   }, [collectionId]);
 
   const { names } = state;
-  if (state.id !== collectionId || names.length === 0) return null;
+  if (!isAdmin || state.id !== collectionId || names.length === 0) return null;
 
   const addAll = async () => {
     setBusy(true);

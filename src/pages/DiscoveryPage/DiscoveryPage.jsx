@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -72,6 +73,10 @@ function ActorProfileEditButton({
   onClick,
   showLabel = false,
 }) {
+  const { isAdmin } = useAuth();
+
+  if (!isAdmin) return null;
+
   return (
     <button
       type="button"
@@ -109,6 +114,7 @@ function ActorProfileEditButton({
 }
 
 function DiscoveryPage() {
+  const { isAdmin } = useAuth();
   const { type, id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -488,14 +494,16 @@ function DiscoveryPage() {
             </button>
           )}
 
-          <button
-            type="button"
-            className="discovery-studio-banner-button"
-            onClick={() => setBannerEditorOpen(true)}
-          >
-            <ImagePlus size={15} strokeWidth={1.6} aria-hidden="true" />
-            {bannerUrl ? "Edit banner" : "Add banner"}
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="discovery-studio-banner-button"
+              onClick={() => setBannerEditorOpen(true)}
+            >
+              <ImagePlus size={15} strokeWidth={1.6} aria-hidden="true" />
+              {bannerUrl ? "Edit banner" : "Add banner"}
+            </button>
+          )}
         </div>
       )}
 

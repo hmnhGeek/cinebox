@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import AuthProvider from "./context/AuthProvider";
+import { useAuth } from "./context/AuthContext";
 import { syncPhotoPrefs } from "./service/photoPrefs";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import VideoPage from "./pages/VideoPage/VideoPage";
@@ -23,7 +25,13 @@ import ActorsPage from "./pages/ActorsPage/ActorsPage";
 import FavoritesPage from "./pages/FavoritesPage/FavoritesPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
-function App() {
+/* Screens only an administrator has; a member who types the address goes home. */
+function AdminOnly({ children }) {
+  const { isAdmin } = useAuth();
+  return isAdmin ? children : <Navigate to="/" replace />;
+}
+
+function CineBox() {
   useEffect(() => {
     // Photo preferences are saved in CineBox; keep this browser in step with them.
     syncPhotoPrefs();
@@ -73,16 +81,16 @@ function App() {
 
                 <Route path="/favorites" element={<FavoritesPage />} />
 
-                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/dashboard" element={<AdminOnly><DashboardPage /></AdminOnly>} />
                 <Route
                   path="/dashboard/statistics"
-                  element={<StatisticsPage />}
+                  element={<AdminOnly><StatisticsPage /></AdminOnly>}
                 />
 
                 <Route path="/photos" element={<Navigate to="/" replace />} />
                 <Route
                   path="/photos/:collectionId/tags"
-                  element={<PhotoTagsPage />}
+                  element={<AdminOnly><PhotoTagsPage /></AdminOnly>}
                 />
                 <Route
                   path="/photos/:collectionId"
@@ -99,6 +107,14 @@ function App() {
       </PreviewProvider>
      </SyncAllProvider>
     </SyncProvider>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <CineBox />
+    </AuthProvider>
   );
 }
 

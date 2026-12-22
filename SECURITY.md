@@ -11,7 +11,7 @@ Please include the version, what you did and what happened. You will get a reply
 
 ## Scope and safe use
 
-- CineBox is a personal, self-hosted app. It answers only the computer it runs on until LAN mode is turned on, and other devices must then enter a one-time code. There are no user accounts, so use LAN mode only on a network you trust and do not expose CineBox to the internet.
+- CineBox is a personal, self-hosted app. It answers only the computer it runs on until LAN mode is turned on, and other devices must then enter a one-time code. Everyone also signs in with an account. LAN mode is plain HTTP, so use it only on a network you trust and do not expose CineBox to the internet.
 - The assistant and TMDB keys are entered in the app and stored by the server. Never share your database or its key file.
 - Download releases only from the official repositories (see `BRAND.md`). Builds from other places are not supported.
 

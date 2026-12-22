@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import cineToast from "../../components/CineToast/CineToast";
 import { useSettings } from "../../context/SettingsContext";
 import PhotoSettings from "../../components/PhotoSettings/PhotoSettings";
+import UserSettings from "../../components/UserSettings/UserSettings";
 import AssistantSettings from "../../components/AssistantSettings/AssistantSettings";
 import { usePreviewTasks } from "../../context/PreviewContext";
 import "./SettingsPage.css";
@@ -88,6 +90,7 @@ function SettingsSection({ title, description, children }) {
 }
 
 function SettingsPage() {
+  const { isAdmin } = useAuth();
   const { settings, loading, error, retryLoadSettings, updateSettings } =
     useSettings();
 
@@ -198,6 +201,15 @@ function SettingsPage() {
         </header>
 
         <div className="settings-sections">
+          {isAdmin && (
+            <SettingsSection
+              title="Users"
+              description="Who can sign in, and which collections each person sees."
+            >
+              <UserSettings />
+            </SettingsSection>
+          )}
+
           <SettingsSection
             title="Home"
             description="Customise the content displayed on your home page."
@@ -261,32 +273,34 @@ function SettingsPage() {
             />
           </SettingsSection>
 
-          <SettingsSection
-            title="Library maintenance"
-            description="Keep hover previews up to date. They are saved inside each movie's own folder."
-          >
-            <PreviewMaintenanceRow />
+          {isAdmin && (
+            <SettingsSection
+              title="Library maintenance"
+              description="Keep hover previews up to date. They are saved inside each movie's own folder."
+            >
+              <PreviewMaintenanceRow />
 
-            <SettingRow
-              title="Create previews after each sync"
-              description="When a collection sync finishes, automatically create previews for any new movies."
-              checked={autoCreatePreviews}
-              disabled={savingKeys.has("previews.autoCreateAfterSync")}
-              onChange={(value) =>
-                handleSettingChange("previews.autoCreateAfterSync", value)
-              }
-            />
+              <SettingRow
+                title="Create previews after each sync"
+                description="When a collection sync finishes, automatically create previews for any new movies."
+                checked={autoCreatePreviews}
+                disabled={savingKeys.has("previews.autoCreateAfterSync")}
+                onChange={(value) =>
+                  handleSettingChange("previews.autoCreateAfterSync", value)
+                }
+              />
 
-            <SettingRow
-              title="Create previews faster"
-              description="Process two movies at a time instead of one. Quicker, but it uses more of your computer while it works, so playback on a slower machine may be less smooth."
-              checked={fasterPreviews}
-              disabled={savingKeys.has("previews.fasterCreation")}
-              onChange={(value) =>
-                handleSettingChange("previews.fasterCreation", value)
-              }
-            />
-          </SettingsSection>
+              <SettingRow
+                title="Create previews faster"
+                description="Process two movies at a time instead of one. Quicker, but it uses more of your computer while it works, so playback on a slower machine may be less smooth."
+                checked={fasterPreviews}
+                disabled={savingKeys.has("previews.fasterCreation")}
+                onChange={(value) =>
+                  handleSettingChange("previews.fasterCreation", value)
+                }
+              />
+            </SettingsSection>
+          )}
 
           <SettingsSection
             title="Photos"
@@ -295,12 +309,14 @@ function SettingsPage() {
             <PhotoSettings />
           </SettingsSection>
 
-          <SettingsSection
-            title="AI Assistant"
-            description="Find movies in plain English with Knox."
-          >
-            <AssistantSettings />
-          </SettingsSection>
+          {isAdmin && (
+            <SettingsSection
+              title="AI Assistant"
+              description="Find movies in plain English with Knox."
+            >
+              <AssistantSettings />
+            </SettingsSection>
+          )}
 
           <p className="settings-legal">
             CineBox™ © 2026{" "}

@@ -14,6 +14,8 @@ import {
 import { getSearchSuggestions } from "../../service/searchApis";
 import { photoHitItems, searchPhotosShared } from "../../service/photoSearch";
 import TasksMenu from "../TasksMenu/TasksMenu";
+import UserMenu from "../UserMenu/UserMenu";
+import { useAuth } from "../../context/AuthContext";
 import "./Header.css";
 import logo from "../../assets/logo.png";
 import libhero from "../../assets/libhero.jpg";
@@ -82,6 +84,7 @@ function ActorSuggestionAvatar({ actor }) {
 }
 
 function Header() {
+  const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -335,17 +338,19 @@ function Header() {
       </div>
 
       <nav className="header-navigation" aria-label="Primary navigation">
-        <button
-          type="button"
-          className={`header-navigation-link ${location.pathname.startsWith("/dashboard") ? "is-active" : ""}`}
-          onClick={() => navigate("/dashboard")}
-          aria-label="Dashboard"
-          aria-current={location.pathname.startsWith("/dashboard") ? "page" : undefined}
-          title="Dashboard"
-        >
-          <LayoutDashboard size={17} aria-hidden="true" />
-          <span>Dashboard</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className={`header-navigation-link ${location.pathname.startsWith("/dashboard") ? "is-active" : ""}`}
+            onClick={() => navigate("/dashboard")}
+            aria-label="Dashboard"
+            aria-current={location.pathname.startsWith("/dashboard") ? "page" : undefined}
+            title="Dashboard"
+          >
+            <LayoutDashboard size={17} aria-hidden="true" />
+            <span>Dashboard</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -657,7 +662,7 @@ function Header() {
         )}
       </div>
 
-      <TasksMenu />
+      {isAdmin && <TasksMenu />}
 
       <button
         type="button"
@@ -670,7 +675,7 @@ function Header() {
         <Settings size={17} strokeWidth={1.6} aria-hidden="true" />
       </button>
 
-      <div className="header-actions" aria-hidden="true" />
+      <UserMenu />
     </header>
   );
 }
