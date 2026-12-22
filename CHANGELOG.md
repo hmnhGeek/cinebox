@@ -7,6 +7,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ### Added
 - A **My profile** page: your photo, viewing figures, continue watching, recently watched, favourites, your collections, and your password and recovery code.
 - Administrators can change a user name under Settings, Users; the dialog says as you type whether it is free.
+- An optional bio of up to 60 words on your profile page, with a word count as you type.
 - Profile photos, set from your profile page or, by an administrator, when adding or managing someone. The picture is cropped and shrunk in the browser before it is sent.
 - User accounts: screens to create the administrator, sign in and choose a password, and an account menu for your profile, settings and signing out.
 - Settings has a Users section for administrators: add people, choose their role and collections, reset a password, disable or delete an account.

@@ -40,6 +40,7 @@ export const logout = () => call("auth/logout", "POST");
 export const recoverAccount = (details) => call("auth/recover", "POST", details);
 export const newRecoveryCode = (details) => call("auth/recovery-code", "POST", details);
 export const confirmRecoveryCode = () => call("auth/recovery-code/saved", "POST");
+export const changeBio = (bio) => call("auth/bio", "PUT", { bio });
 export const changePassword = (details) => call("auth/password", "PUT", details);
 
 export const getUsers = () => call("users");

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Camera, Clapperboard, Images, KeyRound, LifeBuoy, LogOut, Trash2 } from "lucide-react";
+import { Camera, Clapperboard, Images, KeyRound, LifeBuoy, LogOut, PenLine, Trash2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { changePassword, removeMyPicture, setMyPicture } from "../../service/authApi";
 import { getAllCollections } from "../../service/collectionApi";
@@ -15,6 +15,7 @@ import RecoveryCode from "../../components/AuthScreen/RecoveryCode";
 import AccountDialog from "../../components/UserMenu/AccountDialog";
 import cineToast from "../../components/CineToast/CineToast";
 import ContinueWatching from "../ContinueWatching/ContinueWatching";
+import BioForm from "./BioForm";
 import "./ProfilePage.css";
 
 const month = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
@@ -125,7 +126,7 @@ export default function ProfilePage() {
     <main className="profile-page">
       <header className="profile-hero">
         <div className="profile-portrait">
-          <Avatar name={user.displayName} src={user.avatar} size={132} />
+          <Avatar name={user.displayName} src={user.avatar} size={176} />
           <input ref={picker} type="file" accept="image/*" onChange={choosePicture} hidden />
           <button
             type="button"
@@ -144,6 +145,15 @@ export default function ProfilePage() {
             @{user.username}
             {summary?.memberSince && ` · Joined ${month.format(new Date(summary.memberSince))}`}
           </p>
+          {user.bio && (
+            <blockquote className="profile-bio">
+              <p>{user.bio}</p>
+            </blockquote>
+          )}
+          <button type="button" className="profile-text-button" onClick={() => setDialog("bio")}>
+            <PenLine size={14} strokeWidth={1.6} aria-hidden="true" />
+            {user.bio ? "Edit bio" : "Add a bio"}
+          </button>
           {user.avatar && (
             <button
               type="button"
@@ -262,6 +272,24 @@ export default function ProfilePage() {
         </ul>
       </section>
 
+      {dialog === "bio" && (
+        <AccountDialog
+          icon={PenLine}
+          title={user.bio ? "Edit your bio" : "Add a bio"}
+          description="A few words about you, shown on your profile."
+          onClose={closeDialog}
+        >
+          <BioForm
+            current={user.bio}
+            onCancel={closeDialog}
+            onDone={async () => {
+              await refresh();
+              cineToast.success("Your bio was saved.");
+              closeDialog();
+            }}
+          />
+        </AccountDialog>
+      )}
       {dialog === "password" && (
         <AccountDialog
           icon={KeyRound}

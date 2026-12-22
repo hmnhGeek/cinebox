@@ -69,12 +69,157 @@
   overflow-wrap: anywhere;
 }
 
+/* Their own words, set apart: a gold rule that fades, an opening mark and a serif italic. */
+.profile-bio {
+  position: relative;
+  max-width: 54ch;
+  margin: 22px 0 10px;
+  padding: 2px 0 2px 28px;
+}
+
+.profile-bio::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(#dec58e, rgba(196, 166, 106, 0));
+}
+
+.profile-bio p {
+  margin: 0;
+  color: #e6e1d6;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.02rem, 2.2vw, 1.18rem);
+  font-style: italic;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.profile-bio p::before {
+  content: "\201C";
+  margin-right: 3px;
+  color: #c4a66a;
+  font-size: 1.7em;
+  line-height: 0;
+  vertical-align: -0.22em;
+}
+
+.profile-bio p::after {
+  content: "\201D";
+  margin-left: 2px;
+  color: #c4a66a;
+}
+
+.user-menu-dialog .profile-bio-over {
+  color: #d9847c;
+}
+
+.profile-bio-input {
+  width: 100%;
+  min-height: 132px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  background: #090909;
+  color: #f3f0e9;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  outline: none;
+  resize: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.profile-bio-input:hover {
+  border-color: #514a3b;
+}
+
+.profile-bio-input:focus {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.14);
+}
+
+.user-menu-dialog .auth-field .profile-bio-input + small {
+  text-align: right;
+}
+
+/* The footer of CineBox's other dialogs: a hairline, then Cancel and the gold action. */
+.profile-bio-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 11px;
+  padding-top: 20px;
+  border-top: 1px solid #292722;
+}
+
+.profile-bio-actions button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 17px;
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  background: #171715;
+  color: #c5c0b6;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.profile-bio-actions button:hover:not(:disabled) {
+  background: #23221f;
+  border-color: #514b3e;
+}
+
+.profile-bio-actions .profile-bio-save {
+  border-color: #d3b98b;
+  background: #d3b98b;
+  color: #17140e;
+}
+
+.profile-bio-actions .profile-bio-save:hover:not(:disabled) {
+  border-color: #e2cca4;
+  background: #e2cca4;
+}
+
+.profile-bio-actions button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.profile-bio-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .profile-bio-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-bio-input,
+  .profile-bio-actions button {
+    transition: none;
+  }
+}
+
 .profile-text-button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 40px;
-  margin-top: 4px;
+  margin: 4px 18px 0 0;
   padding: 0;
   border: 0;
   background: none;
@@ -303,6 +448,21 @@
   .profile-hero {
     flex-direction: column;
     text-align: center;
+  }
+
+  /* Centred under the name, so the rule runs across the top instead of down the side. */
+  .profile-bio {
+    margin-inline: auto;
+    padding: 18px 0 0;
+  }
+
+  .profile-bio::before {
+    right: 0;
+    bottom: auto;
+    width: 56px;
+    height: 1px;
+    margin-inline: auto;
+    background: #c4a66a;
   }
 
   .profile-stats {
