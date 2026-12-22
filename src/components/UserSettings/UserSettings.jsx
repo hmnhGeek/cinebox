@@ -16,6 +16,7 @@ import { getPhotoCollections } from "../../service/photoApi";
 import Avatar from "../Avatar/Avatar";
 import preparePicture from "../Avatar/preparePicture";
 import cineToast from "../CineToast/CineToast";
+import UsernameField from "./UsernameField";
 import "./UserSettings.css";
 
 const describe = (account) => {
@@ -160,7 +161,8 @@ function UserDialog({ account, movies, photos, onClose, onSaved }) {
   const { user, refresh } = useAuth();
   const dialog = useRef(null);
   const [displayName, setDisplayName] = useState(account?.displayName ?? "");
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(account?.username ?? "");
+  const [taken, setTaken] = useState(false);
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(account?.role ?? "MEMBER");
   const [enabled, setEnabled] = useState(account?.enabled ?? true);
@@ -206,7 +208,7 @@ function UserDialog({ account, movies, photos, onClose, onSaved }) {
           id = (await createUser({ username, displayName, role, password })).id;
           setCreatedId(id);
         } else {
-          await updateUser(id, { displayName, role, enabled });
+          await updateUser(id, { username, displayName, role, enabled });
           if (account && password) await resetUserPassword(id, password);
         }
         if (role === "MEMBER") {
@@ -219,7 +221,7 @@ function UserDialog({ account, movies, photos, onClose, onSaved }) {
         }
         if (picture) await setUserPicture(id, picture);
         if (picture === null) await removeUserPicture(id);
-        if (self && picture !== undefined) await refresh();
+        if (self) await refresh();
       },
       account ? "Changes saved." : `${displayName || username} can now sign in.`,
     );
@@ -269,19 +271,13 @@ function UserDialog({ account, movies, photos, onClose, onSaved }) {
             />
           </label>
 
-          {!account && (
-            <label className="usersettings-field">
-              <span>User name</span>
-              <input
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                autoComplete="off"
-                autoCapitalize="none"
-                required
-              />
-              <small>What they type to sign in: letters, numbers, dots, dashes, underscores.</small>
-            </label>
-          )}
+          <UsernameField
+            value={username}
+            onChange={setUsername}
+            userId={account?.id ?? createdId ?? ""}
+            current={account?.username}
+            onTaken={setTaken}
+          />
 
           {!self && (
             <TemporaryPassword
@@ -350,7 +346,7 @@ function UserDialog({ account, movies, photos, onClose, onSaved }) {
           <button type="button" className="usersettings-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="usersettings-primary" disabled={busy}>
+          <button type="submit" className="usersettings-primary" disabled={busy || taken}>
             {busy && <LoaderCircle className="usersettings-spinner" size={16} aria-hidden="true" />}
             {account ? "Save" : "Add user"}
           </button>

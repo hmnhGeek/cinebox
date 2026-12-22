@@ -44,6 +44,8 @@ export const changePassword = (details) => call("auth/password", "PUT", details)
 
 export const getUsers = () => call("users");
 export const createUser = (details) => call("users", "POST", details);
+export const isUsernameAvailable = (username, id = "") =>
+  call(`users/username-available?${new URLSearchParams({ username, id })}`);
 export const updateUser = (id, details) => call(userPath(id), "PUT", details);
 export const deleteUser = (id) => call(userPath(id), "DELETE");
 export const resetUserPassword = (id, password) =>

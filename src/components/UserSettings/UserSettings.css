@@ -258,6 +258,14 @@
   cursor: pointer;
 }
 
+.usersettings-field small[role="status"].is-free {
+  color: #dec58e;
+}
+
+.usersettings-field small[role="status"].is-taken {
+  color: #d9847c;
+}
+
 .usersettings-field small,
 .usersettings-note {
   display: block;
