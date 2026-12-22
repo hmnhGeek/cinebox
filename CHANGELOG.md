@@ -13,6 +13,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Sort, tab and size choices kept in the browser are now separate for each person.
 
 ### Changed
+- Settings is opened from the account menu instead of its own button in the header.
 - The sign-in screens use a new vector CineBox wordmark with no background box, and "Welcome back" no longer has a line under it.
 - Scrollbars across the app are slim and dark instead of the system's light ones.
 - The dev server proxies the API to `VITE_PROXY_TARGET` (an existing `VITE_API_BASE_URL` still works), and the app always calls the address that served it.

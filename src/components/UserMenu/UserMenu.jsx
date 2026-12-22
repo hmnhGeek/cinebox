@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, KeyRound, LifeBuoy, LogOut, Trash2, X } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Camera, KeyRound, LifeBuoy, LogOut, Settings, Trash2, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { changePassword, removeMyPicture, setMyPicture } from "../../service/authApi";
 import Avatar from "../Avatar/Avatar";
@@ -45,6 +46,8 @@ export default function UserMenu() {
   const trigger = useRef(null);
   const picker = useRef(null);
   const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const onSettings = useLocation().pathname.startsWith("/settings");
 
   const savePicture = async (action, done) => {
     setBusy(true);
@@ -93,7 +96,7 @@ export default function UserMenu() {
       <button
         type="button"
         ref={trigger}
-        className="user-menu-trigger"
+        className={`user-menu-trigger ${onSettings ? "is-active" : ""}`}
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={`Account: ${user.displayName}`}
@@ -111,6 +114,18 @@ export default function UserMenu() {
               <p className="user-menu-role">{isAdmin ? "Administrator" : "Member"}</p>
             </div>
           </div>
+          <button
+            type="button"
+            className="user-menu-settings"
+            aria-current={onSettings ? "page" : undefined}
+            onClick={() => {
+              setOpen(false);
+              navigate("/settings");
+            }}
+          >
+            <Settings size={16} strokeWidth={1.6} aria-hidden="true" />
+            Settings
+          </button>
           <input ref={picker} type="file" accept="image/*" onChange={choosePicture} hidden />
           <button type="button" disabled={busy} onClick={() => picker.current.click()}>
             <Camera size={16} strokeWidth={1.6} aria-hidden="true" />

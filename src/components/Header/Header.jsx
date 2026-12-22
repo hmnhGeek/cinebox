@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   LoaderCircle,
   Search,
-  Settings,
   UsersRound,
   Gem,
   X,
@@ -107,10 +106,6 @@ function Header() {
 
   const isActorsPage =
     location.pathname === "/actors" || location.pathname.startsWith("/actors/");
-
-  const isSettingsPage =
-    location.pathname === "/settings" ||
-    location.pathname.startsWith("/settings/");
 
   const combinedSuggestions = [
     ...actors.map((actor) => ({ ...actor, resultType: "actor" })),
@@ -663,17 +658,6 @@ function Header() {
       </div>
 
       {isAdmin && <TasksMenu />}
-
-      <button
-        type="button"
-        className={`header-navigation-link header-settings-link ${isSettingsPage ? "is-active" : ""}`}
-        onClick={() => navigate("/settings")}
-        aria-label="Settings"
-        aria-current={isSettingsPage ? "page" : undefined}
-        title="Settings"
-      >
-        <Settings size={17} strokeWidth={1.6} aria-hidden="true" />
-      </button>
 
       <UserMenu />
     </header>
