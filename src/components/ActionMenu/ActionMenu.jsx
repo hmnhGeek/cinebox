@@ -13,8 +13,6 @@ const VIEWPORT_MARGIN = 10;
 export default function ActionMenu({
   items,
   label = "More actions",
-  variant = "button",
-  className = "",
 }) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState(null);
@@ -55,9 +53,6 @@ export default function ActionMenu({
 
     const frame = requestAnimationFrame(() => {
       place();
-      menuRef.current
-        ?.querySelector('[role="menuitem"]:not(:disabled)')
-        ?.focus();
     });
 
     function onPointerDown(event) {
@@ -107,27 +102,29 @@ export default function ActionMenu({
     };
   }, [open, place, close]);
 
-  function stop(event) {
-    // Menus can sit inside clickable cards; never trigger the card.
-    event.stopPropagation();
-  }
+  // Focus only once the menu is placed: hidden elements cannot take focus.
+  useEffect(() => {
+    if (!position) return;
+    menuRef.current
+      ?.querySelector('[role="menuitem"]:not(:disabled)')
+      ?.focus();
+  }, [position]);
 
   return (
-    <span className={`action-menu ${className}`} onClick={stop}>
+    <span className="action-menu">
       <button
         ref={triggerRef}
         type="button"
-        className={`action-menu__trigger action-menu__trigger--${variant}${open ? " is-open" : ""}`}
+        className={`action-menu__trigger${open ? " is-open" : ""}`}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={(event) => {
-          event.stopPropagation();
+        onClick={() => {
           if (open) close();
           else setOpen(true);
         }}
       >
-        <Ellipsis size={variant === "card" ? 18 : 20} strokeWidth={1.8} />
+        <Ellipsis size={20} strokeWidth={1.8} />
       </button>
 
       {open &&
@@ -142,7 +139,6 @@ export default function ActionMenu({
                 ? { top: position.top, left: position.left }
                 : { top: 0, left: 0, visibility: "hidden" }
             }
-            onClick={stop}
           >
             {items.map((item) => {
               const Icon = item.icon;

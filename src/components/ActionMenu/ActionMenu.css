@@ -6,9 +6,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 52px;
+  height: 52px;
   padding: 0;
 
   border: 1px solid rgba(196, 166, 106, 0.35);
+  border-radius: 7px;
   background: rgba(28, 27, 25, 0.72);
   color: #dec58e;
 
@@ -18,23 +21,6 @@
     border-color 200ms ease,
     color 200ms ease,
     opacity 220ms ease;
-}
-
-.action-menu__trigger--button {
-  width: 52px;
-  height: 52px;
-  border-radius: 7px;
-}
-
-.action-menu__trigger--card {
-  width: 36px;
-  height: 36px;
-  border-color: rgba(240, 238, 232, 0.16);
-  border-radius: 999px;
-  background: rgba(11, 11, 11, 0.55);
-  color: #f0eee8;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 
 .action-menu__trigger:hover,
