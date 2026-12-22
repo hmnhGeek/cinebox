@@ -1,31 +1,40 @@
-/* ---------- Banner editor ---------- */
+/* Matches the actor profile editor and Create Collection dialogs. */
 
 .studio-editor-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
-  background: rgba(8, 8, 8, 0.78);
-  backdrop-filter: blur(6px);
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: studio-editor-overlay-in 180ms ease both;
 }
 
 .studio-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
   width: min(680px, 100%);
-  max-height: 100%;
+  max-height: calc(100dvh - 40px);
   box-sizing: border-box;
   padding: 28px;
   overflow-y: auto;
-  border: 1px solid #35332e;
-  border-radius: 16px;
-  color: #f0eee8;
-  background: #1c1b19;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  scrollbar-width: none;
+  color: #f3f0e9;
+  background: #111110;
+  border: 1px solid #34312a;
+  border-radius: 14px;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
   outline: none;
+  animation: studio-editor-modal-in 220ms ease both;
+}
+
+.studio-editor::-webkit-scrollbar {
+  display: none;
 }
 
 .studio-editor-header {
@@ -33,59 +42,80 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+  margin-bottom: 24px;
 }
 
 .studio-editor-eyebrow {
-  color: #c4a66a;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2.4px;
+  display: block;
+  margin-bottom: 8px;
+  color: #b8a47e;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
 }
 
 .studio-editor-header h2 {
-  margin: 8px 0 0;
-  font-size: 22px;
-  font-weight: 600;
+  margin: 1px 0 6px;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.studio-editor-close {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #35332e;
-  border-radius: 50%;
-  color: #a5a197;
-  background: transparent;
-  cursor: pointer;
+.studio-editor-header p {
+  max-width: 520px;
+  margin: 0;
+  color: #a6a197;
+  font-size: 0.875rem;
+  line-height: 1.55;
 }
 
-.studio-editor-hint {
-  margin: 0;
-  color: #a5a197;
-  font-size: 13px;
-  line-height: 1.7;
+.studio-editor-close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #9b978e;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.studio-editor-close:hover:not(:disabled) {
+  color: #f3f0e9;
+  background: #242321;
+  border-color: #383630;
 }
 
 .studio-editor-preview {
   position: relative;
-  flex-shrink: 0;
+  display: block;
   width: 100%;
-  aspect-ratio: 24 / 9;
+  aspect-ratio: 24 / 11;
   padding: 0;
   overflow: hidden;
-  border: 1px dashed #35332e;
-  border-radius: 12px;
-  color: #a5a197;
-  background: #141413;
+  isolation: isolate;
+  color: #b8a47e;
+  background: #090909;
+  border: 1px solid #39362f;
+  border-radius: 7px;
   font: inherit;
   cursor: pointer;
+  transition: border-color 180ms ease;
 }
 
-.studio-editor-preview:hover {
-  border-color: #c4a66a;
+.studio-editor-preview:hover:not(:disabled) {
+  border-color: #b39a6d;
 }
 
 .studio-editor-preview img {
@@ -99,92 +129,212 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 24px;
-  font-size: 13px;
+  justify-content: center;
+  gap: 11px;
+  height: 100%;
+  padding-bottom: 36px;
+  box-sizing: border-box;
+  color: #89857c;
+  font-size: 0.8rem;
 }
 
 .studio-editor-preview-action {
   position: absolute;
   right: 10px;
   bottom: 10px;
-  display: inline-flex;
+  left: 10px;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  color: #f0eee8;
-  background: rgba(20, 20, 19, 0.78);
-  font-size: 12px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  color: #f3f0e9;
+  background: rgba(17, 17, 16, 0.88);
+  border: 1px solid rgba(240, 238, 232, 0.18);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+}
+
+.studio-editor-preview:hover .studio-editor-preview-action {
+  color: #e2cca4;
+  border-color: rgba(211, 185, 139, 0.65);
+}
+
+.studio-editor-note {
+  margin: 9px 0 0;
+  color: #89857c;
+  font-size: 0.8rem;
 }
 
 .studio-editor-error {
-  margin: 0;
-  color: #d9847c;
-  font-size: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 13px;
+  color: #ff8585;
+  background: rgba(255, 133, 133, 0.055);
+  border: 1px solid rgba(255, 133, 133, 0.24);
+  border-radius: 7px;
+  font-size: 0.825rem;
+  line-height: 1.5;
+}
+
+.studio-editor-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .studio-editor-actions {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 11px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #292722;
 }
 
 .studio-editor-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 42px;
-  padding: 0 20px;
-  border: 1px solid #35332e;
-  border-radius: 8px;
-  color: #f0eee8;
-  background: transparent;
+  padding: 0 17px;
+  border-radius: 7px;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
 }
 
-.studio-editor-actions button:hover:not(:disabled) {
-  border-color: #c4a66a;
+.studio-editor-actions .studio-editor-cancel {
+  color: #c5c0b6;
+  background: #171715;
+  border: 1px solid #39362f;
+}
+
+.studio-editor-actions .studio-editor-cancel:hover:not(:disabled) {
+  color: #f3f0e9;
+  background: #23221f;
+  border-color: #514b3e;
 }
 
 .studio-editor-actions .studio-editor-remove {
   margin-right: auto;
-  color: #d9847c;
+  color: #ff8585;
+  background: transparent;
+  border: 1px solid rgba(255, 133, 133, 0.24);
+}
+
+.studio-editor-actions .studio-editor-remove:hover:not(:disabled) {
+  background: rgba(255, 133, 133, 0.055);
 }
 
 .studio-editor-actions .studio-editor-save {
-  border-color: #d3b98b;
   color: #17140e;
   background: #d3b98b;
-  font-weight: 600;
+  border: 1px solid #d3b98b;
+}
+
+.studio-editor-actions .studio-editor-save:hover:not(:disabled) {
+  background: #e2cca4;
+  border-color: #e2cca4;
+  transform: translateY(-1px);
 }
 
 .studio-editor button:disabled {
-  opacity: 0.45;
-  cursor: default;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .studio-editor button:focus-visible {
-  outline: 2px solid #c4a66a;
-  outline-offset: 2px;
+  outline: 2px solid #d3b98b;
+  outline-offset: 3px;
 }
 
-@media (max-width: 700px) {
+.studio-editor-spinner {
+  animation: studio-editor-spin 850ms linear infinite;
+}
+
+@keyframes studio-editor-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes studio-editor-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@keyframes studio-editor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 680px) {
   .studio-editor-backdrop {
-    padding: 0;
+    align-items: flex-start;
+    padding: 12px;
   }
 
   .studio-editor {
     width: 100%;
-    height: 100dvh;
-    padding: 20px;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom));
-    border: none;
-    border-radius: 0;
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+    border-radius: 11px;
+  }
+
+  .studio-editor-header {
+    gap: 10px;
+  }
+
+  .studio-editor-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .studio-editor-header p {
+    font-size: 0.82rem;
   }
 
   .studio-editor-preview {
     aspect-ratio: 16 / 10;
   }
+
+  .studio-editor-actions {
+    flex-wrap: wrap;
+  }
+
+  .studio-editor-actions button {
+    flex: 1;
+  }
+
+  .studio-editor-actions .studio-editor-remove {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .studio-editor-backdrop,
+  .studio-editor,
+  .studio-editor-spinner {
+    animation: none;
+  }
+
+  .studio-editor button {
+    transition: none;
+  }
+}

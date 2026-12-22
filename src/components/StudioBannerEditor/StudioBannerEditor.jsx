@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Upload, X } from "lucide-react";
+import {
+  AlertCircle,
+  ImagePlus,
+  LoaderCircle,
+  Upload,
+  X,
+} from "lucide-react";
 import studioBannerApi from "../../service/studioBannerApi";
 import cineToast from "../CineToast/CineToast";
 import "./StudioBannerEditor.css";
@@ -104,6 +110,10 @@ function StudioBannerEditor({ studio, onClose, onSaved }) {
           <div>
             <span className="studio-editor-eyebrow">STUDIO BANNER</span>
             <h2 id="studio-editor-title">{studio.name}</h2>
+            <p>
+              The banner is shown on its own, with no title over it. A wide
+              picture of about 2400 × 1100 works best.
+            </p>
           </div>
           <button
             type="button"
@@ -112,14 +122,9 @@ function StudioBannerEditor({ studio, onClose, onSaved }) {
             disabled={busy}
             aria-label="Close"
           >
-            <X size={19} strokeWidth={1.6} aria-hidden="true" />
+            <X size={19} aria-hidden="true" />
           </button>
         </header>
-
-        <p className="studio-editor-hint">
-          A wide picture works best, about 2400 × 1100. The studio name is shown
-          over its left side. JPEG, PNG, WebP or GIF, up to 15 MB.
-        </p>
 
         <button
           type="button"
@@ -149,10 +154,15 @@ function StudioBannerEditor({ studio, onClose, onSaved }) {
           hidden
         />
 
+        <p className="studio-editor-note">
+          JPEG, PNG, WebP or GIF, up to 15 MB.
+        </p>
+
         {error && (
-          <p className="studio-editor-error" role="alert">
-            {error}
-          </p>
+          <div className="studio-editor-error" role="alert">
+            <AlertCircle size={17} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
         )}
 
         <footer className="studio-editor-actions">
@@ -192,6 +202,13 @@ function StudioBannerEditor({ studio, onClose, onSaved }) {
               )
             }
           >
+            {busy && (
+              <LoaderCircle
+                size={16}
+                className="studio-editor-spinner"
+                aria-hidden="true"
+              />
+            )}
             {busy ? "Saving…" : "Save banner"}
           </button>
         </footer>

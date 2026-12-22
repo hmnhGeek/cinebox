@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
+  ArrowLeft,
   ChevronRight,
   ImagePlus,
   LoaderCircle,
@@ -153,6 +154,9 @@ function DiscoveryPage() {
   const bannerUrl = studio.data?.bannerUrl;
   const studioBannerUrl =
     isStudioPage && bannerUrl !== failedHeroUrl ? bannerUrl : null;
+
+  // A studio's own banner is shown bare: no title or description over it.
+  const useCleanStudioHero = Boolean(studioBannerUrl);
 
   const heroSrc = useCleanActorHero
     ? profileHeroUrl
@@ -472,6 +476,18 @@ function DiscoveryPage() {
       {/* Outside the hero, so its faded edges do not fade the button. */}
       {isStudioPage && studio.id === id && studio.data && (
         <div className="discovery-studio-actions">
+          {useCleanStudioHero && (
+            <button
+              type="button"
+              className="discovery-back-button discovery-studio-back"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+            >
+              <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
+              Back
+            </button>
+          )}
+
           <button
             type="button"
             className="discovery-studio-banner-button"
@@ -488,7 +504,7 @@ function DiscoveryPage() {
           heroImageLoaded ? "hero-ready" : "hero-loading"
         } ${useCleanActorHero ? "discovery-hero-actor" : ""} ${
           hasActorProfileContent ? "discovery-hero-actor-page" : ""
-        }`}
+        } ${useCleanStudioHero ? "discovery-hero-studio" : ""}`}
         aria-label={
           useCleanActorHero ? "Actor profile hero" : "Discovery collection"
         }
@@ -540,7 +556,13 @@ function DiscoveryPage() {
 
         <div className="discovery-hero-overlay" />
 
-        {heroImageLoaded && (
+        {useCleanStudioHero && (
+          <h1 className="discovery-visually-hidden">
+            {discoveryName || studio.data?.name}
+          </h1>
+        )}
+
+        {heroImageLoaded && !useCleanStudioHero && (
           <div className="discovery-hero-content">
             <button
               className="discovery-back-button"
@@ -737,7 +759,11 @@ function DiscoveryPage() {
         <section className="discovery-results-heading">
           <div className="discovery-results-title">
             <span className="discovery-section-eyebrow">
-              {isActorPage ? "FILMOGRAPHY" : "YOUR DISCOVERIES"}
+              {isActorPage
+                ? "FILMOGRAPHY"
+                : useCleanStudioHero
+                  ? studio.data.name.toUpperCase()
+                  : "YOUR DISCOVERIES"}
             </span>
           </div>
 
