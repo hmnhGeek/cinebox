@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-22
+
+Adds favourites and custom studio banners, and fixes the navbar on phones.
+
 ### Fixed
 - Navbar on phones: the search box was squeezed too small to type in. The header now has two rows, with a full-width search under the logo and icons, larger tap targets, and search results and the Tasks menu placed below it.
 
