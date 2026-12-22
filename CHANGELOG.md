@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- A movie resumed from a saved position started playing again from the beginning after it finished. It now stays stopped, like a movie watched from the start.
+
 ## 1.8.0 - 2026-12-22
 
 Adds favourites and custom studio banners, and fixes the navbar on phones.

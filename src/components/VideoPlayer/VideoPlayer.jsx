@@ -94,6 +94,8 @@ export default function VideoPlayer({
   const hideTimerRef = useRef(null);
 
   const initialSeekAppliedRef = useRef(false);
+  // A ref, so a changed resume position does not set the video up again.
+  const initialPlaybackTimeRef = useRef(initialPlaybackTime);
   const lastProgressSaveAtRef = useRef(0);
 
   const [playing, setPlaying] = useState(false);
@@ -294,6 +296,10 @@ export default function VideoPlayer({
   );
 
   useEffect(() => {
+    initialPlaybackTimeRef.current = initialPlaybackTime;
+  }, [initialPlaybackTime]);
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
@@ -379,7 +385,10 @@ export default function VideoPlayer({
       if (!initialSeekAppliedRef.current) {
         initialSeekAppliedRef.current = true;
 
-        const requestedPosition = Math.max(0, Number(initialPlaybackTime) || 0);
+        const requestedPosition = Math.max(
+          0,
+          Number(initialPlaybackTimeRef.current) || 0,
+        );
 
         if (
           requestedPosition > 0 &&
@@ -496,12 +505,6 @@ export default function VideoPlayer({
 
     document.addEventListener("fullscreenchange", onFullscreenChange);
 
-    if (autoPlay) {
-      video.play().catch((error) => {
-        console.warn("Autoplay was blocked:", error);
-      });
-    }
-
     return () => {
       /*
        * Persist the last position if the player is closed or unmounted.
@@ -526,8 +529,6 @@ export default function VideoPlayer({
   }, [
     src,
     initialMuted,
-    initialPlaybackTime,
-    autoPlay,
     lastPlaybackTimeRef,
     playbackDurationRef,
     onProgress,
@@ -535,6 +536,16 @@ export default function VideoPlayer({
     onEnded,
     lockLandscape,
   ]);
+
+  // Kept apart from the listeners above: play() restarts an ended video, so it
+  // must only run for a new video. Declared after them so they see "play".
+  useEffect(() => {
+    if (!autoPlay) return;
+
+    videoRef.current?.play().catch((error) => {
+      console.warn("Autoplay was blocked:", error);
+    });
+  }, [src, autoPlay]);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
