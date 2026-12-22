@@ -21,6 +21,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - The dev server proxies the API to `VITE_PROXY_TARGET` (an existing `VITE_API_BASE_URL` still works), and the app always calls the address that served it.
 
 ### Fixed
+- On phones, the menu button on a movie page stays beside Play instead of dropping to the next line.
 - A movie resumed from a saved position started playing again from the beginning after it finished. It now stays stopped, like a movie watched from the start.
 
 ## 1.8.0 - 2026-12-22

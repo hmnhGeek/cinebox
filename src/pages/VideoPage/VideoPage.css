@@ -852,14 +852,15 @@
   }
 
   .hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 15px;
+    flex-wrap: nowrap;
+    gap: 12px;
     margin-top: 25px;
   }
 
+  /* Takes what the menu button leaves, so the two share one line. */
   .play-button {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
 
   .movie-details {
