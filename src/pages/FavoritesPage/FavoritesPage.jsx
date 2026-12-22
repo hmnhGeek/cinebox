@@ -180,7 +180,7 @@ export default function FavoritesPage() {
 
             <h1>Favourites</h1>
 
-            <p>The films you love, kept together as posters.</p>
+            <p>A home for the favourites you keep returning to.</p>
           </div>
 
           {!loading && !error && total > 0 && (
