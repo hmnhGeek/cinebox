@@ -9,6 +9,7 @@ import CollectionVideosPage from "./pages/CollectionsVideoPage/CollectionsVideoP
 import DiscoveryPage from "./pages/DiscoveryPage/DiscoveryPage";
 import SearchResultsPage from "./pages/SearchResultsPage/SearchResultsPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
+import ProfilePage from "./pages/ProfilePage/ProfilePage";
 import Header from "./components/Header/Header";
 import PhotoAlbumPage from "./pages/PhotoAlbumPage/PhotoAlbumPage";
 import PhotoTagsPage from "./pages/PhotoTagsPage/PhotoTagsPage";
@@ -98,6 +99,7 @@ function CineBox() {
                 />
 
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
               </Routes>
 
               <ChatAssistant />

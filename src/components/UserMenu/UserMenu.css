@@ -91,14 +91,14 @@
   color: #dec58e;
 }
 
-.user-menu-panel .user-menu-settings {
-  margin-bottom: 6px;
-  border-bottom: 1px solid #302e29;
-  border-radius: 8px 8px 0 0;
+.user-menu-panel .user-menu-page[aria-current="page"] {
+  color: #dec58e;
 }
 
-.user-menu-panel .user-menu-settings[aria-current="page"] {
-  color: #dec58e;
+.user-menu-panel .user-menu-leave {
+  margin-top: 6px;
+  border-top: 1px solid #302e29;
+  border-radius: 0 0 8px 8px;
 }
 
 /* The same surface, header, fields and buttons as CineBox's other modals. */
