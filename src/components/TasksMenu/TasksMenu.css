@@ -348,11 +348,11 @@
 
   .tasksmenu-panel {
     position: fixed;
-    top: 70px;
+    top: 114px;
     right: 12px;
     left: 12px;
     width: auto;
-    max-height: calc(100dvh - 86px);
+    max-height: calc(100dvh - 130px);
   }
 
   .tasksmenu-row-top {
