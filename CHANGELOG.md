@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- Navbar on phones: the search box was squeezed too small to type in. The header now has two rows, with a full-width search under the logo and icons, larger tap targets, and search results and the Tasks menu placed below it.
+
 ### Added
 - Studio banners: upload your own banner for a studio from the corner of its page header, replace it or remove it. A banner is shown on its own, with the studio name moved below it. Without one, the page shows the default artwork as before.
 - Collection filter on both Favourites tabs, shown when favourites come from two or more collections and remembered for each tab. More than six collections switch from chips to a searchable dropdown.

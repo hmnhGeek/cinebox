@@ -696,70 +696,6 @@
   }
 }
 
-@media (max-width: 700px) {
-  .app-header {
-    height: 64px;
-    padding: 0 18px;
-    gap: 12px;
-  }
-
-  .app-logo {
-    height: 39px;
-  }
-
-  .header-navigation {
-    gap: 4px;
-  }
-
-  .header-navigation-link {
-    gap: 6px;
-    padding: 8px 6px;
-    font-size: 12px;
-  }
-
-  .header-navigation-link svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .header-search {
-    width: min(100%, 340px);
-  }
-
-  .header-search-form {
-    height: 40px;
-    gap: 8px;
-    padding: 0 10px;
-  }
-
-  .header-search-input {
-    font-size: 13px;
-  }
-
-  .search-dropdown {
-    position: fixed;
-    top: 64px;
-    left: 10px;
-    right: 10px;
-    width: auto;
-    max-height: calc(100vh - 78px);
-    overflow-y: auto;
-  }
-
-  .search-suggestion-thumbnail {
-    width: 84px;
-  }
-
-  .search-suggestion {
-    gap: 10px;
-    padding: 9px 7px;
-  }
-
-  .search-suggestion-description {
-    -webkit-line-clamp: 1;
-  }
-}
-
 /* Photo suggestions */
 
 .search-photo-thumbnail {
@@ -792,53 +728,6 @@
   white-space: nowrap;
 }
 
-@media (max-width: 430px) {
-  .app-header {
-    padding: 0 12px;
-    gap: 8px;
-  }
-
-  .app-logo {
-    height: 34px;
-  }
-
-  .header-navigation {
-    gap: 3px;
-  }
-
-  .header-navigation-link {
-    gap: 5px;
-    padding: 7px 4px;
-    font-size: 11px;
-  }
-
-  .header-navigation-link svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .header-search {
-    width: auto;
-    flex: 1;
-  }
-
-  .header-search-form {
-    gap: 7px;
-  }
-
-  .header-search-shortcut {
-    display: none;
-  }
-
-  .search-suggestion-thumbnail {
-    width: 76px;
-  }
-
-  .search-suggestion-title {
-    font-size: 12px;
-  }
-}
-
 /* Navigation labels plus search do not fit on narrow screens. */
 @media (max-width: 1024px) {
   .header-navigation-link span {
@@ -851,17 +740,102 @@
   }
 }
 
-@media (max-width: 480px) {
+/* =========================================
+   Phones: two rows. Logo and icons on top,
+   a full-width search underneath.
+   ========================================= */
+
+@media (max-width: 700px) {
+  .app-header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px 0;
+    padding: 8px 12px 10px;
+  }
+
+  .app-logo {
+    height: 34px;
+  }
+
   .header-navigation {
     gap: 0;
+    margin-left: auto;
   }
 
-  .header-navigation-link {
-    min-width: 32px;
-  }
-
+  .header-navigation-link,
   .header-settings-link {
-    margin-left: -6px;
+    min-width: 40px;
+    min-height: 40px;
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .header-search {
+    order: 1;
+    flex: 0 0 100%;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .header-search-form {
+    height: 40px;
+    gap: 9px;
+    padding: 0 11px;
+  }
+
+  /* 16px stops iOS zooming the page when the field is focused. */
+  .header-search-input {
+    font-size: 16px;
+  }
+
+  .header-search-shortcut {
+    display: none;
+  }
+
+  .header-search-clear {
+    width: 36px;
+    height: 36px;
+    margin-right: -7px;
+  }
+
+  .search-dropdown {
+    top: calc(100% + 8px);
+    /* Ends above the floating assistant button. */
+    max-height: calc(100dvh - 190px);
+    overflow-y: auto;
+  }
+
+  .search-suggestion-list {
+    max-height: none;
+  }
+
+  .search-suggestion {
+    gap: 10px;
+    padding: 9px 7px;
+  }
+
+  .search-suggestion-thumbnail {
+    width: 76px;
+  }
+
+  .search-suggestion-title {
+    font-size: 12px;
+  }
+
+  .search-suggestion-description {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Very narrow phones: make room for five 40px buttons beside the logo. */
+@media (max-width: 360px) {
+  .app-header {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .app-logo {
+    height: 28px;
   }
 }
 
