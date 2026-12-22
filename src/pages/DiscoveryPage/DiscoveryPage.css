@@ -1875,3 +1875,75 @@
     flex: 0 0 auto;
   }
 }
+
+/* Studio pages: change the banner. The button's right edge lines up with the
+   results below, at every width. */
+
+.discovery-studio-actions {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1920px;
+  height: 0;
+  margin: 0 auto;
+}
+
+.discovery-studio-banner-button {
+  position: absolute;
+  top: 20px;
+  right: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(196, 166, 106, 0.35);
+  border-radius: 7px;
+  color: #dec58e;
+  background: rgba(20, 20, 19, 0.5);
+  backdrop-filter: blur(8px);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.discovery-studio-banner-button:hover {
+  border-color: #c4a66a;
+  background: rgba(196, 166, 106, 0.14);
+}
+
+.discovery-studio-banner-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1600px) {
+  .discovery-studio-banner-button {
+    right: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  .discovery-studio-banner-button {
+    right: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .discovery-studio-banner-button {
+    top: 14px;
+    right: 16px;
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discovery-studio-banner-button {
+    transition: none;
+  }
+}
