@@ -20,6 +20,7 @@ import { ActorsFilterProvider } from "./context/ActorsFilterContext";
 import { Toaster } from "react-hot-toast";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import ActorsPage from "./pages/ActorsPage/ActorsPage";
+import FavoritesPage from "./pages/FavoritesPage/FavoritesPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
 function App() {
@@ -69,6 +70,8 @@ function App() {
                 <Route path="/search" element={<SearchResultsPage />} />
 
                 <Route path="/actors" element={<ActorsPage />} />
+
+                <Route path="/favorites" element={<FavoritesPage />} />
 
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route

@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Collection filter on both Favourites tabs, shown when favourites come from two or more collections and remembered for each tab. More than six collections switch from chips to a searchable dropdown.
+- Favourite albums and photos: a gem on album covers, the album header, photo tiles and the photo viewer (keyboard F). The Favourites page has Films and Photos tabs; Photos shows favourite albums and photos, with a viewer and slideshow across albums.
+- Favourites: a Favourites page (gem icon in the top bar) that always shows posters, never landscape cards. It uses the same layout as the Actors page: small label, title, a film count and a poster grid with the title and year under each poster. A small remove icon appears on a poster when you hover it (always shown on touch screens). The movie page actions menu can be used with the keyboard. The Favourites page is introduced as a home for the favourites you keep returning to. It has loading, empty and error states, a fallback tile for a missing poster, and works on phones, tablets and desktop.
+- A quiet "..." actions menu on the movie page now holds Mark as completed, Add to / Remove from Favourites and Edit metadata, leaving Play as the only main button. Movie cards in a collection have a gem button at the right of the title row to add or remove a favourite in one click.
+
 ## 1.7.0 - 2026-12-21
 
 Adds merging of duplicate actors.

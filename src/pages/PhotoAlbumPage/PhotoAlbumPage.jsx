@@ -25,6 +25,7 @@ import {
 import { enterScreenFullscreen } from "../../service/fullscreen";
 import { pluralize } from "../../service/photoFormat";
 import "../../components/PhotoShared/PhotoShared.css";
+import PhotoFavoriteButton from "../../components/PhotoFavoriteButton/PhotoFavoriteButton";
 import "./PhotoAlbumPage.css";
 
 const PAGE_SIZE = 60;
@@ -80,14 +81,15 @@ function buildRows(images, width, targetHeight) {
   return rows;
 }
 
-function Thumb({ src, name, onClick, style }) {
+function Thumb({ src, name, onClick, style, favorite }) {
   const [failed, setFailed] = useState(false);
 
   return (
+    <span className="photoalbum-tile" style={style}>
     <button
       type="button"
       className="photoalbum-photo"
-      style={style}
+      style={{ width: "100%" }}
       onClick={onClick}
       aria-label={`Open ${name}`}
     >
@@ -105,6 +107,8 @@ function Thumb({ src, name, onClick, style }) {
         />
       )}
     </button>
+    <PhotoFavoriteButton item={favorite} name={name} />
+    </span>
   );
 }
 
@@ -351,6 +355,13 @@ function AlbumContent({ collectionId, path, autoPlay }) {
             </button>
           )}
           {album && (
+            <PhotoFavoriteButton
+              variant="pill"
+              item={{ collectionId, path }}
+              name={album.name}
+            />
+          )}
+          {album && (
             <PhotoAlbumTags
               collectionId={collectionId}
               path={path}
@@ -437,6 +448,7 @@ function AlbumContent({ collectionId, path, autoPlay }) {
                           .join(", ") || "No photos yet"
                       }
                       covers={child.covers}
+                      favorite={{ collectionId, path: child.path }}
                       onOpen={() => openFolder(child.path)}
                     />
                   ))}
@@ -486,6 +498,7 @@ function AlbumContent({ collectionId, path, autoPlay }) {
                     <Thumb
                       key={image.id}
                       name={image.name}
+                      favorite={{ collectionId, path, imageId: image.id }}
                       src={photoImageUrl(
                         collectionId,
                         path,

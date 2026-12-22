@@ -1,0 +1,82 @@
+.photofav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    opacity 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    background 200ms ease;
+}
+
+.photofav:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.photofav.is-on {
+  color: #dec58e;
+}
+
+.photofav.is-on svg {
+  fill: rgba(222, 197, 142, 0.3);
+}
+
+.photofav--overlay {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(240, 238, 232, 0.14);
+  border-radius: 999px;
+  background: rgba(11, 11, 11, 0.6);
+  color: #f0eee8;
+  opacity: 0;
+}
+
+/* Shown on hover or focus of the tile, and always once it is a favourite. */
+*:hover > .photofav--overlay,
+*:focus-within > .photofav--overlay,
+.photofav--overlay.is-on {
+  opacity: 1;
+}
+
+.photofav--overlay:hover {
+  border-color: #c4a66a;
+}
+
+.photofav--pill {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid rgba(196, 166, 106, 0.35);
+  border-radius: 7px;
+  background: rgba(28, 27, 25, 0.72);
+  color: #dec58e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.photofav--pill:hover {
+  border-color: #c4a66a;
+  background: rgba(196, 166, 106, 0.1);
+}
+
+@media (hover: none) {
+  .photofav--overlay {
+    width: 40px;
+    height: 40px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photofav {
+    transition: none;
+  }
+}
