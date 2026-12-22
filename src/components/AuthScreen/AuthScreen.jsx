@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { changePassword, login, recoverAccount, setUpCineBox } from "../../service/authApi";
 import PasswordForm from "./PasswordForm";
 import RecoveryCode from "./RecoveryCode";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo.svg";
 import "./AuthScreen.css";
 
 function Field({ label, hint, ...input }) {
@@ -76,7 +76,7 @@ function SignInForm({ onDone, onForgot }) {
   );
 
   return (
-    <Frame title="Welcome back" subtitle="Sign in to your cinema.">
+    <Frame title="Welcome back">
       <form onSubmit={submit}>
         <Field
           label="User name"
