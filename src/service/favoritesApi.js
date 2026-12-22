@@ -1,3 +1,5 @@
+import { queueWrite } from "./writeQueue";
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
   /\/$/,
   "",
@@ -41,20 +43,24 @@ export async function getFavoriteStatus(mediaItemId) {
   );
 }
 
-export async function addFavorite(mediaItemId) {
-  return handleResponse(
-    await fetch(
-      `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
-      { method: "PUT" },
+export function addFavorite(mediaItemId) {
+  return queueWrite(async () =>
+    handleResponse(
+      await fetch(
+        `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
+        { method: "PUT" },
+      ),
     ),
   );
 }
 
-export async function removeFavorite(mediaItemId) {
-  return handleResponse(
-    await fetch(
-      `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
-      { method: "DELETE" },
+export function removeFavorite(mediaItemId) {
+  return queueWrite(async () =>
+    handleResponse(
+      await fetch(
+        `${FAVORITES_API_URL}/media-items/${encodeURIComponent(mediaItemId)}`,
+        { method: "DELETE" },
+      ),
     ),
   );
 }

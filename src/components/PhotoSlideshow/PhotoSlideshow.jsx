@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { enterScreenFullscreen, leaveScreenFullscreen } from "../../service/fullscreen";
-import { photoImageUrl } from "../../service/photoApi";
+import { photoItemUrl } from "../../service/photoApi";
 import { savePhotoPrefs, savePhotoPrefsLater } from "../../service/photoPrefs";
 import { MUSIC_TRACKS, startMusic } from "../../service/slideshowMusic";
 import "./PhotoSlideshow.css";
@@ -166,7 +166,7 @@ function PhotoSlideshow({
       busyRef.current = true;
 
       try {
-        await whenReady(photoImageUrl(albumId, path, images[target].id, 1600), cacheRef.current);
+        await whenReady(photoItemUrl(images[target], albumId, path, 1600), cacheRef.current);
         slideRef.current = target;
         setSlide((state) => ({
           current: target,
@@ -243,7 +243,7 @@ function PhotoSlideshow({
   useEffect(() => {
     [images[slide.current + 1], images[slide.current + 2]].forEach((image) => {
       if (image) {
-        whenReady(photoImageUrl(albumId, path, image.id, 1600), cacheRef.current);
+        whenReady(photoItemUrl(image, albumId, path, 1600), cacheRef.current);
       }
     });
 
@@ -364,12 +364,12 @@ function PhotoSlideshow({
       <div
         className="photoslideshow-backdrop"
         style={{
-          backgroundImage: `url("${photoImageUrl(albumId, path, image.id, 320)}")`,
+          backgroundImage: `url("${photoItemUrl(image, albumId, path, 320)}")`,
         }}
       />
       <div className={`photoslideshow-frame drift-${drift}`}>
         <img
-          src={photoImageUrl(albumId, path, image.id, 1600)}
+          src={photoItemUrl(image, albumId, path, 1600)}
           alt={role === "current" ? image.name : ""}
           draggable="false"
         />

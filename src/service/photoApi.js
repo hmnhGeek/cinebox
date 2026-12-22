@@ -99,6 +99,16 @@ export function photoImageUrl(collectionId, path, imageId, size = 0) {
   return `${BASE}/collections/${id(collectionId)}/image?${params}`;
 }
 
+/** A photo from a mixed list (favourites) carries its own album; otherwise the given one is used. */
+export function photoItemUrl(item, albumId, path, size = 0) {
+  return photoImageUrl(
+    item.albumId ?? albumId,
+    item.path ?? path,
+    item.imageId ?? item.id,
+    size,
+  );
+}
+
 /** A cover is { collectionId, path, imageId }. */
 export function photoCoverUrl(cover, size = 640) {
   return photoImageUrl(cover.collectionId, cover.path, cover.imageId, size);

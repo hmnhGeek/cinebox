@@ -165,6 +165,13 @@
   width: 100%;
 }
 
+.photoalbum-tile {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+}
+
 .photoalbum-row {
   display: flex;
   gap: 4px;

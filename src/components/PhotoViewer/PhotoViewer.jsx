@@ -9,7 +9,9 @@ import {
   ZoomOut,
   X,
 } from "lucide-react";
-import { photoImageUrl } from "../../service/photoApi";
+import { photoItemUrl } from "../../service/photoApi";
+import PhotoFavoriteButton from "../PhotoFavoriteButton/PhotoFavoriteButton";
+import { togglePhotoFavorite } from "../../service/photoFavorites";
 import "./PhotoViewer.css";
 
 function formatSize(bytes) {
@@ -78,7 +80,7 @@ function PhotoViewer({
     [images[index + 1], images[index - 1]].forEach((neighbour) => {
       if (neighbour) {
         const preload = new Image();
-        preload.src = photoImageUrl(albumId, path, neighbour.id, 1600);
+        preload.src = photoItemUrl(neighbour, albumId, path, 1600);
       }
     });
   }, [index, images, albumId, path]);
@@ -95,6 +97,17 @@ function PhotoViewer({
       else if (event.key === "ArrowRight") go(1);
       else if (event.key === "i") setShowInfo((value) => !value);
       else if (event.key === "z") toggleZoom();
+      else if (event.key === "f" && !event.repeat) {
+        const current = images[index];
+        togglePhotoFavorite(
+          {
+            collectionId: current.albumId ?? albumId,
+            path: current.path ?? path,
+            imageId: current.imageId ?? current.id,
+          },
+          current.name,
+        );
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -103,7 +116,7 @@ function PhotoViewer({
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [go, onClose, toggleZoom]);
+  }, [go, onClose, toggleZoom, images, index, albumId, path]);
 
   // Keep the current thumbnail centred in the strip.
   useEffect(() => {
@@ -163,6 +176,17 @@ function PhotoViewer({
           {index + 1} / {Math.max(total, images.length)}
         </span>
 
+        <PhotoFavoriteButton
+          variant="viewer"
+          className="photoviewer-button"
+          name={image.name}
+          item={{
+            collectionId: image.albumId ?? albumId,
+            path: image.path ?? path,
+            imageId: image.imageId ?? image.id,
+          }}
+        />
+
         <button
           type="button"
           className="photoviewer-button"
@@ -218,7 +242,7 @@ function PhotoViewer({
           <img
             key={imageKey}
             className={`photoviewer-image ${loaded ? "is-loaded" : ""}`}
-            src={photoImageUrl(albumId, path, image.id, zoomed ? 0 : 1600)}
+            src={photoItemUrl(image, albumId, path, zoomed ? 0 : 1600)}
             alt={image.name}
             draggable="false"
             onLoad={() => setLoadedKey(imageKey)}
@@ -281,7 +305,7 @@ function PhotoViewer({
               aria-current={itemIndex === index ? "true" : undefined}
             >
               <img
-                src={photoImageUrl(albumId, path, item.id, 320)}
+                src={photoItemUrl(item, albumId, path, 320)}
                 alt=""
                 loading="lazy"
                 decoding="async"

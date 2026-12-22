@@ -8,10 +8,24 @@ import {
 } from "../../service/favoritesApi";
 import cineToast from "../../components/CineToast/CineToast";
 import { forgetFavorite } from "../../service/favoritesStore";
+import FavoritePhotos from "../../components/FavoritePhotos/FavoritePhotos";
+import {
+  getPhotoFavorites,
+  usePhotoFavoritesVersion,
+} from "../../service/photoFavorites";
 import "./FavoritesPage.css";
 
 const PAGE_SIZE = 60;
 const SKELETON_COUNT = 12;
+const TAB_KEY = "cinebox.favouritesTab";
+
+function loadTab() {
+  try {
+    return window.localStorage.getItem(TAB_KEY) === "photos" ? "photos" : "films";
+  } catch {
+    return "films";
+  }
+}
 
 function formatRuntime(minutes) {
   const total = Number(minutes);
@@ -86,6 +100,41 @@ export default function FavoritesPage() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+
+  const [tab, setTab] = useState(loadTab);
+  const [photos, setPhotos] = useState(null);
+  const [photosError, setPhotosError] = useState("");
+  const photosVersion = usePhotoFavoritesVersion();
+  const [photosAttempt, setPhotosAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getPhotoFavorites()
+      .then((data) => {
+        if (cancelled) return;
+        setPhotos(data);
+        setPhotosError("");
+      })
+      .catch((loadError) => {
+        if (!cancelled) setPhotosError(loadError.message);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [photosVersion, photosAttempt]);
+
+  function chooseTab(next) {
+    setTab(next);
+    try {
+      window.localStorage.setItem(TAB_KEY, next);
+    } catch {
+      // Remembering the tab is only a convenience.
+    }
+  }
+
+  const photoTotal = photos ? photos.albums.length + photos.photos.length : null;
 
   const applyFirstPage = useCallback((data) => {
     setItems(data.content || []);
@@ -183,16 +232,35 @@ export default function FavoritesPage() {
             <p>A home for the favourites you keep returning to.</p>
           </div>
 
-          {!loading && !error && total > 0 && (
-            <div className="favorites-count">
-              <Gem size={14} strokeWidth={1.6} aria-hidden="true" />
-              <span>
-                {total} {total === 1 ? "film" : "films"}
-              </span>
-            </div>
-          )}
         </div>
 
+        <div className="favorites-tabs" role="tablist" aria-label="Favourite types">
+          {[
+            ["films", "Films", loading || error ? null : total],
+            ["photos", "Photos", photoTotal],
+          ].map(([key, label, count]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              className={`favorites-tab${tab === key ? " is-active" : ""}`}
+              onClick={() => chooseTab(key)}
+            >
+              {label}
+              {count !== null && <span>{count}</span>}
+            </button>
+          ))}
+        </div>
+
+        {tab === "photos" ? (
+          <FavoritePhotos
+            data={photos}
+            error={photosError}
+            onRetry={() => setPhotosAttempt((value) => value + 1)}
+          />
+        ) : (
+          <>
         {error && (
           <div className="favorites-state" role="alert">
             <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
@@ -261,6 +329,8 @@ export default function FavoritesPage() {
                 <span aria-hidden="true" />
               </div>
             )}
+          </>
+        )}
           </>
         )}
       </section>

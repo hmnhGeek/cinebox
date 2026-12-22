@@ -1,5 +1,6 @@
 import PhotoCovers from "../PhotoCovers/PhotoCovers";
 import "../PhotoShared/PhotoShared.css";
+import PhotoFavoriteButton from "../PhotoFavoriteButton/PhotoFavoriteButton";
 import "./PhotoCard.css";
 
 /** An album card: a cover collage with a caption. */
@@ -11,6 +12,7 @@ function PhotoCard({
   unavailableText = "Folder not found",
   index = 0,
   onOpen,
+  favorite,
 }) {
   return (
     <article
@@ -36,6 +38,7 @@ function PhotoCard({
         </span>
       </button>
 
+      {favorite && <PhotoFavoriteButton item={favorite} name={title} />}
     </article>
   );
 }

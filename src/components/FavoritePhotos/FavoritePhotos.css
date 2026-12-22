@@ -1,0 +1,126 @@
+.favphotos-section {
+  margin-bottom: 38px;
+}
+
+.favphotos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.favphotos-head .favphotos-label {
+  margin: 0;
+}
+
+.favphotos-label {
+  margin: 0 0 14px;
+  color: #c4a66a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Justified rows: each tile grows in proportion to its photo. */
+.favphotos-grid {
+  --row: 180px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.favphotos-grid::after {
+  content: "";
+  flex-grow: 1000;
+}
+
+.favphotos-tile {
+  position: relative;
+  height: var(--row);
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  max-width: 100%;
+}
+
+.favphotos-photo {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: #1c1b19;
+  cursor: pointer;
+}
+
+.favphotos-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.favphotos-photo:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.favphotos-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 300px;
+  padding: 45px 20px;
+  color: #a5a197;
+  text-align: center;
+}
+
+.favphotos-state > svg {
+  color: #c4a66a;
+}
+
+.favphotos-state h2 {
+  margin: 3px 0 0;
+  color: #f0eee8;
+  font-size: 18px;
+}
+
+.favphotos-state p {
+  max-width: 400px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.favphotos-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #4a4030;
+  border-radius: 6px;
+  background: #211f1a;
+  color: #dec58e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.favphotos-button:hover {
+  border-color: #c4a66a;
+}
+
+.favphotos-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .favphotos-grid {
+    --row: 120px;
+  }
+}
