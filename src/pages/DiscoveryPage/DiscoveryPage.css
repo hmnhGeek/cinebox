@@ -1875,3 +1875,132 @@
     flex: 0 0 auto;
   }
 }
+
+/* Studio pages: change the banner. The button's right edge lines up with the
+   results below, at every width. */
+
+.discovery-studio-actions {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1920px;
+  height: 0;
+  margin: 0 auto;
+}
+
+.discovery-studio-banner-button {
+  position: absolute;
+  top: 21px;
+  right: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 7px 0;
+  border: none;
+  border-radius: 3px;
+  color: #f0eee8;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.discovery-studio-banner-button svg {
+  color: #c4a66a;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.9));
+}
+
+.discovery-studio-banner-button:hover {
+  color: #dec58e;
+}
+
+.discovery-studio-banner-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 5px;
+}
+
+@media (min-width: 1600px) {
+  .discovery-studio-banner-button {
+    right: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  .discovery-studio-banner-button {
+    right: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .discovery-studio-banner-button {
+    top: 14px;
+    right: 16px;
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discovery-studio-banner-button {
+    transition: none;
+  }
+}
+
+/* A studio's own banner: the picture carries the header. */
+
+.discovery-hero-studio .discovery-hero-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 20, 19, 0.6) 0%,
+    transparent 28%,
+    transparent 60%,
+    #141413 100%
+  );
+}
+
+.discovery-studio-back {
+  position: absolute;
+  top: 21px;
+  left: 44px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  color: #f0eee8;
+}
+
+.discovery-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 1600px) {
+  .discovery-studio-back {
+    left: 52px;
+  }
+}
+
+@media (max-width: 900px) {
+  .discovery-studio-back {
+    left: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* With no text to fit, the hero shortens so less of the picture is cropped. */
+  .discovery-hero.discovery-hero-studio {
+    height: clamp(230px, 66vw, 410px);
+  }
+
+  .discovery-studio-back {
+    top: 14px;
+    min-height: 40px;
+    left: 16px;
+  }
+}

@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ChevronRight, LoaderCircle, Pencil, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  ImagePlus,
+  LoaderCircle,
+  Pencil,
+  UserRound,
+} from "lucide-react";
 import VideoCard from "../../components/videoCard/VideoCard";
 import PersonPhotoAlbums from "../../components/PersonPhotoAlbums/PersonPhotoAlbums";
 import ActorProfileEditor from "../../components/ActorProfileEditor/ActorProfileEditor";
+import StudioBannerEditor from "../../components/StudioBannerEditor/StudioBannerEditor";
 import actorProfileApi from "../../service/actorProfileApi";
+import studioBannerApi from "../../service/studioBannerApi";
 import "./DiscoveryPage.css";
 import discoveryhero from "../../assets/discoveryhero.jpg";
 
@@ -121,6 +130,11 @@ function DiscoveryPage() {
 
   const discoveryType = DISCOVERY_TYPES[type];
   const isActorPage = type === "actors";
+  const isStudioPage = type === "studios";
+
+  // The studio's own banner, when one has been uploaded.
+  const [studio, setStudio] = useState({ id: null, data: null });
+  const [bannerEditorOpen, setBannerEditorOpen] = useState(false);
 
   const profileImageUrl = useMemo(
     () => resolveApiUrl(actorProfile?.profileImageUrl),
@@ -135,7 +149,37 @@ function DiscoveryPage() {
   const useCleanActorHero =
     isActorPage && Boolean(profileHeroUrl) && failedHeroUrl !== profileHeroUrl;
 
-  const heroSrc = useCleanActorHero ? profileHeroUrl : discoveryhero;
+  // Wait to hear about a banner, so the default image does not flash first.
+  const studioPending = isStudioPage && studio.id !== id;
+  const bannerUrl = studio.data?.bannerUrl;
+  const studioBannerUrl =
+    isStudioPage && bannerUrl !== failedHeroUrl ? bannerUrl : null;
+
+  // A studio's own banner is shown bare: no title or description over it.
+  const useCleanStudioHero = Boolean(studioBannerUrl);
+
+  const heroSrc = useCleanActorHero
+    ? profileHeroUrl
+    : studioPending
+      ? null
+      : studioBannerUrl || discoveryhero;
+
+  useEffect(() => {
+    if (!isStudioPage || !id) return;
+
+    const controller = new AbortController();
+
+    studioBannerApi
+      .getStudio(id, { signal: controller.signal })
+      .then((data) => setStudio({ id, data }))
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        console.warn("Unable to load the studio.", err);
+        setStudio({ id, data: null });
+      });
+
+    return () => controller.abort();
+  }, [isStudioPage, id]);
 
   useEffect(() => {
     setFailedHeroUrl(null);
@@ -279,6 +323,12 @@ function DiscoveryPage() {
   };
 
   const handleHeroImageError = () => {
+    if (studioBannerUrl) {
+      setFailedHeroUrl(studioBannerUrl);
+      setHeroImageLoaded(false);
+      return;
+    }
+
     if (useCleanActorHero && profileHeroUrl) {
       setFailedHeroUrl(profileHeroUrl);
       setHeroImageLoaded(false);
@@ -423,36 +473,64 @@ function DiscoveryPage() {
 
   return (
     <main className="discovery-page">
+      {/* Outside the hero, so its faded edges do not fade the button. */}
+      {isStudioPage && studio.id === id && studio.data && (
+        <div className="discovery-studio-actions">
+          {useCleanStudioHero && (
+            <button
+              type="button"
+              className="discovery-back-button discovery-studio-back"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+            >
+              <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
+              Back
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="discovery-studio-banner-button"
+            onClick={() => setBannerEditorOpen(true)}
+          >
+            <ImagePlus size={15} strokeWidth={1.6} aria-hidden="true" />
+            {bannerUrl ? "Edit banner" : "Add banner"}
+          </button>
+        </div>
+      )}
+
       <section
         className={`discovery-hero ${
           heroImageLoaded ? "hero-ready" : "hero-loading"
         } ${useCleanActorHero ? "discovery-hero-actor" : ""} ${
           hasActorProfileContent ? "discovery-hero-actor-page" : ""
-        }`}
+        } ${useCleanStudioHero ? "discovery-hero-studio" : ""}`}
         aria-label={
           useCleanActorHero ? "Actor profile hero" : "Discovery collection"
         }
       >
-        <img
-          key={`${type}-${id}-${heroSrc}`}
-          className={`discovery-hero-image ${
-            heroImageLoaded ? "loaded" : "loading"
-          }`}
-          src={heroSrc}
-          alt=""
-          fetchPriority="high"
-          onLoad={handleHeroImageLoad}
-          onError={handleHeroImageError}
-          ref={(image) => {
-            if (!image || !image.complete) return;
+        {heroSrc && (
+          <img
+            key={`${type}-${id}-${heroSrc}`}
+            className={`discovery-hero-image ${
+              heroImageLoaded ? "loaded" : "loading"
+            }`}
+            src={heroSrc}
+            alt=""
+            fetchPriority="high"
+            onLoad={handleHeroImageLoad}
+            onError={handleHeroImageError}
+            ref={(image) => {
+              if (!image || !image.complete) return;
 
-            if (image.naturalWidth > 0) {
-              setHeroImageLoaded(true);
-            } else {
-              handleHeroImageError();
-            }
-          }}
-        />
+              if (image.naturalWidth > 0) {
+                setHeroImageLoaded(true);
+              } else {
+                handleHeroImageError();
+              }
+            }}
+          />
+        )}
 
         {!heroImageLoaded && !useCleanActorHero && (
           <div className="discovery-hero-skeleton" aria-hidden="true">
@@ -478,7 +556,13 @@ function DiscoveryPage() {
 
         <div className="discovery-hero-overlay" />
 
-        {heroImageLoaded && (
+        {useCleanStudioHero && (
+          <h1 className="discovery-visually-hidden">
+            {discoveryName || studio.data?.name}
+          </h1>
+        )}
+
+        {heroImageLoaded && !useCleanStudioHero && (
           <div className="discovery-hero-content">
             <button
               className="discovery-back-button"
@@ -675,7 +759,11 @@ function DiscoveryPage() {
         <section className="discovery-results-heading">
           <div className="discovery-results-title">
             <span className="discovery-section-eyebrow">
-              {isActorPage ? "FILMOGRAPHY" : "YOUR DISCOVERIES"}
+              {isActorPage
+                ? "FILMOGRAPHY"
+                : useCleanStudioHero
+                  ? studio.data.name.toUpperCase()
+                  : "YOUR DISCOVERIES"}
             </span>
           </div>
 
@@ -802,6 +890,19 @@ function DiscoveryPage() {
         <PersonPhotoAlbums
           personId={id}
           onCount={(count) => setAlbumCount({ id, count })}
+        />
+      )}
+
+      {isStudioPage && bannerEditorOpen && studio.data && (
+        <StudioBannerEditor
+          studio={studio.data}
+          onClose={() => setBannerEditorOpen(false)}
+          onSaved={(data) => {
+            setStudio({ id, data });
+            setFailedHeroUrl(null);
+            setHeroImageLoaded(false);
+            setBannerEditorOpen(false);
+          }}
         />
       )}
 
