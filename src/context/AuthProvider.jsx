@@ -68,7 +68,7 @@ export default function AuthProvider({ children }) {
     [user, refresh, signOut],
   );
 
-  const ready = user && !user.mustChangePassword;
+  const ready = user && !user.mustChangePassword && !user.recoveryCodeNeeded;
 
   return (
     <AuthContext.Provider value={value}>

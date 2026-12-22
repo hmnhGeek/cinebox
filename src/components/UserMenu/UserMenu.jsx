@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, KeyRound, LogOut, Trash2, X } from "lucide-react";
+import { Camera, KeyRound, LifeBuoy, LogOut, Trash2, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { changePassword, removeMyPicture, setMyPicture } from "../../service/authApi";
 import Avatar from "../Avatar/Avatar";
 import preparePicture from "../Avatar/preparePicture";
 import PasswordForm from "../AuthScreen/PasswordForm";
+import RecoveryCode from "../AuthScreen/RecoveryCode";
 import cineToast from "../CineToast/CineToast";
 import "../AuthScreen/AuthScreen.css";
 import "./UserMenu.css";
 
-function PasswordDialog({ onClose }) {
+function AccountDialog({ icon: Icon, title, description, onClose, children }) {
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -17,27 +18,20 @@ function PasswordDialog({ onClose }) {
   }, []);
 
   return (
-    <dialog ref={dialog} className="user-menu-dialog" onClose={onClose} aria-labelledby="user-menu-password">
+    <dialog ref={dialog} className="user-menu-dialog" onClose={onClose} aria-labelledby="user-menu-title">
       <header className="user-menu-heading">
         <div className="user-menu-icon" aria-hidden="true">
-          <KeyRound size={21} />
+          <Icon size={21} />
         </div>
         <div>
-          <h2 id="user-menu-password">Change password</h2>
-          <p>Every other browser signed in to your account is signed out.</p>
+          <h2 id="user-menu-title">{title}</h2>
+          <p>{description}</p>
         </div>
         <button type="button" className="user-menu-close" onClick={onClose} aria-label="Close">
           <X size={19} aria-hidden="true" />
         </button>
       </header>
-      <PasswordForm
-        currentLabel="Current password"
-        onSubmit={changePassword}
-        onDone={() => {
-          cineToast.success("Your password was changed.");
-          onClose();
-        }}
-      />
+      {children}
     </dialog>
   );
 }
@@ -45,7 +39,8 @@ function PasswordDialog({ onClose }) {
 export default function UserMenu() {
   const { user, isAdmin, signOut, refresh } = useAuth();
   const [open, setOpen] = useState(false);
-  const [changing, setChanging] = useState(false);
+  const [dialog, setDialog] = useState(null);
+  const closeDialog = () => setDialog(null);
   const root = useRef(null);
   const trigger = useRef(null);
   const picker = useRef(null);
@@ -131,12 +126,24 @@ export default function UserMenu() {
             type="button"
             onClick={() => {
               setOpen(false);
-              setChanging(true);
+              setDialog("password");
             }}
           >
             <KeyRound size={16} strokeWidth={1.6} aria-hidden="true" />
             Change password
           </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setDialog("recovery");
+              }}
+            >
+              <LifeBuoy size={16} strokeWidth={1.6} aria-hidden="true" />
+              New recovery code
+            </button>
+          )}
           <button type="button" onClick={signOut}>
             <LogOut size={16} strokeWidth={1.6} aria-hidden="true" />
             Sign out
@@ -144,7 +151,39 @@ export default function UserMenu() {
         </div>
       )}
 
-      {changing && <PasswordDialog onClose={() => setChanging(false)} />}
+      {dialog === "password" && (
+        <AccountDialog
+          icon={KeyRound}
+          title="Change password"
+          description="Every other browser signed in to your account is signed out."
+          onClose={closeDialog}
+        >
+          <PasswordForm
+            currentLabel="Current password"
+            onSubmit={changePassword}
+            onDone={() => {
+              cineToast.success("Your password was changed.");
+              closeDialog();
+            }}
+          />
+        </AccountDialog>
+      )}
+      {dialog === "recovery" && (
+        <AccountDialog
+          icon={LifeBuoy}
+          title="New recovery code"
+          description="It replaces the one you saved before, and is shown only once."
+          onClose={closeDialog}
+        >
+          <RecoveryCode
+            askPassword
+            onDone={() => {
+              cineToast.success("Your new recovery code is saved.");
+              closeDialog();
+            }}
+          />
+        </AccountDialog>
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Profile photos, set from the account menu or, by an administrator, when adding or managing someone. The picture is cropped and shrunk in the browser before it is sent.
 - User accounts: screens to create the administrator, sign in and choose a password, and an account menu to change the password or sign out.
 - Settings has a Users section for administrators: add people, choose their role and collections, reset a password, disable or delete an account.
+- A recovery code for administrators, with **Forgot password?** on the sign-in screen and **New recovery code** in the account menu.
 - Members see only what they may use: no dashboard, tasks, sync, deleting, metadata or tag editing, or library maintenance.
 - Sort, tab and size choices kept in the browser are now separate for each person.
 

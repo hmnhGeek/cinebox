@@ -30,10 +30,27 @@ Choose **Manage** next to their name to change their role or collections, give t
 password, stop them signing in, or delete the account. Deleting an account removes their history and
 favourites. No movie or photo file is touched.
 
-## Forgotten administrator password
+## Forgotten passwords
 
-On the computer CineBox runs on, right-click the CineBox tray icon and choose
-**Reset admin password**. Sign in with the temporary password shown, then choose a new one.
+**A member:** an administrator opens **Settings**, **Users**, **Manage**, and sets a new temporary
+password.
+
+**An administrator:** another administrator can do the same. Otherwise, on the computer CineBox
+runs on, choose **Forgot password?** on the sign-in screen and enter your recovery code.
+
+### The recovery code
+
+CineBox shows it once, after an administrator first signs in. Write it down and keep it away from
+this computer. It works once, and you then get a new one. To replace it at any time, choose your
+picture, then **New recovery code**.
+
+### If the password and the code are both lost
+
+1. Quit CineBox.
+2. In the folder that holds CineBox's database (for the Windows app, `%LOCALAPPDATA%\CineBox\data`),
+   create an empty text file named `reset-admin-password.txt`.
+3. Start CineBox, then open the file. It now holds a temporary password for the first administrator.
+4. Sign in, choose your own password, and delete the file.
 
 ## Using other devices
 

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { changePassword, login, setUpCineBox } from "../../service/authApi";
+import { changePassword, login, recoverAccount, setUpCineBox } from "../../service/authApi";
 import PasswordForm from "./PasswordForm";
+import RecoveryCode from "./RecoveryCode";
 import logo from "../../assets/logo.png";
 import "./AuthScreen.css";
 
@@ -65,7 +66,7 @@ function Submit({ busy, error, children }) {
   );
 }
 
-function SignInForm({ onDone }) {
+function SignInForm({ onDone, onForgot }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -106,6 +107,78 @@ function SignInForm({ onDone }) {
           Sign in
         </Submit>
       </form>
+      <button type="button" className="auth-link" onClick={onForgot}>
+        Forgot password?
+      </button>
+    </Frame>
+  );
+}
+
+function RecoverForm({ onDone, onBack, thisComputer }) {
+  const [username, setUsername] = useState("");
+  const [code, setCode] = useState("");
+  const [newPassword, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const { busy, error, submit } = useSubmit(async () => {
+    if (newPassword !== again) throw new Error("The two passwords are different.");
+    await recoverAccount({ username, code, newPassword });
+  }, onDone);
+
+  return (
+    <Frame
+      title="Forgot password?"
+      subtitle={
+        thisComputer
+          ? "Administrators can use their recovery code. Everyone else: ask an administrator for a temporary password."
+          : "Ask an administrator for a temporary password. An administrator's recovery code works only on the computer CineBox runs on."
+      }
+    >
+      {thisComputer && (
+        <form onSubmit={submit}>
+          <Field
+            label="User name"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            autoFocus
+            required
+          />
+          <Field
+            label="Recovery code"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            required
+          />
+          <Field
+            label="New password"
+            hint="At least 10 characters."
+            type="password"
+            value={newPassword}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="new-password"
+            minLength={10}
+            required
+          />
+          <Field
+            label="New password again"
+            type="password"
+            value={again}
+            onChange={(event) => setAgain(event.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          <Submit busy={busy} error={error}>
+            Set new password
+          </Submit>
+        </form>
+      )}
+      <button type="button" className="auth-link" onClick={onBack}>
+        Back to sign in
+      </button>
     </Frame>
   );
 }
@@ -170,6 +243,8 @@ function SetupForm({ onDone }) {
 }
 
 export default function AuthScreen({ status, failed, onDone, onSignOut }) {
+  const [forgot, setForgot] = useState(false);
+
   if (!status) {
     return (
       <Frame title={failed ? "CineBox can't be reached" : "Starting CineBox"}>
@@ -219,5 +294,23 @@ export default function AuthScreen({ status, failed, onDone, onSignOut }) {
     );
   }
 
-  return <SignInForm onDone={onDone} />;
+  if (status.user?.recoveryCodeNeeded) {
+    return (
+      <Frame
+        title="Save your recovery code"
+        subtitle="If you forget your password, this code lets you set a new one. CineBox shows it only once."
+      >
+        <RecoveryCode onDone={onDone} />
+        <button type="button" className="auth-link" onClick={onSignOut}>
+          Sign out
+        </button>
+      </Frame>
+    );
+  }
+
+  return forgot ? (
+    <RecoverForm onDone={onDone} onBack={() => setForgot(false)} thisComputer={status.thisComputer} />
+  ) : (
+    <SignInForm onDone={onDone} onForgot={() => setForgot(true)} />
+  );
 }

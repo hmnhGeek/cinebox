@@ -191,6 +191,11 @@
   font-size: 0.875rem;
 }
 
+.user-menu-dialog .auth-link {
+  margin-left: auto;
+  margin-right: auto;
+}
+
 @media (max-width: 480px) {
   .user-menu-dialog {
     padding: 22px 18px;
