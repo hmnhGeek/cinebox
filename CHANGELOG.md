@@ -8,6 +8,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 Release of CineBox 2.0.0: sign-in, user management and a profile page for each person.
 
+**After updating from 1.8.0:** close any open CineBox tabs, open CineBox again and press Ctrl+F5. The browser can otherwise show the old screen, which says it could not load collections.
+
 ### Added
 - A **My profile** page: your photo, viewing figures, continue watching, recently watched, favourites, your collections, and your password and recovery code.
 - Administrators can change a user name under Settings, Users; the dialog says as you type whether it is free.
