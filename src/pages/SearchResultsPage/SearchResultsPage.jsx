@@ -12,7 +12,7 @@ import {
   getSearchResults,
   getSearchSuggestions,
 } from "../../service/searchApis";
-import { photoHitItems, searchPhotosShared } from "../../service/photoSearch";
+import { followPhotoSearch, photoHitItems } from "../../service/photoSearch";
 import "./SearchResultsPage.css";
 
 function getImageUrl(url) {
@@ -96,7 +96,12 @@ function SearchResultsPage() {
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
   const [actors, setActors] = useState([]);
-  const [photos, setPhotos] = useState({ query: "", items: [], truncated: false });
+  const [photos, setPhotos] = useState({
+    query: "",
+    items: [],
+    truncated: false,
+    reading: false,
+  });
   const [loading, setLoading] = useState(false);
   const [actorsLoading, setActorsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -188,28 +193,20 @@ function SearchResultsPage() {
   useEffect(() => {
     if (query.length < 2) return undefined;
 
-    const controller = new AbortController();
-
-    searchPhotosShared(query, controller.signal)
-      .then((result) =>
-        setPhotos({
-          query,
-          items: photoHitItems(result),
-          truncated: Boolean(result?.truncated),
-        }),
-      )
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setPhotos({ query, items: [], truncated: false });
-        }
-      });
-
-    return () => controller.abort();
+    return followPhotoSearch(query, (result) =>
+      setPhotos({
+        query,
+        items: photoHitItems(result),
+        truncated: Boolean(result?.truncated),
+        reading: Boolean(result?.reading),
+      }),
+    );
   }, [query]);
 
   const photosLoading = query.length >= 2 && photos.query !== query;
   const photoItems = photosLoading ? [] : photos.items;
   const hasPhotos = photoItems.length > 0;
+  const readingPhotos = !photosLoading && query.length >= 2 && photos.reading;
 
   const videos = data?.content || [];
   const totalVideoResults = data?.totalElements ?? videos.length;
@@ -222,6 +219,7 @@ function SearchResultsPage() {
     !loading &&
     !actorsLoading &&
     !photosLoading &&
+    !readingPhotos &&
     !error &&
     !hasVideos &&
     !hasActors &&
@@ -307,7 +305,7 @@ function SearchResultsPage() {
             </section>
           )}
 
-          {hasPhotos && (
+          {(hasPhotos || readingPhotos) && (
             <section
               className="search-photos-section"
               aria-labelledby="search-photos-title"
@@ -330,6 +328,12 @@ function SearchResultsPage() {
                   />
                 ))}
               </div>
+
+              {readingPhotos && (
+                <p className="search-photos-note" role="status">
+                  Still reading your photos. More results will appear here.
+                </p>
+              )}
 
               {photos.truncated && (
                 <p className="search-photos-note">

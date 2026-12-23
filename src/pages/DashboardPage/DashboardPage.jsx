@@ -23,6 +23,7 @@ import { getDashboard, mediaImageUrl } from "../../service/dashboardApi";
 import { getContinueWatching } from "../../service/playbackApi";
 import { getPhotoStatistics } from "../../service/photoApi";
 import DashboardTabs from "./DashboardTabs";
+import usePhotoCounting from "./usePhotoCounting";
 import "./DashboardPage.css";
 
 const IDLE_REFRESH_MS = 15000;
@@ -122,6 +123,9 @@ function Stat({ label, value, percent }) {
 }
 
 function PhotoStats({ stats }) {
+  // Figures that do not yet cover every collection are not shown as if they did.
+  const figure = (value) => (stats.partial ? "…" : value);
+
   return (
     <section
       className="dashboard-photos"
@@ -135,14 +139,19 @@ function PhotoStats({ stats }) {
           View photo collections
         </Link>
       </div>
+      {stats.partial && (
+        <p className="dashboard-counting" role="status">
+          Still counting your photos.
+        </p>
+      )}
       <div className="dashboard-stats">
-        <Stat label="PHOTOS" value={stats.photos.toLocaleString()} />
-        <Stat label="ALBUMS" value={stats.albums.toLocaleString()} />
+        <Stat label="PHOTOS" value={figure(stats.photos.toLocaleString())} />
+        <Stat label="ALBUMS" value={figure(stats.albums.toLocaleString())} />
         <Stat
           label="COLLECTIONS"
           value={stats.collections.toLocaleString()}
         />
-        <Stat label="ON DISK" value={formatSize(stats.sizeBytes)} />
+        <Stat label="ON DISK" value={figure(formatSize(stats.sizeBytes))} />
       </div>
     </section>
   );
@@ -423,6 +432,7 @@ export default function DashboardPage() {
   const [hero, setHero] = useState({ video: null, state: "loading" });
   const [modalOpen, setModalOpen] = useState(false);
   const [photoStats, setPhotoStats] = useState(null);
+  usePhotoCounting(photoStats, setPhotoStats);
 
   const { job, syncAll } = useSyncAll();
   const previews = usePreviewTasks();

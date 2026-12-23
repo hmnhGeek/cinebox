@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import {
@@ -93,6 +94,7 @@ const normalizeStatus = (status) =>
   typeof status === "string" ? status.toUpperCase() : null;
 
 const CollectionsPage = () => {
+  const { isAdmin } = useAuth();
   const { checkSyncInProgress, startSynchronization } = useSync();
 
   const [collections, setCollections] = useState([]);
@@ -736,21 +738,24 @@ const CollectionsPage = () => {
               <CollectionIcon />
             </div>
 
-            <h2>Your library starts here</h2>
+            <h2>{isAdmin ? "Your library starts here" : "Nothing to watch yet"}</h2>
 
             <p>
-              Create your first collection to bring your movies or photos
-              together in one place.
+              {isAdmin
+                ? "Create your first collection to bring your movies or photos together in one place."
+                : "Ask your CineBox administrator to give you a collection."}
             </p>
 
-            <button
-              type="button"
-              className="app-level-button collections-empty-button"
-              onClick={() => setCollectionModalOpen(true)}
-            >
-              <span aria-hidden="true">+</span>
-              Create your first collection
-            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                className="app-level-button collections-empty-button"
+                onClick={() => setCollectionModalOpen(true)}
+              >
+                <span aria-hidden="true">+</span>
+                Create your first collection
+              </button>
+            )}
           </section>
         )}
 
@@ -807,7 +812,7 @@ const CollectionsPage = () => {
                               >
                                 {collection.tagline.trim()}
                               </p>
-                            ) : (
+                            ) : collection.folder && (
                               <p
                                 className="collection-folder"
                                 title={collection.folder}
@@ -824,52 +829,56 @@ const CollectionsPage = () => {
                       </CollectionCover>
                     </Link>
 
-                    <button
-                      type="button"
-                      className={`synchronize-collection-button${isSyncing ? " is-syncing" : ""}`}
-                      aria-label={
-                        isSyncing
-                          ? `${syncStageLabel} for ${collection.title}: ${percentage}%`
-                          : `Synchronize ${collection.title}`
-                      }
-                      aria-busy={isSyncing}
-                      title={
-                        isSyncing
-                          ? `${syncStageLabel}: ${percentage}%`
-                          : "Synchronize collection"
-                      }
-                      disabled={isSyncing}
-                      onClick={(event) => handleSynchronize(event, collection)}
-                    >
-                      {isSyncing ? (
-                        <SyncProgressIcon percentage={percentage} />
-                      ) : (
-                        <RefreshCw size={17} strokeWidth={1.7} />
-                      )}
-                    </button>
+                    {isAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          className={`synchronize-collection-button${isSyncing ? " is-syncing" : ""}`}
+                          aria-label={
+                            isSyncing
+                              ? `${syncStageLabel} for ${collection.title}: ${percentage}%`
+                              : `Synchronize ${collection.title}`
+                          }
+                          aria-busy={isSyncing}
+                          title={
+                            isSyncing
+                              ? `${syncStageLabel}: ${percentage}%`
+                              : "Synchronize collection"
+                          }
+                          disabled={isSyncing}
+                          onClick={(event) => handleSynchronize(event, collection)}
+                        >
+                          {isSyncing ? (
+                            <SyncProgressIcon percentage={percentage} />
+                          ) : (
+                            <RefreshCw size={17} strokeWidth={1.7} />
+                          )}
+                        </button>
 
-                    <button
-                      type="button"
-                      className="delete-collection-button"
-                      aria-label={`Delete ${collection.title}`}
-                      title="Delete collection"
-                      onClick={(event) =>
-                        handleDeleteCollection(event, collection)
-                      }
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="17"
-                        height="17"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
-                      </svg>
-                    </button>
+                        <button
+                          type="button"
+                          className="delete-collection-button"
+                          aria-label={`Delete ${collection.title}`}
+                          title="Delete collection"
+                          onClick={(event) =>
+                            handleDeleteCollection(event, collection)
+                          }
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="17"
+                            height="17"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
+                          </svg>
+                        </button>
+                      </>
+                    )}
                   </article>
                 );
               })}
@@ -921,12 +930,16 @@ const CollectionsPage = () => {
                 <PhotoCollectionCard
                   key={collection.id}
                   collection={collection}
-                  onRename={(target) => {
-                    setPhotoName(target.name || "");
-                    setPhotoDescription(target.description || "");
-                    setPhotoRename(target);
-                  }}
-                  onDelete={handleDeletePhotoCollection}
+                  onRename={
+                    isAdmin
+                      ? (target) => {
+                          setPhotoName(target.name || "");
+                          setPhotoDescription(target.description || "");
+                          setPhotoRename(target);
+                        }
+                      : undefined
+                  }
+                  onDelete={isAdmin ? handleDeletePhotoCollection : undefined}
                 />
               ))}
             </div>

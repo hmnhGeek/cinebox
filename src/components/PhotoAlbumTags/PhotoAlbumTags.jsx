@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import { Tags } from "lucide-react";
 import PhotoTagDialog from "../PhotoTagDialog/PhotoTagDialog";
@@ -10,6 +11,7 @@ import cineToast from "../CineToast/CineToast";
  * collection the screen for tagging many albums at once.
  */
 function PhotoAlbumTags({ collectionId, path, hasPhotos, atRoot, onChanged }) {
+  const { isAdmin } = useAuth();
   const [editing, setEditing] = useState(null);
 
   const open = async () => {
@@ -28,6 +30,8 @@ function PhotoAlbumTags({ collectionId, path, hasPhotos, atRoot, onChanged }) {
       cineToast.error(err.message, { title: "Tags" });
     }
   };
+
+  if (!isAdmin) return null;
 
   return (
     <>

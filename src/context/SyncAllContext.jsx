@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useAuth } from "./AuthContext";
 import cineToast from "../components/CineToast/CineToast";
 import { getSyncAllStatus, startSyncAll } from "../service/dashboardApi";
 
@@ -21,6 +22,7 @@ const SyncAllContext = createContext(null);
  * above the router so the finish message appears on any page.
  */
 export function SyncAllProvider({ children }) {
+  const { isAdmin } = useAuth();
   const [job, setJob] = useState(null);
 
   const timerRef = useRef(null);
@@ -69,6 +71,8 @@ export function SyncAllProvider({ children }) {
   }, []);
 
   const refresh = useCallback(async () => {
+    if (!isAdmin) return;
+
     try {
       apply(await getSyncAllStatus());
     } catch {
@@ -80,7 +84,7 @@ export function SyncAllProvider({ children }) {
         );
       }
     }
-  }, [apply]);
+  }, [apply, isAdmin]);
 
   useEffect(() => {
     refreshRef.current = refresh;

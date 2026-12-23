@@ -1,0 +1,232 @@
+.auth-screen {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  box-sizing: border-box;
+  background: radial-gradient(120% 80% at 50% 0%, #1c1a15 0%, #0b0b0b 62%);
+  color: #f0eee8;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px 32px;
+  box-sizing: border-box;
+  background: #141413;
+  border: 1px solid #302e29;
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(222, 197, 142, 0.07);
+  text-align: center;
+  animation: auth-rise 420ms ease both;
+}
+
+.auth-logo {
+  height: 46px;
+  width: auto;
+  margin-bottom: 18px;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.auth-subtitle {
+  margin: 10px 0 0;
+  color: #a5a197;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.auth-card form {
+  margin-top: 26px;
+  text-align: left;
+}
+
+.auth-field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.auth-field > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #a5a197;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+  background: #1c1b19;
+  border: 1px solid #35332e;
+  border-radius: 10px;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 200ms ease;
+}
+
+.auth-field input:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+  border-color: #c4a66a;
+}
+
+.auth-field small {
+  display: block;
+  margin-top: 6px;
+  color: #a5a197;
+  font-size: 0.78rem;
+}
+
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-bottom: 8px;
+  color: #a5a197;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.auth-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: #c4a66a;
+}
+
+.auth-error {
+  margin: 0 0 14px;
+  color: #d9847c;
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #d3b98b;
+  border: 0;
+  border-radius: 10px;
+  color: #17140e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.auth-subtitle + .auth-submit {
+  margin-top: 26px;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: #e2cca4;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.auth-submit:focus-visible,
+.auth-link:focus-visible,
+.auth-check input:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.auth-link {
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: #a5a197;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  color: #dec58e;
+}
+
+.auth-code {
+  margin: 0;
+  padding: 16px 12px;
+  background: #090909;
+  border: 1px solid #c4a66a;
+  border-radius: 10px;
+  color: #dec58e;
+  font-family: ui-monospace, Consolas, "Courier New", monospace;
+  font-size: clamp(0.95rem, 4.4vw, 1.15rem);
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.auth-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 6px;
+}
+
+.auth-card .auth-link {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.auth-spinner {
+  animation: auth-spin 900ms linear infinite;
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 28px 20px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card,
+  .auth-spinner {
+    animation: none;
+  }
+
+  .auth-submit,
+  .auth-field input {
+    transition: none;
+  }
+}

@@ -642,3 +642,9 @@
     transition: none !important;
   }
 }
+
+.dashboard-counting {
+  margin: 0 0 12px;
+  color: #a5a197;
+  font-size: 0.8125rem;
+}

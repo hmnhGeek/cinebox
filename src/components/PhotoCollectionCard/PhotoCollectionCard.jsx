@@ -137,44 +137,48 @@ function PhotoCollectionCard({ collection, onRename, onDelete }) {
         </div>
       </Link>
 
-      <button
-        type="button"
-        className="synchronize-collection-button photocollection-rename"
-        aria-label={`Edit ${collection.name}`}
-        title="Edit collection"
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          onRename(collection);
-        }}
-      >
-        <Pencil size={16} strokeWidth={1.7} aria-hidden="true" />
-      </button>
-
-      <button
-        type="button"
-        className="delete-collection-button"
-        aria-label={`Delete ${collection.name}`}
-        title="Delete collection"
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          onDelete(collection);
-        }}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="17"
-          height="17"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          aria-hidden="true"
+      {onRename && (
+        <button
+          type="button"
+          className="synchronize-collection-button photocollection-rename"
+          aria-label={`Edit ${collection.name}`}
+          title="Edit collection"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onRename(collection);
+          }}
         >
-          <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
-        </svg>
-      </button>
+          <Pencil size={16} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      )}
+
+      {onDelete && (
+        <button
+          type="button"
+          className="delete-collection-button"
+          aria-label={`Delete ${collection.name}`}
+          title="Delete collection"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onDelete(collection);
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
+          </svg>
+        </button>
+      )}
     </article>
   );
 }

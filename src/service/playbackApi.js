@@ -18,6 +18,10 @@ async function handleResponse(response) {
   return response.json();
 }
 
+export async function getProfileSummary() {
+  return handleResponse(await fetch(`${PLAYBACK_API_URL}/summary`));
+}
+
 export async function getContinueWatching({ page = 0, size = 20 } = {}) {
   const params = new URLSearchParams({
     page: String(page),

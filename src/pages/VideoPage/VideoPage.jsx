@@ -1,4 +1,5 @@
 import ActionMenu from "../../components/ActionMenu/ActionMenu";
+import { useAuth } from "../../context/AuthContext";
 import { Check, Gem, Pencil } from "lucide-react";
 import {
   ensureFavoriteIds,
@@ -161,6 +162,7 @@ function formatCodec(codec) {
 }
 
 function VideoPage() {
+  const { isAdmin } = useAuth();
   const { collectionId, mediaItemId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1049,12 +1051,16 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
-                  {
-                    key: "metadata",
-                    label: "Edit metadata",
-                    icon: Pencil,
-                    onSelect: () => setIsMetadataManagerOpen(true),
-                  },
+                  ...(isAdmin
+                    ? [
+                        {
+                          key: "metadata",
+                          label: "Edit metadata",
+                          icon: Pencil,
+                          onSelect: () => setIsMetadataManagerOpen(true),
+                        },
+                      ]
+                    : []),
                 ]}
               />
             </div>
@@ -1323,14 +1329,16 @@ function VideoPage() {
                           {technicalInfo?.error ||
                             "Technical analysis couldn't be completed."}
                         </p>
-                        <button
-                          type="button"
-                          className="technical-info-action technical-info-retry"
-                          onClick={handleAnalyzeTechnicalInfo}
-                          disabled={technicalInfoRequesting}
-                        >
-                          Try again
-                        </button>
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            className="technical-info-action technical-info-retry"
+                            onClick={handleAnalyzeTechnicalInfo}
+                            disabled={technicalInfoRequesting}
+                          >
+                            Try again
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

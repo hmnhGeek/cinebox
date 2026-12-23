@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import {
   getPhotoThumbnailJobs,
   startPhotoThumbnails,
@@ -14,11 +15,14 @@ const IDLE_MS = 20000;
  * Polls quickly while something runs and slowly otherwise; a failed poll keeps the last answer.
  */
 export default function usePhotoThumbnails() {
+  const { isAdmin } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const aliveRef = useRef(true);
 
   const refresh = useCallback(async () => {
+    if (!isAdmin) return;
+
     try {
       const next = await getPhotoThumbnailJobs();
       if (aliveRef.current) {
@@ -28,7 +32,7 @@ export default function usePhotoThumbnails() {
     } catch {
       // Keep what we had; the next poll tries again.
     }
-  }, []);
+  }, [isAdmin]);
 
   const busy = jobs.some((job) => ACTIVE.includes(job.state));
 

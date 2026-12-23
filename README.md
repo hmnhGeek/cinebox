@@ -15,6 +15,7 @@ CineBox is a personal, self-hosted movie and photo library with a cinematic blac
 - Actor pages with profile editing, and metadata management (see [the metadata guide](src/user-guides/Metadata-Management.md)).
 - An optional chat assistant for natural-language search and recommendations.
 - A settings page for playback, discovery, library and assistant preferences.
+- User accounts: administrators manage the library and people; members watch the collections they are given (see [the users guide](src/user-guides/Users.md)).
 
 ## Photos
 
@@ -43,7 +44,7 @@ cp .env.example .env
 npm run dev
 ```
 
-The development server runs at http://localhost:5173 and proxies `/api` requests to the address in `VITE_API_BASE_URL`.
+The development server runs at http://localhost:5173 and proxies `/api` requests to the address in `VITE_PROXY_TARGET`.
 
 ## Project layout
 
@@ -71,7 +72,7 @@ Styling is plain CSS, with every class prefixed by its component name. Collectio
 
 | Variable | Purpose | Example |
 |---|---|---|
-| `VITE_API_BASE_URL` | Address of the CineBox server used by the dev proxy | `http://localhost:8080` |
+| `VITE_PROXY_TARGET` | Address of the CineBox server used by the dev proxy | `http://localhost:8080` |
 
 ## Using the server's API
 

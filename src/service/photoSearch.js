@@ -1,12 +1,13 @@
 import { photoCoverUrl, photoImageUrl, searchPhotos } from "./photoApi";
 
 const KEEP_MS = 10000;
+const ASK_AGAIN_MS = 1000;
 const recent = new Map();
 
 /**
  * Photo search, shared by the header dropdown and the results page: the same question asked
  * within a few seconds is answered from the first one (so "View all results" opens at once).
- * A failed search is not remembered.
+ * A failed search is not remembered, nor is an answer given while photos were still being read.
  */
 export function searchPhotosShared(query, signal) {
   const key = query.trim().toLowerCase();
@@ -18,15 +19,49 @@ export function searchPhotosShared(query, signal) {
 
   // The shared request is not tied to one caller's abort signal; callers just ignore a late answer.
   void signal;
-  const promise = searchPhotos(query).catch((error) => {
-    recent.delete(key);
-    throw error;
-  });
+  const promise = searchPhotos(query).then(
+    (data) => {
+      if (data?.reading) recent.delete(key);
+      return data;
+    },
+    (error) => {
+      recent.delete(key);
+      throw error;
+    },
+  );
 
   if (recent.size > 30) recent.clear();
   recent.set(key, { at: Date.now(), promise });
 
   return promise;
+}
+
+/**
+ * Searches, and while CineBox is still reading the photos asks again, so results fill in by
+ * themselves. Every answer goes to onResult until the returned function is called.
+ */
+export function followPhotoSearch(query, onResult) {
+  let stopped = false;
+  let timer;
+
+  const ask = () => {
+    searchPhotosShared(query)
+      .then((data) => {
+        if (stopped) return;
+        onResult(data);
+        if (data?.reading) timer = setTimeout(ask, ASK_AGAIN_MS);
+      })
+      .catch(() => {
+        if (!stopped) onResult(null);
+      });
+  };
+
+  ask();
+
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+  };
 }
 
 const albumLink = (collectionId, path) =>

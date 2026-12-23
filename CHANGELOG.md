@@ -4,7 +4,27 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- A **My profile** page: your photo, viewing figures, continue watching, recently watched, favourites, your collections, and your password and recovery code.
+- Administrators can change a user name under Settings, Users; the dialog says as you type whether it is free.
+- An optional bio of up to 60 words on your profile page, with a word count as you type.
+- Profile photos, set from your profile page or, by an administrator, when adding or managing someone. The picture is cropped and shrunk in the browser before it is sent.
+- User accounts: screens to create the administrator, sign in and choose a password, and an account menu for your profile, settings and signing out.
+- Settings has a Users section for administrators: add people, choose their role and collections, reset a password, disable or delete an account.
+- A recovery code for administrators, with **Forgot password?** on the sign-in screen and **New recovery code** on the profile page.
+- Members see only what they may use: no dashboard, tasks, sync, deleting, metadata or tag editing, or library maintenance.
+- Sort, tab and size choices kept in the browser are now separate for each person.
+
+### Changed
+- Settings is opened from the account menu instead of its own button in the header.
+- The sign-in screens use a new vector CineBox wordmark with no background box, and "Welcome back" no longer has a line under it.
+- Scrollbars across the app are slim and dark instead of the system's light ones.
+- The dev server proxies the API to `VITE_PROXY_TARGET` (an existing `VITE_API_BASE_URL` still works), and the app always calls the address that served it.
+
 ### Fixed
+- Photo figures on the Dashboard no longer keep the page waiting: they show when counted, with a note until then.
+- Search shows movies and actors without waiting for photos, and photo results fill in while a large collection is still being read.
+- On phones, the menu button on a movie page stays beside Play instead of dropping to the next line.
 - A movie resumed from a saved position started playing again from the beginning after it finished. It now stays stopped, like a movie watched from the start.
 
 ## 1.8.0 - 2026-12-22
