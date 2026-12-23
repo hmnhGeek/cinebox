@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-23
+
+Release of CineBox 2.0.0: sign-in, user management and a profile page for each person.
+
 ### Added
 - A **My profile** page: your photo, viewing figures, continue watching, recently watched, favourites, your collections, and your password and recovery code.
 - Administrators can change a user name under Settings, Users; the dialog says as you type whether it is free.
