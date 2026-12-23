@@ -3,6 +3,7 @@ import { AlertCircle, BarChart3, Download, LoaderCircle } from "lucide-react";
 import cineToast from "../../components/CineToast/CineToast";
 import { getStatistics } from "../../service/dashboardApi";
 import { getPhotoStatistics } from "../../service/photoApi";
+import usePhotoCounting from "./usePhotoCounting";
 import DashboardTabs from "./DashboardTabs";
 import StatisticsFilter from "./StatisticsFilter";
 import { buildInsights } from "./statisticsInsights";
@@ -177,69 +178,82 @@ function PhotoStatistics({ stats }) {
           Photo collections are counted on their own. The collection filter
           above only applies to movies.
         </p>
-      </div>
-
-      <div className="dashboard-stats statistics-headline">
-        {[
-          ["PHOTOS", stats.photos.toLocaleString()],
-          ["ALBUMS", stats.albums.toLocaleString()],
-          ["COLLECTIONS", stats.collections.toLocaleString()],
-          ["ON DISK", formatSize(stats.sizeBytes)],
-        ].map(([label, value]) => (
-          <div className="dashboard-card dashboard-stat" key={label}>
-            <span className="dashboard-label">{label}</span>
-            <span className="dashboard-stat-value">{value}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="statistics-grid">
-        <Panel title="PHOTO COLLECTIONS" wide>
-          <div className="statistics-table-scroll">
-            <table className="statistics-table statistics-table--photos">
-              <thead>
-                <tr>
-                  <th scope="col">Collection</th>
-                  <th scope="col">Albums</th>
-                  <th scope="col">Photos</th>
-                  <th scope="col">Size</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stats.perCollection.map((item) => (
-                  <tr key={item.id}>
-                    <th scope="row">{item.name}</th>
-                    <td>{item.albums.toLocaleString()}</td>
-                    <td>{item.photos.toLocaleString()}</td>
-                    <td>{formatSize(item.sizeBytes)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
-
-        {biggest.length > 0 && (
-          <Panel title="BIGGEST ALBUMS" note="by photo count" wide>
-            <ul className="statistics-albums">
-              {biggest.map((album) => (
-                <li key={`${album.collectionId}/${album.path}`}>
-                  <span className="statistics-album-name">{album.name}</span>
-                  <span className="statistics-album-collection">
-                    {album.collectionName}
-                  </span>
-                  <span className="statistics-album-bar" aria-hidden="true">
-                    <i style={{ width: `${(album.photos / most) * 100}%` }} />
-                  </span>
-                  <span className="statistics-album-count">
-                    {album.photos.toLocaleString()}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
+        {stats.partial && (
+          <p role="status">
+            Still counting your photos. The figures will appear here.
+          </p>
         )}
       </div>
+
+      {!stats.partial && (
+        <>
+          <div className="dashboard-stats statistics-headline">
+            {[
+              ["PHOTOS", stats.photos.toLocaleString()],
+              ["ALBUMS", stats.albums.toLocaleString()],
+              ["COLLECTIONS", stats.collections.toLocaleString()],
+              ["ON DISK", formatSize(stats.sizeBytes)],
+            ].map(([label, value]) => (
+              <div className="dashboard-card dashboard-stat" key={label}>
+                <span className="dashboard-label">{label}</span>
+                <span className="dashboard-stat-value">{value}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="statistics-grid">
+            <Panel title="PHOTO COLLECTIONS" wide>
+              <div className="statistics-table-scroll">
+                <table className="statistics-table statistics-table--photos">
+                  <thead>
+                    <tr>
+                      <th scope="col">Collection</th>
+                      <th scope="col">Albums</th>
+                      <th scope="col">Photos</th>
+                      <th scope="col">Size</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {stats.perCollection.map((item) => (
+                      <tr key={item.id}>
+                        <th scope="row">{item.name}</th>
+                        <td>{item.albums.toLocaleString()}</td>
+                        <td>{item.photos.toLocaleString()}</td>
+                        <td>{formatSize(item.sizeBytes)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+
+            {biggest.length > 0 && (
+              <Panel title="BIGGEST ALBUMS" note="by photo count" wide>
+                <ul className="statistics-albums">
+                  {biggest.map((album) => (
+                    <li key={`${album.collectionId}/${album.path}`}>
+                      <span className="statistics-album-name">
+                        {album.name}
+                      </span>
+                      <span className="statistics-album-collection">
+                        {album.collectionName}
+                      </span>
+                      <span className="statistics-album-bar" aria-hidden="true">
+                        <i
+                          style={{ width: `${(album.photos / most) * 100}%` }}
+                        />
+                      </span>
+                      <span className="statistics-album-count">
+                        {album.photos.toLocaleString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }
@@ -278,7 +292,10 @@ export default function StatisticsPage() {
     return () => controller.abort();
   }, [attempt]);
 
-  const hasPhotos = (photoStats?.photos ?? 0) > 0;
+  usePhotoCounting(photoStats, setPhotoStats);
+
+  const countingPhotos = Boolean(photoStats?.partial);
+  const hasPhotos = countingPhotos || (photoStats?.photos ?? 0) > 0;
 
   // While a new selection loads, the previous numbers stay on screen, dimmed.
   const stats = result?.data ?? null;
@@ -309,7 +326,9 @@ export default function StatisticsPage() {
   }, [stats, result, withArtwork, photoStats]);
 
   const summary = stats ? summarise(stats) : null;
-  const insights = stats ? buildInsights(stats, Boolean(result.selected)) : null;
+  const insights = stats
+    ? buildInsights(stats, Boolean(result.selected))
+    : null;
 
   return (
     <main className="dashboard-page statistics-page">
@@ -348,7 +367,10 @@ export default function StatisticsPage() {
               type="button"
               className="app-level-button"
               onClick={download}
-              disabled={exporting || stale || !(stats.movies > 0)}
+              disabled={
+                exporting || stale || countingPhotos || !(stats.movies > 0)
+              }
+              title={countingPhotos ? "Still counting your photos" : undefined}
             >
               {exporting ? (
                 <LoaderCircle
@@ -368,7 +390,9 @@ export default function StatisticsPage() {
       {error && (
         <div className="dashboard-error" role="alert">
           <AlertCircle size={18} strokeWidth={1.6} aria-hidden="true" />
-          <span>Couldn't load your statistics. Check that CineBox is running.</span>
+          <span>
+            Couldn't load your statistics. Check that CineBox is running.
+          </span>
           <button
             type="button"
             className="dashboard-link"
@@ -395,7 +419,9 @@ export default function StatisticsPage() {
       {stats && stats.movies === 0 && !(hasPhotos && !selected) && (
         <div className="dashboard-card statistics-none">
           <BarChart3 size={34} strokeWidth={1.3} aria-hidden="true" />
-          <h2>{selected ? "No movies in this selection" : "No statistics yet"}</h2>
+          <h2>
+            {selected ? "No movies in this selection" : "No statistics yet"}
+          </h2>
           <p>
             {selected
               ? "Choose another collection, or sync this one first."
@@ -419,7 +445,12 @@ export default function StatisticsPage() {
           </div>
 
           <div className="statistics-grid">
-            <Panel title="WATCH PROGRESS" text={insights.progress} note={movieCount(stats.movies)} wide>
+            <Panel
+              title="WATCH PROGRESS"
+              text={insights.progress}
+              note={movieCount(stats.movies)}
+              wide
+            >
               <Pie slices={summary.progress} percent />
             </Panel>
 
@@ -481,7 +512,11 @@ export default function StatisticsPage() {
             </Panel>
 
             {summary.records.map((record) => (
-              <Panel title={record.label} text={insights[record.key]} key={record.label}>
+              <Panel
+                title={record.label}
+                text={insights[record.key]}
+                key={record.label}
+              >
                 <p className="statistics-record-value">{record.value}</p>
                 <p className="statistics-record-title">{record.title}</p>
               </Panel>

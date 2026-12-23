@@ -22,6 +22,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - The dev server proxies the API to `VITE_PROXY_TARGET` (an existing `VITE_API_BASE_URL` still works), and the app always calls the address that served it.
 
 ### Fixed
+- Photo figures on the Dashboard no longer keep the page waiting: they show when counted, with a note until then.
+- Search shows movies and actors without waiting for photos, and photo results fill in while a large collection is still being read.
 - On phones, the menu button on a movie page stays beside Play instead of dropping to the next line.
 - A movie resumed from a saved position started playing again from the beginning after it finished. It now stays stopped, like a movie watched from the start.
 

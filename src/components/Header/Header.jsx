@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
-import { photoHitItems, searchPhotosShared } from "../../service/photoSearch";
+import { followPhotoSearch, photoHitItems } from "../../service/photoSearch";
 import TasksMenu from "../TasksMenu/TasksMenu";
 import UserMenu from "../UserMenu/UserMenu";
 import { useAuth } from "../../context/AuthContext";
@@ -94,7 +94,7 @@ function Header() {
   const [query, setQuery] = useState("");
   const [actors, setActors] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
-  const [photoItems, setPhotoItems] = useState([]);
+  const [photos, setPhotos] = useState({ query: "", items: [], reading: false });
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -106,6 +106,11 @@ function Header() {
 
   const isActorsPage =
     location.pathname === "/actors" || location.pathname.startsWith("/actors/");
+
+  // Photos arrive on their own, so they never hold up movies and actors.
+  const photosAnswered = photos.query === trimmedQuery;
+  const photoItems = photosAnswered ? photos.items : [];
+  const photosPending = canSearch && (!photosAnswered || photos.reading);
 
   const combinedSuggestions = [
     ...actors.map((actor) => ({ ...actor, resultType: "actor" })),
@@ -183,7 +188,6 @@ function Header() {
       requestIdRef.current += 1;
       setActors([]);
       setSuggestions([]);
-      setPhotoItems([]);
       setHasMore(false);
       setIsLoading(false);
       setError("");
@@ -200,17 +204,9 @@ function Header() {
 
     const timeoutId = setTimeout(async () => {
       try {
-        // Photos are looked up alongside; if that fails the movie results still show.
-        const [data, photoData] = await Promise.all([
-          getSearchSuggestions(trimmedQuery, 8),
-          searchPhotosShared(trimmedQuery).catch(() => null),
-        ]);
+        const data = await getSearchSuggestions(trimmedQuery, 8);
 
         if (requestId !== requestIdRef.current) return;
-
-        setPhotoItems(
-          photoHitItems(photoData, { collections: 2, albums: 3, photos: 3 }),
-        );
 
         setActors(Array.isArray(data.actors) ? data.actors : []);
         setSuggestions(Array.isArray(data.results) ? data.results : []);
@@ -222,8 +218,7 @@ function Header() {
         console.error("Failed to load search suggestions:", err);
         setActors([]);
         setSuggestions([]);
-        setPhotoItems([]);
-        setHasMore(false);
+          setHasMore(false);
         setError("Search is temporarily unavailable.");
       } finally {
         if (requestId === requestIdRef.current) {
@@ -233,6 +228,26 @@ function Header() {
     }, 250);
 
     return () => clearTimeout(timeoutId);
+  }, [canSearch, trimmedQuery]);
+
+  useEffect(() => {
+    if (!canSearch) return undefined;
+
+    let stop = () => {};
+    const timeoutId = setTimeout(() => {
+      stop = followPhotoSearch(trimmedQuery, (data) =>
+        setPhotos({
+          query: trimmedQuery,
+          items: photoHitItems(data, { collections: 2, albums: 3, photos: 3 }),
+          reading: Boolean(data?.reading),
+        }),
+      );
+    }, 250);
+
+    return () => {
+      clearTimeout(timeoutId);
+      stop();
+    };
   }, [canSearch, trimmedQuery]);
 
   useEffect(() => {
@@ -308,7 +323,6 @@ function Header() {
     setQuery("");
     setActors([]);
     setSuggestions([]);
-    setPhotoItems([]);
     setHasMore(false);
     setError("");
     setIsLoading(false);
@@ -441,10 +455,14 @@ function Header() {
               )}
             </div>
 
-            {isLoading && !hasSuggestions ? (
+            {(isLoading || (photosPending && !error)) && !hasSuggestions ? (
               <div className="search-dropdown-state">
                 <LoaderCircle size={21} className="search-state-spinner" />
-                <span>Searching your library</span>
+                <span>
+                  {photos.reading && !isLoading
+                    ? "Still reading your photos"
+                    : "Searching your library"}
+                </span>
               </div>
             ) : error ? (
               <div className="search-dropdown-state search-dropdown-error">
@@ -630,6 +648,13 @@ function Header() {
               </div>
             )}
 
+            {photosAnswered && photos.reading && hasSuggestions && (
+              <p className="search-dropdown-reading" role="status">
+                <LoaderCircle size={14} className="search-state-spinner" aria-hidden="true" />
+                Still reading your photos
+              </p>
+            )}
+
             {!isLoading && !error && hasSuggestions && (
               <button
                 type="button"
@@ -643,7 +668,7 @@ function Header() {
               </button>
             )}
 
-            {!isLoading && !error && !hasSuggestions && (
+            {!isLoading && !photosPending && !error && !hasSuggestions && (
               <button
                 type="button"
                 className="search-view-all"

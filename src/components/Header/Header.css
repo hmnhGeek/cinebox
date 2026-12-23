@@ -858,3 +858,13 @@
     animation-duration: 2s;
   }
 }
+
+.search-dropdown-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+  color: #a5a197;
+  font-size: 12px;
+}
