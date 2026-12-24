@@ -44,11 +44,6 @@
   box-shadow: 0 0 0 3px rgba(211, 185, 139, 0.09);
 }
 
-/* Suggestions appear while typing; the browser's own arrow is not needed. */
-.videodetails-field input::-webkit-calendar-picker-indicator {
-  display: none !important;
-}
-
 .videodetails-chips {
   display: flex;
   flex-wrap: wrap;

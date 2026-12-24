@@ -5,9 +5,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- A video in a videos collection uses the movie details layout, with a landscape picture that plays it, and more from the same folder.
 - Videos: "Edit details" and "Choose thumbnail" on a video, "Select videos" to tag many at once, "Create previews", and previews on hover.
 - The new video dialogs follow the look of the other CineBox dialogs.
-- Create a **Videos** collection for personal or downloaded videos. It has its own section at the end of Home, landscape cards with the length of each video, and folder filters.
+- Create a **Videos** collection for personal or downloaded videos. It has its own section at the end of Home, the same cards as movie collections, and folder filters.
 
 ## 2.0.0 - 2026-12-23
 

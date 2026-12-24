@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Gem } from "lucide-react";
+import { Check, Gem } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -15,6 +15,10 @@ function VideoCard({
   previewUrl,
   collectionId,
   handleClick,
+  // Videos collections can pick several cards to edit together.
+  selecting = false,
+  selected = false,
+  onToggle,
 }) {
   const [isHovered, setIsHovered] = useState(false);
   const [previewReady, setPreviewReady] = useState(false);
@@ -45,12 +49,29 @@ function VideoCard({
     }
   };
 
+  const activate = () => (selecting ? onToggle(video.id) : handleClick(video));
+  // A videos card shows its folder where a movie card shows its plot.
+  const subtitle = video.plot || video.folder;
+
   return (
     <div
-      className="video-card"
+      className={`video-card${selected ? " is-selected" : ""}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      onClick={() => handleClick(video)}
+      onClick={activate}
+      {...(selecting
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-pressed": selected,
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                activate();
+              }
+            },
+          }
+        : {})}
     >
       <div className="video-thumbnail-container">
         <img
@@ -62,7 +83,13 @@ function VideoCard({
 
         <PreviewBadge collectionId={collectionId} mediaItemId={video.id} />
 
-        {isHovered && (
+        {selecting && (
+          <span className="video-card__check" aria-hidden="true">
+            {selected && <Check size={16} strokeWidth={2.4} />}
+          </span>
+        )}
+
+        {isHovered && !selecting && (
           <video
             className={`video-preview ${previewReady ? "visible" : ""}`}
             src={previewUrl}
@@ -80,6 +107,7 @@ function VideoCard({
         <div className="video-info__row">
           <h3>{video.title}</h3>
 
+          {!selecting && (
           <button
             type="button"
             className={`video-card__favorite${isFavorite ? " is-on" : ""}`}
@@ -97,9 +125,10 @@ function VideoCard({
           >
             <Gem size={16} strokeWidth={1.6} aria-hidden="true" />
           </button>
+          )}
         </div>
 
-        {video.plot && <p>{video.plot}</p>}
+        {subtitle && <p>{subtitle}</p>}
       </div>
     </div>
   );

@@ -302,3 +302,28 @@
     transition: none;
   }
 }
+
+/* Selection mode in a videos collection. */
+.video-card .video-card__check {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #f0eee8;
+  border-radius: 999px;
+  background: rgba(10, 10, 9, 0.6);
+}
+
+.video-card.is-selected .video-card__check {
+  border-color: #d3b98b;
+  background: #d3b98b;
+  color: #17140e;
+}
+
+.video-card.is-selected .video-thumbnail-container {
+  box-shadow: 0 0 0 2px #c4a66a;
+}

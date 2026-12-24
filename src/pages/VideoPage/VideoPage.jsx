@@ -2,8 +2,9 @@ import ActionMenu from "../../components/ActionMenu/ActionMenu";
 import { isPlainVideo } from "../../service/collectionTypes";
 import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
 import ThumbnailDialog from "../../components/ThumbnailDialog/ThumbnailDialog";
+import MoreVideos from "./MoreVideos";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Pencil } from "lucide-react";
+import { Check, Gem, Image, Pencil, Play } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -939,7 +940,9 @@ function VideoPage() {
       )}
 
       <div className="movie-content">
-        <section className="movie-hero">
+        <section
+          className={`movie-hero${plainVideo ? " movie-hero-video" : ""}`}
+        >
           <div className="hero-copy">
             <button
               type="button"
@@ -969,7 +972,9 @@ function VideoPage() {
               YOUR PERSONAL CINEMA
             </div>
 
-            <h1 className="hero-title">{metadata.title || "Untitled video"}</h1>
+            <h1 className="hero-title" title={metadata.title}>
+              {metadata.title || "Untitled video"}
+            </h1>
 
             <div className="hero-badges">
               {technicalResolution && (
@@ -988,6 +993,10 @@ function VideoPage() {
               )}
 
               {metadata.folder && <span>{metadata.folder}</span>}
+              {plainVideo &&
+                technicalMetadata.fileSizeBytes != null && (
+                  <span>{formatFileSize(technicalMetadata.fileSizeBytes)}</span>
+                )}
               {metadata.year != null && <span>{metadata.year}</span>}
               {metadata.mpaa && <span>{metadata.mpaa}</span>}
               {metadata.language && <span>{metadata.language}</span>}
@@ -1098,7 +1107,26 @@ function VideoPage() {
             )}
           </div>
 
-          {!plainVideo && (
+          {plainVideo ? (
+            <button
+              type="button"
+              className="hero-poster hero-poster-video"
+              onClick={handlePlay}
+              disabled={playbackProgressLoading}
+              aria-label={`Play ${metadata.title || "video"}`}
+            >
+              <img
+                src={thumbnailUrl}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+              <span className="hero-poster-play" aria-hidden="true">
+                <Play size={24} fill="currentColor" strokeWidth={0} />
+              </span>
+            </button>
+          ) : (
             <div className="hero-poster">
               <img
                 src={posterUrl}
@@ -1200,11 +1228,25 @@ function VideoPage() {
             </div>
           )}
 
+          {plainVideo &&
+            isAdmin &&
+            actors.length + tags.length + allStudios.length === 0 && (
+              <div className="detail-section">
+                <button
+                  type="button"
+                  className="add-details-button"
+                  onClick={() => setVideoDialog("details")}
+                >
+                  + Add people, tags or a studio
+                </button>
+              </div>
+            )}
+
           <div
             className="detail-section"
             hidden={plainVideo && allStudios.length === 0}
           >
-            <h2>{plainVideo ? "Video details" : "Movie details"}</h2>
+            <h2>{plainVideo ? "Studios" : "Movie details"}</h2>
 
             <div className="details-grid">
               {[
@@ -1388,7 +1430,15 @@ function VideoPage() {
             </div>
           )}
 
-          <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
+          {plainVideo ? (
+            <MoreVideos
+              collectionId={collectionId}
+              videoId={mediaItemId}
+              folder={metadata.folder}
+            />
+          ) : (
+            <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
+          )}
         </section>
       </div>
 

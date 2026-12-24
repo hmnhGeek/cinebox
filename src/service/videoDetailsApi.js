@@ -21,8 +21,6 @@ export const addDetailsToVideos = (ids, { tags, people, studios }) =>
     body: JSON.stringify({ ids, tags, people, studios }),
   });
 
-export const getNameSuggestions = () => request("/media-items/name-suggestions");
-
 /** `seconds` is the frame to use; null goes back to the automatic picture. */
 export const chooseThumbnail = (mediaItemId, seconds) =>
   request(`/collections/thumbnail?mediaItemId=${encodeURIComponent(mediaItemId)}`, {

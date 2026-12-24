@@ -7,7 +7,6 @@ import {
   getAllCollectionById,
   getCollectionFolders,
 } from "../../service/collectionApi";
-import ClipGrid from "../../components/ClipGrid/ClipGrid";
 import { collectionType } from "../../service/collectionTypes";
 import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
 import { useAuth } from "../../context/AuthContext";
@@ -731,17 +730,13 @@ const CollectionVideosPage = () => {
               }`}
               aria-busy={reordering}
             >
-              {type.filmFeatures ? (
-                <VideoGrid videos={videos} collectionId={id} />
-              ) : (
-                <ClipGrid
-                  videos={videos}
-                  collectionId={id}
-                  selecting={selecting}
-                  selected={selected}
-                  onToggle={toggleSelected}
-                />
-              )}
+              <VideoGrid
+                videos={videos}
+                collectionId={id}
+                selecting={selecting}
+                selected={selected}
+                onToggle={toggleSelected}
+              />
             </div>
 
             <span className="collection-sort-status" role="status">

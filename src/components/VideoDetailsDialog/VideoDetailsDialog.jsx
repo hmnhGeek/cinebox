@@ -1,11 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Pencil, Tags, X } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
 import { updateManagedMetadata } from "../../service/metadataApi";
-import {
-  addDetailsToVideos,
-  getNameSuggestions,
-} from "../../service/videoDetailsApi";
+import { addDetailsToVideos } from "../../service/videoDetailsApi";
 import cineToast from "../CineToast/CineToast";
 import "./VideoDetailsDialog.css";
 
@@ -20,9 +17,8 @@ const merge = (names, typed) => {
     : [...names, next];
 };
 
-/** A list of names as chips, with suggestions from the ones already in use. */
-function NameField({ label, field, suggestions, onChange }) {
-  const listId = useId();
+/** A list of names as chips. */
+function NameField({ label, field, onChange }) {
   const inputId = useId();
   const { names, typed } = field;
 
@@ -56,7 +52,7 @@ function NameField({ label, field, suggestions, onChange }) {
 
       <input
         id={inputId}
-        list={listId}
+        autoComplete="off"
         value={typed}
         placeholder="Type a name and press Enter"
         maxLength={120}
@@ -69,11 +65,6 @@ function NameField({ label, field, suggestions, onChange }) {
         }}
         onBlur={add}
       />
-      <datalist id={listId}>
-        {suggestions.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
     </div>
   );
 }
@@ -94,12 +85,6 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
     names: namesOf(video?.studios),
     typed: "",
   });
-  const [suggestions, setSuggestions] = useState({});
-
-  useEffect(() => {
-    // Suggestions are a convenience; typing works without them.
-    getNameSuggestions().then(setSuggestions, () => {});
-  }, []);
 
   const save = async () => {
     // A name still being typed counts.
@@ -160,9 +145,9 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
         </div>
       )}
 
-      <NameField label="Tags" field={tags} onChange={setTags} suggestions={suggestions.tags || []} />
-      <NameField label="People" field={people} onChange={setPeople} suggestions={suggestions.people || []} />
-      <NameField label="Studios" field={studios} onChange={setStudios} suggestions={suggestions.studios || []} />
+      <NameField label="Tags" field={tags} onChange={setTags} />
+      <NameField label="People" field={people} onChange={setPeople} />
+      <NameField label="Studios" field={studios} onChange={setStudios} />
     </CineDialog>
   );
 }
