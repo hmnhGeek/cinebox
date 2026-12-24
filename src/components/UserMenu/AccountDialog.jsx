@@ -4,7 +4,7 @@ import "../AuthScreen/AuthScreen.css";
 import "./UserMenu.css";
 
 /* The modal used for account actions. */
-export default function AccountDialog({ icon: Icon, title, description, onClose, children }) {
+export default function AccountDialog({ icon: Icon, title, description, className, onClose, children }) {
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -12,7 +12,7 @@ export default function AccountDialog({ icon: Icon, title, description, onClose,
   }, []);
 
   return (
-    <dialog ref={dialog} className="user-menu-dialog" onClose={onClose} aria-labelledby="user-menu-title">
+    <dialog ref={dialog} className={className ? `user-menu-dialog ${className}` : "user-menu-dialog"} onClose={onClose} aria-labelledby="user-menu-title">
       <header className="user-menu-heading">
         <div className="user-menu-icon" aria-hidden="true">
           <Icon size={21} />
