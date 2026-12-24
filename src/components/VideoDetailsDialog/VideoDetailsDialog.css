@@ -1,0 +1,132 @@
+/* Fields as in the Create Collection dialog. */
+.videodetails-field {
+  min-width: 0;
+}
+
+.videodetails-field label {
+  display: block;
+  margin: 0 0 9px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.videodetails-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  color: #f3f0e9;
+  background: #090909;
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  color-scheme: dark;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.videodetails-field input::placeholder {
+  color: #716d65;
+}
+
+.videodetails-field input:hover {
+  border-color: #514b3e;
+}
+
+.videodetails-field input:focus {
+  border-color: #b39a6d;
+  box-shadow: 0 0 0 3px rgba(211, 185, 139, 0.09);
+}
+
+.videodetails-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 9px;
+  padding: 0;
+  list-style: none;
+}
+
+.videodetails-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 0 2px 0 12px;
+  color: #f3f0e9;
+  background: #171715;
+  border: 1px solid #39362f;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  word-break: break-word;
+}
+
+.videodetails-chips button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #9b978e;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.videodetails-chips button:hover {
+  color: #dec58e;
+}
+
+@media (max-width: 700px) {
+  .videodetails-field input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videodetails-field input {
+    transition: none;
+  }
+}
+
+/* Removal: each name is a toggle. */
+.videodetails-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.videodetails-toggles button {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 14px;
+  color: #f3f0e9;
+  background: #171715;
+  border: 1px solid #39362f;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.videodetails-toggles button[aria-pressed="true"] {
+  color: #ff8585;
+  border-color: rgba(255, 133, 133, 0.45);
+  background: rgba(255, 133, 133, 0.07);
+  text-decoration: line-through;
+}
+
+.videodetails-empty {
+  margin: 0;
+  color: #a6a197;
+  font-size: 0.875rem;
+}

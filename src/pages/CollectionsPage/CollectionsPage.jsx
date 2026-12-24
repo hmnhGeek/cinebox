@@ -16,6 +16,7 @@ import {
 import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import MediaBar from "../../components/MediaBar/MediaBar";
 import CollectionCover from "../../components/CollectionCover/CollectionCover";
+import { collectionType } from "../../service/collectionTypes";
 import PhotoCollectionCard from "../../components/PhotoCollectionCard/PhotoCollectionCard";
 import PhotoDialog from "../../components/PhotoDialog/PhotoDialog";
 import {
@@ -685,6 +686,124 @@ const CollectionsPage = () => {
     }
   };
 
+  // Videos collections are listed last, after movies and photos.
+  const filmCollections = collections.filter(
+    (collection) => collectionType(collection).filmFeatures,
+  );
+  const videoCollections = collections.filter(
+    (collection) => !collectionType(collection).filmFeatures,
+  );
+
+  const renderCollectionCard = (collection) => {
+    const isSyncing = activeSyncIds.has(collection.id);
+
+    const percentage = syncProgress[collection.id]?.percentage ?? 0;
+
+    const syncStage = syncProgress[collection.id]?.stage;
+
+    const syncStageLabel =
+      syncStage === "TECHNICAL_INFO" ||
+      syncStage === "TECHNICAL_INFO_STARTING"
+        ? "Synchronizing technical information"
+        : "Synchronizing collection";
+
+    return (
+      <article className="collection-card" key={collection.id}>
+        <Link
+          className="collection-card-link"
+          to={`/collections/${collection.id}`}
+          aria-label={`Open collection ${collection.title}`}
+        >
+          <CollectionCover
+            collectionId={collection.id}
+            landscape={!collectionType(collection).filmFeatures}
+            noun={[
+              collectionType(collection).one,
+              collectionType(collection).many,
+            ]}
+            isSyncing={isSyncing}
+            caption={
+              <>
+                <h3 title={collection.title}>{collection.title}</h3>
+
+                {collection.tagline?.trim() ? (
+                  <p
+                    className="collection-tagline"
+                    title={collection.folder}
+                  >
+                    {collection.tagline.trim()}
+                  </p>
+                ) : collection.folder && (
+                  <p
+                    className="collection-folder"
+                    title={collection.folder}
+                  >
+                    <span>{collection.folder}</span>
+                  </p>
+                )}
+              </>
+            }
+          >
+            <div className="collection-card-icon">
+              <CollectionIcon />
+            </div>
+          </CollectionCover>
+        </Link>
+
+        {isAdmin && (
+          <>
+            <button
+              type="button"
+              className={`synchronize-collection-button${isSyncing ? " is-syncing" : ""}`}
+              aria-label={
+                isSyncing
+                  ? `${syncStageLabel} for ${collection.title}: ${percentage}%`
+                  : `Synchronize ${collection.title}`
+              }
+              aria-busy={isSyncing}
+              title={
+                isSyncing
+                  ? `${syncStageLabel}: ${percentage}%`
+                  : "Synchronize collection"
+              }
+              disabled={isSyncing}
+              onClick={(event) => handleSynchronize(event, collection)}
+            >
+              {isSyncing ? (
+                <SyncProgressIcon percentage={percentage} />
+              ) : (
+                <RefreshCw size={17} strokeWidth={1.7} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="delete-collection-button"
+              aria-label={`Delete ${collection.title}`}
+              title="Delete collection"
+              onClick={(event) =>
+                handleDeleteCollection(event, collection)
+              }
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
+              </svg>
+            </button>
+          </>
+        )}
+      </article>
+    );
+  };
+
   return (
     <div className="app collections-page">
       <CreateCollectionModal
@@ -759,129 +878,28 @@ const CollectionsPage = () => {
           </section>
         )}
 
-        {!loading && !error && collections.length > 0 && (
+        {!loading && !error && filmCollections.length > 0 && (
           <section
             className="collections-section"
             aria-label="Your collections"
           >
             <div className="collections-section-heading">
               <h2>
-                {visiblePhotos.length > 0 || photosFailed
+                {visiblePhotos.length > 0 ||
+                photosFailed ||
+                videoCollections.length > 0
                   ? "Movies"
                   : "All collections"}
               </h2>
 
               <span className="collections-count">
-                {collections.length}{" "}
-                {collections.length === 1 ? "collection" : "collections"}
+                {filmCollections.length}{" "}
+                {filmCollections.length === 1 ? "collection" : "collections"}
               </span>
             </div>
 
             <div className="collections-grid">
-              {collections.map((collection) => {
-                const isSyncing = activeSyncIds.has(collection.id);
-
-                const percentage = syncProgress[collection.id]?.percentage ?? 0;
-
-                const syncStage = syncProgress[collection.id]?.stage;
-
-                const syncStageLabel =
-                  syncStage === "TECHNICAL_INFO" ||
-                  syncStage === "TECHNICAL_INFO_STARTING"
-                    ? "Synchronizing technical information"
-                    : "Synchronizing collection";
-
-                return (
-                  <article className="collection-card" key={collection.id}>
-                    <Link
-                      className="collection-card-link"
-                      to={`/collections/${collection.id}`}
-                      aria-label={`Open collection ${collection.title}`}
-                    >
-                      <CollectionCover
-                        collectionId={collection.id}
-                        isSyncing={isSyncing}
-                        caption={
-                          <>
-                            <h3 title={collection.title}>{collection.title}</h3>
-
-                            {collection.tagline?.trim() ? (
-                              <p
-                                className="collection-tagline"
-                                title={collection.folder}
-                              >
-                                {collection.tagline.trim()}
-                              </p>
-                            ) : collection.folder && (
-                              <p
-                                className="collection-folder"
-                                title={collection.folder}
-                              >
-                                <span>{collection.folder}</span>
-                              </p>
-                            )}
-                          </>
-                        }
-                      >
-                        <div className="collection-card-icon">
-                          <CollectionIcon />
-                        </div>
-                      </CollectionCover>
-                    </Link>
-
-                    {isAdmin && (
-                      <>
-                        <button
-                          type="button"
-                          className={`synchronize-collection-button${isSyncing ? " is-syncing" : ""}`}
-                          aria-label={
-                            isSyncing
-                              ? `${syncStageLabel} for ${collection.title}: ${percentage}%`
-                              : `Synchronize ${collection.title}`
-                          }
-                          aria-busy={isSyncing}
-                          title={
-                            isSyncing
-                              ? `${syncStageLabel}: ${percentage}%`
-                              : "Synchronize collection"
-                          }
-                          disabled={isSyncing}
-                          onClick={(event) => handleSynchronize(event, collection)}
-                        >
-                          {isSyncing ? (
-                            <SyncProgressIcon percentage={percentage} />
-                          ) : (
-                            <RefreshCw size={17} strokeWidth={1.7} />
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="delete-collection-button"
-                          aria-label={`Delete ${collection.title}`}
-                          title="Delete collection"
-                          onClick={(event) =>
-                            handleDeleteCollection(event, collection)
-                          }
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            width="17"
-                            height="17"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                            strokeLinecap="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" />
-                          </svg>
-                        </button>
-                      </>
-                    )}
-                  </article>
-                );
-              })}
+              {filmCollections.map(renderCollectionCard)}
             </div>
           </section>
         )}
@@ -942,6 +960,26 @@ const CollectionsPage = () => {
                   onDelete={isAdmin ? handleDeletePhotoCollection : undefined}
                 />
               ))}
+            </div>
+          </section>
+        )}
+
+        {!loading && !error && videoCollections.length > 0 && (
+          <section
+            className="collections-section collections-photos-section"
+            aria-label="Your video collections"
+          >
+            <div className="collections-section-heading">
+              <h2>Videos</h2>
+
+              <span className="collections-count">
+                {videoCollections.length}{" "}
+                {videoCollections.length === 1 ? "collection" : "collections"}
+              </span>
+            </div>
+
+            <div className="collections-grid">
+              {videoCollections.map(renderCollectionCard)}
             </div>
           </section>
         )}

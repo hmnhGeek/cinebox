@@ -1,6 +1,10 @@
 import ActionMenu from "../../components/ActionMenu/ActionMenu";
+import { isPlainVideo } from "../../service/collectionTypes";
+import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
+import ThumbnailDialog from "../../components/ThumbnailDialog/ThumbnailDialog";
+import MoreVideos from "./MoreVideos";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Pencil } from "lucide-react";
+import { Check, Gem, Image, Pencil, Play } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -163,6 +167,10 @@ function formatCodec(codec) {
 
 function VideoPage() {
   const { isAdmin } = useAuth();
+  // "details" or "thumbnail" while editing a plain video.
+  const [videoDialog, setVideoDialog] = useState(null);
+  // Changes when a new thumbnail is picked, so the old one is not shown again.
+  const [thumbnailVersion, setThumbnailVersion] = useState(0);
   const { collectionId, mediaItemId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -233,7 +241,7 @@ function VideoPage() {
       : "Back to Collection";
 
   const thumbnailUrl = videoMetadata?.thumbnailUrl
-    ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}`
+    ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}${thumbnailVersion ? `&v=${thumbnailVersion}` : ""}`
     : "";
 
   const posterUrl = mediaItemId
@@ -876,6 +884,8 @@ function VideoPage() {
   }
 
   const metadata = videoMetadata;
+  // A plain video has no poster, film details or editable metadata.
+  const plainVideo = isPlainVideo(metadata);
   const genres = displayList(metadata.genres);
   const tags = displayList(metadata.tags);
   const actors = displayList(metadata.actors);
@@ -930,7 +940,9 @@ function VideoPage() {
       )}
 
       <div className="movie-content">
-        <section className="movie-hero">
+        <section
+          className={`movie-hero${plainVideo ? " movie-hero-video" : ""}`}
+        >
           <div className="hero-copy">
             <button
               type="button"
@@ -960,7 +972,9 @@ function VideoPage() {
               YOUR PERSONAL CINEMA
             </div>
 
-            <h1 className="hero-title">{metadata.title || "Untitled video"}</h1>
+            <h1 className="hero-title" title={metadata.title}>
+              {metadata.title || "Untitled video"}
+            </h1>
 
             <div className="hero-badges">
               {technicalResolution && (
@@ -978,6 +992,11 @@ function VideoPage() {
                 </span>
               )}
 
+              {metadata.folder && <span>{metadata.folder}</span>}
+              {plainVideo &&
+                technicalMetadata.fileSizeBytes != null && (
+                  <span>{formatFileSize(technicalMetadata.fileSizeBytes)}</span>
+                )}
               {metadata.year != null && <span>{metadata.year}</span>}
               {metadata.mpaa && <span>{metadata.mpaa}</span>}
               {metadata.language && <span>{metadata.language}</span>}
@@ -1051,7 +1070,23 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
-                  ...(isAdmin
+                  ...(isAdmin && plainVideo
+                    ? [
+                        {
+                          key: "details",
+                          label: "Edit details",
+                          icon: Pencil,
+                          onSelect: () => setVideoDialog("details"),
+                        },
+                        {
+                          key: "thumbnail",
+                          label: "Choose thumbnail",
+                          icon: Image,
+                          onSelect: () => setVideoDialog("thumbnail"),
+                        },
+                      ]
+                    : []),
+                  ...(isAdmin && !plainVideo
                     ? [
                         {
                           key: "metadata",
@@ -1072,15 +1107,36 @@ function VideoPage() {
             )}
           </div>
 
-          <div className="hero-poster">
-            <img
-              src={posterUrl}
-              alt={`${metadata.title || "Movie"} poster`}
-              onError={(event) => {
-                event.currentTarget.style.visibility = "hidden";
-              }}
-            />
-          </div>
+          {plainVideo ? (
+            <button
+              type="button"
+              className="hero-poster hero-poster-video"
+              onClick={handlePlay}
+              disabled={playbackProgressLoading}
+              aria-label={`Play ${metadata.title || "video"}`}
+            >
+              <img
+                src={thumbnailUrl}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+              <span className="hero-poster-play" aria-hidden="true">
+                <Play size={24} fill="currentColor" strokeWidth={0} />
+              </span>
+            </button>
+          ) : (
+            <div className="hero-poster">
+              <img
+                src={posterUrl}
+                alt={`${metadata.title || "Movie"} poster`}
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+            </div>
+          )}
         </section>
 
         <section className="movie-details">
@@ -1093,7 +1149,7 @@ function VideoPage() {
 
           {actors.length > 0 && (
             <div className="detail-section">
-              <h2>Cast</h2>
+              <h2>{plainVideo ? "People" : "Cast"}</h2>
 
               <div className="cast-grid">
                 {actors.map((actor, index) => {
@@ -1172,8 +1228,25 @@ function VideoPage() {
             </div>
           )}
 
-          <div className="detail-section">
-            <h2>Movie details</h2>
+          {plainVideo &&
+            isAdmin &&
+            actors.length + tags.length + allStudios.length === 0 && (
+              <div className="detail-section">
+                <button
+                  type="button"
+                  className="add-details-button"
+                  onClick={() => setVideoDialog("details")}
+                >
+                  + Add people, tags or a studio
+                </button>
+              </div>
+            )}
+
+          <div
+            className="detail-section"
+            hidden={plainVideo && allStudios.length === 0}
+          >
+            <h2>{plainVideo ? "Studios" : "Movie details"}</h2>
 
             <div className="details-grid">
               {[
@@ -1357,9 +1430,34 @@ function VideoPage() {
             </div>
           )}
 
-          <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
+          {plainVideo ? (
+            <MoreVideos
+              collectionId={collectionId}
+              videoId={mediaItemId}
+              folder={metadata.folder}
+            />
+          ) : (
+            <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
+          )}
         </section>
       </div>
+
+      {videoDialog === "details" && (
+        <VideoDetailsDialog
+          video={metadata}
+          onClose={() => setVideoDialog(null)}
+          onSaved={setVideoMetadata}
+        />
+      )}
+
+      {videoDialog === "thumbnail" && (
+        <ThumbnailDialog
+          videoUrl={videoUrl}
+          mediaItemId={mediaItemId}
+          onClose={() => setVideoDialog(null)}
+          onSaved={() => setThumbnailVersion(Date.now())}
+        />
+      )}
 
       {isMetadataManagerOpen && (
         <MetadataManagementModal

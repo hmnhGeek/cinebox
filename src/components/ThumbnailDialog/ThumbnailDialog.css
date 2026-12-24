@@ -1,0 +1,16 @@
+.thumbnaildialog-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 45dvh;
+  background: #090909;
+  border: 1px solid #39362f;
+  border-radius: 10px;
+}
+
+.thumbnaildialog-error {
+  margin: 0;
+  color: #ff8585;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}

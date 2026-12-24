@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- "Remove…" takes tags, people or studios off selected videos.
+- A Video library section on the dashboard.
+
+### Added
+- A video in a videos collection uses the movie details layout, with a landscape picture that plays it, and more from the same folder.
+- Videos: "Edit details" and "Choose thumbnail" on a video, "Select videos" to tag many at once, "Create previews", and previews on hover.
+- The new video dialogs follow the look of the other CineBox dialogs.
+- Create a **Videos** collection for personal or downloaded videos. It has its own section at the end of Home, the same cards as movie collections, and folder filters.
+
 ## 2.0.0 - 2026-12-23
 
 Release of CineBox 2.0.0: sign-in, user management and a profile page for each person.

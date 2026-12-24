@@ -1912,3 +1912,102 @@
     transition: none;
   }
 }
+
+/* Videos collections use the movie layout with a landscape picture, which plays the video. */
+.video-page .movie-hero.movie-hero-video {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: 48px;
+}
+
+.video-page .movie-hero-video .hero-title {
+  font-size: clamp(30px, 3.6vw, 52px);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.video-page .hero-poster.hero-poster-video {
+  display: block;
+  max-width: 520px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  cursor: pointer;
+}
+
+.video-page .hero-poster-video img {
+  object-fit: contain;
+}
+
+.hero-poster-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding-left: 3px;
+  border: 1px solid rgba(222, 197, 142, 0.55);
+  border-radius: 999px;
+  background: rgba(14, 14, 13, 0.55);
+  color: #e2cca4;
+  transform: translate(-50%, -50%);
+  transition:
+    background 220ms ease,
+    color 220ms ease;
+}
+
+.hero-poster-video:hover .hero-poster-play,
+.hero-poster-video:focus-visible .hero-poster-play {
+  background: #d3b98b;
+  color: #17140e;
+}
+
+.video-page .hero-poster-video:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 3px;
+}
+
+.video-page .add-details-button {
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border: 1px dashed #45413a;
+  border-radius: 999px;
+  background: transparent;
+  color: #a5a197;
+  font: inherit;
+  cursor: pointer;
+}
+
+.video-page .add-details-button:hover {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+@media (max-width: 1000px) {
+  .video-page .movie-hero.movie-hero-video {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: 30px;
+  }
+}
+
+@media (max-width: 650px) {
+  .video-page .hero-poster.hero-poster-video {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-poster-play {
+    transition: none;
+  }
+}
+
+/* Nothing to show: no empty box. */
+.video-page .movie-details:not(:has(> :not([hidden]))) {
+  display: none;
+}

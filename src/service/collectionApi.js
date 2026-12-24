@@ -3,11 +3,11 @@ const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL.replace(/\/$/, "")}/ap
 const DEFAULT_PAGE_SIZE = 24;
 const SYNC_PAGE_SIZE = 100;
 
-export const createCollection = async ({ title, folder, tagline }) => {
+export const createCollection = async ({ title, folder, tagline, type }) => {
   const response = await fetch(API_BASE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, folder, tagline }),
+    body: JSON.stringify({ title, folder, tagline, type }),
   });
 
   if (!response.ok) {
@@ -66,13 +66,14 @@ export const getAllCollectionById = async (collectionId) => {
 
 export const getCollectionVideos = async (
   collectionId,
-  { page = 0, size = 24, sortBy = "title", direction = "asc" } = {},
+  { page = 0, size = 24, sortBy = "title", direction = "asc", folder } = {},
 ) => {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
     sortBy,
     direction,
+    ...(folder ? { folder } : {}),
   });
 
   const response = await fetch(
@@ -81,6 +82,19 @@ export const getCollectionVideos = async (
 
   if (!response.ok) {
     throw new Error("Failed to fetch collection videos.");
+  }
+
+  return response.json();
+};
+
+/** The sub-folders of a videos collection that hold videos. */
+export const getCollectionFolders = async (collectionId) => {
+  const response = await fetch(
+    `${API_BASE_URL}/${encodeURIComponent(collectionId)}/folders`,
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch folders.");
   }
 
   return response.json();

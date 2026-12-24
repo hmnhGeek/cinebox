@@ -157,6 +157,36 @@ function PhotoStats({ stats }) {
   );
 }
 
+function VideoStats({ stats }) {
+  const watched =
+    stats.videos > 0 ? Math.round((stats.watched / stats.videos) * 100) : 0;
+
+  return (
+    <section
+      className="dashboard-photos"
+      aria-labelledby="dashboard-videos-title"
+    >
+      <div className="dashboard-row">
+        <h2 className="dashboard-label" id="dashboard-videos-title">
+          VIDEO LIBRARY
+        </h2>
+        <Link className="dashboard-link" to="/">
+          View video collections
+        </Link>
+      </div>
+      <div className="dashboard-stats">
+        <Stat label="VIDEOS" value={stats.videos.toLocaleString()} />
+        <Stat
+          label="TOTAL RUNTIME"
+          value={formatRuntime(stats.totalRuntimeSeconds)}
+        />
+        <Stat label="ON DISK" value={formatSize(stats.totalSizeBytes)} />
+        <Stat label="WATCHED" value={`${watched}%`} percent={watched} />
+      </div>
+    </section>
+  );
+}
+
 function ContinueHero({ video, state }) {
   if (state === "loading") {
     return <div className="dashboard-card dashboard-hero is-loading" />;
@@ -540,7 +570,7 @@ export default function DashboardPage() {
             className="dashboard-button"
             onClick={syncAll}
             disabled={Boolean(job) || !data?.collections.length}
-            title="Syncs your movie collections. Photo collections update on their own."
+            title="Syncs your movie and video collections. Photo collections update on their own."
           >
             <RefreshCw
               size={17}
@@ -603,6 +633,8 @@ export default function DashboardPage() {
               percent={watchedPercent}
             />
           </div>
+
+          {data.videos?.collections > 0 && <VideoStats stats={data.videos} />}
 
           {hasPhotos && <PhotoStats stats={photoStats} />}
 

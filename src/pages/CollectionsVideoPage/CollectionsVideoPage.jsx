@@ -5,7 +5,13 @@ import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
   getCollectionVideos,
   getAllCollectionById,
+  getCollectionFolders,
 } from "../../service/collectionApi";
+import { collectionType } from "../../service/collectionTypes";
+import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
+import RemoveDetailsDialog from "../../components/VideoDetailsDialog/RemoveDetailsDialog";
+import { useAuth } from "../../context/AuthContext";
+import { usePreviewTasks } from "../../context/PreviewContext";
 
 import "./CollectionsVideoPage.css";
 import "./LibraryHero.css";
@@ -90,6 +96,17 @@ const storeSortKey = (collectionId, key) => {
 const CollectionVideosPage = () => {
   const { id } = useParams();
 
+  const { isAdmin } = useAuth();
+  const { start: startPreviews } = usePreviewTasks();
+  // Picking several videos to add names to; kept per collection.
+  // The chosen videos are kept whole, so their names can be offered for removal.
+  const [picking, setPicking] = useState({ id, on: false, ids: new Map() });
+  // "add", "remove" or closed.
+  const [detailsOpen, setDetailsOpen] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const selecting = picking.id === id && picking.on;
+  const selected = picking.id === id ? picking.ids : new Map();
+
   const [videos, setVideos] = useState([]);
   const [collection, setCollection] = useState(null);
 
@@ -115,8 +132,43 @@ const CollectionVideosPage = () => {
   // True while a new sort order loads; the old grid stays visible, dimmed.
   const [reordering, setReordering] = useState(false);
 
+  const toggleSelected = (videoId) => {
+    const next = new Map(selected);
+    if (!next.delete(videoId)) {
+      next.set(videoId, videos.find((video) => video.id === videoId));
+    }
+    setPicking({ id, on: true, ids: next });
+  };
+
+  const finishEditing = () => {
+    setPicking({ id, on: false, ids: new Map() });
+    setReloadKey((key) => key + 1);
+  };
+
   const sortOption = findSortOption(sortKey);
   const { sortBy, direction } = sortOption;
+
+  // The folder filter of a videos collection; "" is every folder.
+  const [folderState, setFolderState] = useState({ id, folder: "" });
+  const folder = folderState.id === id ? folderState.folder : "";
+  const [folders, setFolders] = useState({ id, list: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getCollectionFolders(id)
+      .then((list) => {
+        if (!cancelled) setFolders({ id, list: Array.isArray(list) ? list : [] });
+      })
+      .catch(() => {
+        // The videos still show; only the filter is missing.
+        if (!cancelled) setFolders({ id, list: [] });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   // The collection whose hero and details are already on screen. A sort
   // change reloads only the videos, so the hero does not flash.
@@ -186,6 +238,7 @@ const CollectionVideosPage = () => {
         size: PAGE_SIZE,
         sortBy,
         direction,
+        folder,
       });
 
       // Ignore stale responses.
@@ -252,7 +305,7 @@ const CollectionVideosPage = () => {
         setLoadingMore(false);
       }
     }
-  }, [id, sortBy, direction]);
+  }, [id, sortBy, direction, folder]);
 
   /**
    * Loads collection details and the first page of videos.
@@ -292,6 +345,7 @@ const CollectionVideosPage = () => {
           size: PAGE_SIZE,
           sortBy,
           direction,
+          folder,
         }),
         sameCollection ? Promise.resolve(null) : getAllCollectionById(id),
       ]);
@@ -348,7 +402,7 @@ const CollectionVideosPage = () => {
         setReordering(false);
       }
     }
-  }, [id, sortBy, direction, resetPagination]);
+  }, [id, sortBy, direction, folder, resetPagination]);
 
   const handleSortChange = useCallback(
     (nextKey) => {
@@ -365,7 +419,8 @@ const CollectionVideosPage = () => {
       // Invalidate requests belonging to this collection.
       requestIdRef.current += 1;
     };
-  }, [loadCollection]);
+    // reloadKey changes after videos are edited, to read them again.
+  }, [loadCollection, reloadKey]);
 
   /**
    * Infinite-scroll observer.
@@ -465,6 +520,13 @@ const CollectionVideosPage = () => {
 
   const displayedTotal = totalElements;
 
+  const type = collectionType(activeCollection);
+  // Films have release dates; plain video files do not.
+  const sortOptions = type.filmFeatures
+    ? SORT_OPTIONS
+    : SORT_OPTIONS.filter((option) => option.sortBy !== "releaseDate");
+  const folderList = folders.id === id ? folders.list : [];
+
   return (
     <div className="app">
       <main className="content">
@@ -559,7 +621,7 @@ const CollectionVideosPage = () => {
               </span>
 
               <SortDropdown
-                options={SORT_OPTIONS}
+                options={sortOptions}
                 value={sortKey}
                 onChange={handleSortChange}
                 labelId="collection-sort-label"
@@ -572,10 +634,110 @@ const CollectionVideosPage = () => {
               </span>
 
               <span>
-                {displayedTotal === 1 ? "movie available" : "movies available"}
+                {displayedTotal === 1 ? type.one : type.many} available
               </span>
             </div>
           </section>
+        )}
+
+        {!loading && !loadError && folderList.length > 0 && (
+          <div
+            className="collection-folders"
+            role="group"
+            aria-label="Show videos from a folder"
+          >
+            {[{ path: "", label: "All" }, ...folderList].map((entry) => (
+              <button
+                type="button"
+                key={entry.path}
+                className="collection-folder-chip"
+                aria-pressed={folder === entry.path}
+                onClick={() => {
+                  setFolderState({ id, folder: entry.path });
+                  setPicking({ id, on: selecting, ids: new Map() });
+                }}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!loading && !loadError && isAdmin && !type.filmFeatures && videos.length > 0 && (
+          <div className="collection-tools">
+            {selecting ? (
+              <>
+                <span className="collection-tools-count" role="status">
+                  {selected.size} selected
+                </span>
+                <button
+                  type="button"
+                  className="app-level-button"
+                  disabled={selected.size === 0}
+                  onClick={() => setDetailsOpen("add")}
+                >
+                  Add tags, people, studios
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  disabled={selected.size === 0}
+                  onClick={() => setDetailsOpen("remove")}
+                >
+                  Remove…
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() =>
+                    setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
+                  }
+                >
+                  Select all shown
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() => setPicking({ id, on: false, ids: new Map() })}
+                >
+                  Done
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() => setPicking({ id, on: true, ids: new Map() })}
+                >
+                  Select videos
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() => startPreviews(id)}
+                >
+                  Create previews
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {detailsOpen === "add" && (
+          <VideoDetailsDialog
+            ids={[...selected.keys()]}
+            onClose={() => setDetailsOpen(null)}
+            onSaved={finishEditing}
+          />
+        )}
+
+        {detailsOpen === "remove" && (
+          <RemoveDetailsDialog
+            videos={[...selected.values()]}
+            onClose={() => setDetailsOpen(null)}
+            onSaved={finishEditing}
+          />
         )}
 
         {loading && <div className="loading">Loading videos...</div>}
@@ -594,7 +756,13 @@ const CollectionVideosPage = () => {
               }`}
               aria-busy={reordering}
             >
-              <VideoGrid videos={videos} collectionId={id} />
+              <VideoGrid
+                videos={videos}
+                collectionId={id}
+                selecting={selecting}
+                selected={selected}
+                onToggle={toggleSelected}
+              />
             </div>
 
             <span className="collection-sort-status" role="status">

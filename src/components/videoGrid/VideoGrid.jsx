@@ -2,7 +2,14 @@ import VideoCard from "../videoCard/VideoCard";
 import { useNavigate } from "react-router-dom";
 import libhero from "../../assets/libhero.jpg";
 
-function VideoGrid({ videos, collectionId, returnTo }) {
+function VideoGrid({
+  videos,
+  collectionId,
+  returnTo,
+  selecting = false,
+  selected,
+  onToggle,
+}) {
   const navigate = useNavigate();
 
   if (!videos || videos.length === 0) {
@@ -74,6 +81,9 @@ function VideoGrid({ videos, collectionId, returnTo }) {
             previewUrl={previewUrl}
             collectionId={collectionId || video.collectionId}
             handleClick={handleVideoClick}
+            selecting={selecting}
+            selected={Boolean(selected?.has(video.id))}
+            onToggle={onToggle}
           />
         );
       })}

@@ -1,0 +1,249 @@
+/* The values of CineBox's Create Collection and studio banner dialogs. */
+.cinedialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: cinedialog-fade 180ms ease both;
+}
+
+.cinedialog {
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 40px);
+  box-sizing: border-box;
+  padding: 28px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  color: #f3f0e9;
+  background: #111110;
+  border: 1px solid #34312a;
+  border-radius: 14px;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  outline: none;
+  animation: cinedialog-rise 220ms ease both;
+}
+
+.cinedialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cinedialog-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cinedialog-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #d3b98b;
+  background: #252117;
+  border: 1px solid #403824;
+  border-radius: 10px;
+}
+
+.cinedialog-header h2 {
+  margin: 1px 0 6px;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.cinedialog-header p {
+  margin: 0;
+  color: #a6a197;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.cinedialog-close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #9b978e;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cinedialog-close:hover:not(:disabled) {
+  color: #f3f0e9;
+  background: #242321;
+  border-color: #383630;
+}
+
+.cinedialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cinedialog-error {
+  margin: 14px 0 0;
+  color: #ff8585;
+  font-size: 0.825rem;
+  line-height: 1.5;
+}
+
+.cinedialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #292722;
+}
+
+.cinedialog-actions button {
+  min-height: 42px;
+  padding: 0 17px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.cinedialog-cancel {
+  color: #c5c0b6;
+  background: #171715;
+  border: 1px solid #39362f;
+}
+
+.cinedialog-cancel:hover:not(:disabled) {
+  color: #f3f0e9;
+  background: #23221f;
+  border-color: #514b3e;
+}
+
+.cinedialog-actions .cinedialog-extra {
+  margin-right: auto;
+  color: #c5c0b6;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0 10px;
+}
+
+.cinedialog-extra:hover:not(:disabled) {
+  color: #dec58e;
+}
+
+.cinedialog-save {
+  color: #17140e;
+  background: #d3b98b;
+  border: 1px solid #d3b98b;
+}
+
+.cinedialog-save:hover:not(:disabled) {
+  background: #e2cca4;
+  border-color: #e2cca4;
+  transform: translateY(-1px);
+}
+
+.cinedialog button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cinedialog button:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: 3px;
+}
+
+@keyframes cinedialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cinedialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@media (max-width: 480px) {
+  .cinedialog-backdrop {
+    padding: 12px;
+  }
+
+  .cinedialog {
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px;
+    border-radius: 11px;
+  }
+
+  .cinedialog-heading {
+    gap: 11px;
+  }
+
+  .cinedialog-icon {
+    width: 39px;
+    height: 39px;
+  }
+
+  .cinedialog-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .cinedialog-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .cinedialog-actions button {
+    width: 100%;
+  }
+
+  .cinedialog-actions .cinedialog-extra {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinedialog-backdrop,
+  .cinedialog {
+    animation: none;
+  }
+
+  .cinedialog * {
+    transition: none !important;
+  }
+}
