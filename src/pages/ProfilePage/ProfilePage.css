@@ -113,8 +113,13 @@
   color: #c4a66a;
 }
 
-.user-menu-dialog .profile-bio-over {
-  color: #d9847c;
+/* A long bio is folded until asked for. */
+.profile-bio p.is-folded {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
 }
 
 .profile-bio-input {

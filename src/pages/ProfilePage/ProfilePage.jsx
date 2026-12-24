@@ -65,6 +65,7 @@ export default function ProfilePage() {
   const [attempt, setAttempt] = useState(0);
   const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [bioOpen, setBioOpen] = useState(false);
   const picker = useRef(null);
   const closeDialog = () => setDialog(null);
 
@@ -122,6 +123,8 @@ export default function ProfilePage() {
       ]
     : [];
 
+  const longBio = (user.bio?.length ?? 0) > 420 || (user.bio?.split("\n").length ?? 0) > 6;
+
   return (
     <main className="profile-page">
       <header className="profile-hero">
@@ -147,7 +150,17 @@ export default function ProfilePage() {
           </p>
           {user.bio && (
             <blockquote className="profile-bio">
-              <p>{user.bio}</p>
+              <p className={longBio && !bioOpen ? "is-folded" : undefined}>{user.bio}</p>
+              {longBio && (
+                <button
+                  type="button"
+                  className="profile-text-button"
+                  aria-expanded={bioOpen}
+                  onClick={() => setBioOpen((open) => !open)}
+                >
+                  {bioOpen ? "Show less" : "Read more"}
+                </button>
+              )}
             </blockquote>
           )}
           <button type="button" className="profile-text-button" onClick={() => setDialog("bio")}>

@@ -5,6 +5,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Changed
+- Your bio can be up to 6,000 characters instead of 60 words. A long one is folded on the profile page behind "Read more".
+
+### Changed
 - The remove dialog has a search box that narrows the tags (and, for videos, people and studios), ignoring case.
 - In long dialogs only the content scrolls; the title and the buttons stay in view.
 - The dialogs for adding, removing and editing tags use the same chips and "Add" button as "Edit metadata".
