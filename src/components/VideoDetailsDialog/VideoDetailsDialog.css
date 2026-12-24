@@ -130,6 +130,30 @@
   background: #c4a66a;
 }
 
+/* Stays at the top while the names scroll under it. */
+.videodetails-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #111110;
+  box-shadow:
+    0 -22px 0 #111110,
+    0 10px 0 #111110;
+}
+
+.videodetails-search svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: #77736a;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.videodetails-search input {
+  padding-left: 40px;
+}
+
 @media (max-width: 700px) {
   .videodetails-field input {
     font-size: 16px;
