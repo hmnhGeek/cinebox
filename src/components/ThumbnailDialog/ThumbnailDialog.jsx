@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import PhotoDialog from "../PhotoDialog/PhotoDialog";
+import { Image } from "lucide-react";
+import CineDialog from "../CineDialog/CineDialog";
 import { chooseThumbnail } from "../../service/videoDetailsApi";
 import cineToast from "../CineToast/CineToast";
 import "./ThumbnailDialog.css";
@@ -8,7 +9,6 @@ import "./ThumbnailDialog.css";
 function ThumbnailDialog({ videoUrl, mediaItemId, onClose, onSaved }) {
   const videoRef = useRef(null);
   const [failed, setFailed] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   const save = async (seconds) => {
     await chooseThumbnail(mediaItemId, seconds);
@@ -20,10 +20,13 @@ function ThumbnailDialog({ videoUrl, mediaItemId, onClose, onSaved }) {
   };
 
   return (
-    <PhotoDialog
+    <CineDialog
+      icon={Image}
       title="Choose thumbnail"
-      note="Move to the moment you want, then use that frame. A picture of the same name beside the video still comes first."
+      note="Pause on the moment you want. A picture of the same name beside the video still comes first."
       submitLabel="Use this frame"
+      submitDisabled={failed}
+      extra={{ label: "Use automatic picture", onClick: () => save(null) }}
       onSubmit={() => save(videoRef.current?.currentTime || 0)}
       onClose={onClose}
     >
@@ -43,24 +46,7 @@ function ThumbnailDialog({ videoUrl, mediaItemId, onClose, onSaved }) {
           onError={() => setFailed(true)}
         />
       )}
-
-      <button
-        type="button"
-        className="thumbnaildialog-reset"
-        disabled={resetting}
-        onClick={async () => {
-          setResetting(true);
-          try {
-            await save(null);
-          } catch (error) {
-            cineToast.error(error.message);
-            setResetting(false);
-          }
-        }}
-      >
-        Back to the automatic picture
-      </button>
-    </PhotoDialog>
+    </CineDialog>
   );
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
-import { X } from "lucide-react";
-import PhotoDialog from "../PhotoDialog/PhotoDialog";
+import { Pencil, Tags, X } from "lucide-react";
+import CineDialog from "../CineDialog/CineDialog";
 import { updateManagedMetadata } from "../../service/metadataApi";
 import {
   addDetailsToVideos,
@@ -135,7 +135,8 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
   };
 
   return (
-    <PhotoDialog
+    <CineDialog
+      icon={one ? Pencil : Tags}
       title={one ? "Edit details" : `Add to ${ids.length} ${ids.length === 1 ? "video" : "videos"}`}
       note={
         one
@@ -162,7 +163,7 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
       <NameField label="Tags" field={tags} onChange={setTags} suggestions={suggestions.tags || []} />
       <NameField label="People" field={people} onChange={setPeople} suggestions={suggestions.people || []} />
       <NameField label="Studios" field={studios} onChange={setStudios} suggestions={suggestions.studios || []} />
-    </PhotoDialog>
+    </CineDialog>
   );
 }
 
