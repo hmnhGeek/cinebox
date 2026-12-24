@@ -120,6 +120,7 @@
   height: 17px;
   margin: 0;
   accent-color: #c4a66a;
+  color-scheme: dark;
 }
 
 .backup-check input:focus-visible {

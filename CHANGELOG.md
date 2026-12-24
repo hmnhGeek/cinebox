@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- The "Save without a password" box in the backup dialog is dark like the rest of the dialog, not bright white.
+
 ### Added
 - "Restart now" after confirming a restore, and on the dashboard while one is waiting.
 - A backup can be saved without a password, with a warning; restoring it asks for none.
