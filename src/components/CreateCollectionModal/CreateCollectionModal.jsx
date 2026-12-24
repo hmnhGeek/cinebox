@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Formik } from "formik";
 import { useNavigate } from "react-router-dom";
-import { Clapperboard, Images, X, FolderOpen } from "lucide-react";
+import { Clapperboard, Film, Images, X, FolderOpen } from "lucide-react";
 import { createPhotoCollection } from "../../service/photoApi";
 import FolderBrowser from "../FolderBrowser/FolderBrowser";
 import "./CreateCollectionModal.css";
@@ -46,6 +46,7 @@ const CreateCollectionModal = ({
         title: values.title.trim(),
         tagline: values.tagline.trim(),
         folder: values.folder.trim(),
+        type: values.kind === "videos" ? "VIDEOS" : "MOVIES",
       });
 
       onClose();
@@ -78,7 +79,7 @@ const CreateCollectionModal = ({
             <div>
               <h2 id="collection-modal-title">Create Collection</h2>
               <p className="collection-description">
-                Build a home for the movies or photos you love.
+                Build a home for the movies, videos or photos you love.
               </p>
             </div>
           </div>
@@ -140,6 +141,7 @@ const CreateCollectionModal = ({
                 >
                   {[
                     { id: "movies", label: "Movies", Icon: Clapperboard },
+                    { id: "videos", label: "Videos", Icon: Film },
                     { id: "photos", label: "Photos", Icon: Images },
                   ].map(({ id, label, Icon }) => (
                     <button
@@ -173,7 +175,9 @@ const CreateCollectionModal = ({
                   placeholder={
                     values.kind === "photos"
                       ? "e.g. Family, Travel"
-                      : "e.g. Movies, Documentaries"
+                      : values.kind === "videos"
+                        ? "e.g. Home videos, Downloads"
+                        : "e.g. Movies, Documentaries"
                   }
                   value={values.title}
                   onChange={handleChange}
@@ -186,7 +190,7 @@ const CreateCollectionModal = ({
                 )}
               </div>
 
-              {values.kind === "movies" && (
+              {values.kind !== "photos" && (
               <div className="collection-field">
                 <label htmlFor="collection-tagline">
                   Tagline <span className="collection-optional">Optional</span>
@@ -275,7 +279,9 @@ const CreateCollectionModal = ({
                 <p className="collection-help">
                   {values.kind === "photos"
                     ? "Every folder inside it becomes an album automatically. Your photos are never changed; small thumbnails are saved in a hidden folder beside them."
-                    : "Enter the absolute path accessible to your backend."}
+                    : values.kind === "videos"
+                      ? "Every video inside it and its folders is listed together. Your videos are never changed; small thumbnails are saved in hidden folders beside them."
+                      : "Enter the absolute path accessible to your backend."}
                 </p>
 
                 {touched.folder && errors.folder && (

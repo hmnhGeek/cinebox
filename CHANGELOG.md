@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Create a **Videos** collection for personal or downloaded videos. It has its own section at the end of Home, landscape cards with the length of each video, and folder filters.
+
 ## 2.0.0 - 2026-12-23
 
 Release of CineBox 2.0.0: sign-in, user management and a profile page for each person.

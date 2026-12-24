@@ -141,6 +141,9 @@ function CollectionCover({
   isSyncing = false,
   caption = null,
   children,
+  // Videos have only a landscape picture each, and are counted as videos.
+  landscape = false,
+  noun = ["movie", "movies"],
 }) {
   const [cover, setCover] = useState({ videos: [], total: 0 });
   const [failedIds, setFailedIds] = useState(() => new Set());
@@ -181,10 +184,12 @@ function CollectionCover({
 
   const { total } = cover;
 
+  const order = landscape ? [backdropUrl] : POSTER_FIRST;
+
   // Movies whose artwork cannot be loaded are left out of the fan.
   const videos = cover.videos.filter(
     (video) =>
-      !failedIds.has(video.id) && sourcesFor(video, POSTER_FIRST).length > 0,
+      !failedIds.has(video.id) && sourcesFor(video, order).length > 0,
   );
   const hasMovies = videos.length > 0;
   const poses = FAN[videos.length] || [];
@@ -192,7 +197,9 @@ function CollectionCover({
   return (
     <>
       <div
-        className={`collection-cover${hasMovies ? "" : " is-empty"}`}
+        className={`collection-cover${hasMovies ? "" : " is-empty"}${
+          landscape ? " is-landscape" : ""
+        }`}
         aria-hidden="true"
       >
         {hasMovies ? (
@@ -208,7 +215,7 @@ function CollectionCover({
                   key={video.id}
                   index={index}
                   pose={poses[index]}
-                  sources={sourcesFor(video, POSTER_FIRST)}
+                  sources={sourcesFor(video, order)}
                   onExhausted={() =>
                     setFailedIds((current) => new Set(current).add(video.id))
                   }
@@ -224,7 +231,7 @@ function CollectionCover({
       <div className="collection-cover-caption">
         {total > 0 && (
           <span className="collection-cover-count">
-            {total} {total === 1 ? "movie" : "movies"}
+            {total} {total === 1 ? noun[0] : noun[1]}
           </span>
         )}
 

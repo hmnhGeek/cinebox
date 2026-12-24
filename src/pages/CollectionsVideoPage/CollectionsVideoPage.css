@@ -365,3 +365,52 @@
     transition: none;
   }
 }
+
+/* Folder filter of a videos collection: one row that scrolls sideways. */
+.collection-folders {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.collection-folder-chip {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #35332e;
+  border-radius: 999px;
+  background: transparent;
+  color: #a5a197;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.collection-folder-chip:hover {
+  border-color: #c4a66a;
+  color: #f0eee8;
+}
+
+.collection-folder-chip:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 1px;
+}
+
+.collection-folder-chip[aria-pressed="true"] {
+  border-color: #c4a66a;
+  background: rgba(196, 166, 106, 0.14);
+  color: #dec58e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-folder-chip {
+    transition: none;
+  }
+}

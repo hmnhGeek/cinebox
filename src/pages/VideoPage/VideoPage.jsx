@@ -1,4 +1,5 @@
 import ActionMenu from "../../components/ActionMenu/ActionMenu";
+import { isPlainVideo } from "../../service/collectionTypes";
 import { useAuth } from "../../context/AuthContext";
 import { Check, Gem, Pencil } from "lucide-react";
 import {
@@ -876,6 +877,8 @@ function VideoPage() {
   }
 
   const metadata = videoMetadata;
+  // A plain video has no poster, film details or editable metadata.
+  const plainVideo = isPlainVideo(metadata);
   const genres = displayList(metadata.genres);
   const tags = displayList(metadata.tags);
   const actors = displayList(metadata.actors);
@@ -978,6 +981,7 @@ function VideoPage() {
                 </span>
               )}
 
+              {metadata.folder && <span>{metadata.folder}</span>}
               {metadata.year != null && <span>{metadata.year}</span>}
               {metadata.mpaa && <span>{metadata.mpaa}</span>}
               {metadata.language && <span>{metadata.language}</span>}
@@ -1051,7 +1055,7 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
-                  ...(isAdmin
+                  ...(isAdmin && !plainVideo
                     ? [
                         {
                           key: "metadata",
@@ -1072,15 +1076,17 @@ function VideoPage() {
             )}
           </div>
 
-          <div className="hero-poster">
-            <img
-              src={posterUrl}
-              alt={`${metadata.title || "Movie"} poster`}
-              onError={(event) => {
-                event.currentTarget.style.visibility = "hidden";
-              }}
-            />
-          </div>
+          {!plainVideo && (
+            <div className="hero-poster">
+              <img
+                src={posterUrl}
+                alt={`${metadata.title || "Movie"} poster`}
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+            </div>
+          )}
         </section>
 
         <section className="movie-details">
@@ -1172,7 +1178,7 @@ function VideoPage() {
             </div>
           )}
 
-          <div className="detail-section">
+          <div className="detail-section" hidden={plainVideo}>
             <h2>Movie details</h2>
 
             <div className="details-grid">

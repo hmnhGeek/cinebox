@@ -5,7 +5,10 @@ import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
   getCollectionVideos,
   getAllCollectionById,
+  getCollectionFolders,
 } from "../../service/collectionApi";
+import ClipGrid from "../../components/ClipGrid/ClipGrid";
+import { collectionType } from "../../service/collectionTypes";
 
 import "./CollectionsVideoPage.css";
 import "./LibraryHero.css";
@@ -118,6 +121,28 @@ const CollectionVideosPage = () => {
   const sortOption = findSortOption(sortKey);
   const { sortBy, direction } = sortOption;
 
+  // The folder filter of a videos collection; "" is every folder.
+  const [folderState, setFolderState] = useState({ id, folder: "" });
+  const folder = folderState.id === id ? folderState.folder : "";
+  const [folders, setFolders] = useState({ id, list: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getCollectionFolders(id)
+      .then((list) => {
+        if (!cancelled) setFolders({ id, list: Array.isArray(list) ? list : [] });
+      })
+      .catch(() => {
+        // The videos still show; only the filter is missing.
+        if (!cancelled) setFolders({ id, list: [] });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
   // The collection whose hero and details are already on screen. A sort
   // change reloads only the videos, so the hero does not flash.
   const shownCollectionIdRef = useRef(null);
@@ -186,6 +211,7 @@ const CollectionVideosPage = () => {
         size: PAGE_SIZE,
         sortBy,
         direction,
+        folder,
       });
 
       // Ignore stale responses.
@@ -252,7 +278,7 @@ const CollectionVideosPage = () => {
         setLoadingMore(false);
       }
     }
-  }, [id, sortBy, direction]);
+  }, [id, sortBy, direction, folder]);
 
   /**
    * Loads collection details and the first page of videos.
@@ -292,6 +318,7 @@ const CollectionVideosPage = () => {
           size: PAGE_SIZE,
           sortBy,
           direction,
+          folder,
         }),
         sameCollection ? Promise.resolve(null) : getAllCollectionById(id),
       ]);
@@ -348,7 +375,7 @@ const CollectionVideosPage = () => {
         setReordering(false);
       }
     }
-  }, [id, sortBy, direction, resetPagination]);
+  }, [id, sortBy, direction, folder, resetPagination]);
 
   const handleSortChange = useCallback(
     (nextKey) => {
@@ -465,6 +492,13 @@ const CollectionVideosPage = () => {
 
   const displayedTotal = totalElements;
 
+  const type = collectionType(activeCollection);
+  // Films have release dates; plain video files do not.
+  const sortOptions = type.filmFeatures
+    ? SORT_OPTIONS
+    : SORT_OPTIONS.filter((option) => option.sortBy !== "releaseDate");
+  const folderList = folders.id === id ? folders.list : [];
+
   return (
     <div className="app">
       <main className="content">
@@ -559,7 +593,7 @@ const CollectionVideosPage = () => {
               </span>
 
               <SortDropdown
-                options={SORT_OPTIONS}
+                options={sortOptions}
                 value={sortKey}
                 onChange={handleSortChange}
                 labelId="collection-sort-label"
@@ -572,10 +606,30 @@ const CollectionVideosPage = () => {
               </span>
 
               <span>
-                {displayedTotal === 1 ? "movie available" : "movies available"}
+                {displayedTotal === 1 ? type.one : type.many} available
               </span>
             </div>
           </section>
+        )}
+
+        {!loading && !loadError && folderList.length > 0 && (
+          <div
+            className="collection-folders"
+            role="group"
+            aria-label="Show videos from a folder"
+          >
+            {[{ path: "", label: "All" }, ...folderList].map((entry) => (
+              <button
+                type="button"
+                key={entry.path}
+                className="collection-folder-chip"
+                aria-pressed={folder === entry.path}
+                onClick={() => setFolderState({ id, folder: entry.path })}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
         )}
 
         {loading && <div className="loading">Loading videos...</div>}
@@ -594,7 +648,11 @@ const CollectionVideosPage = () => {
               }`}
               aria-busy={reordering}
             >
-              <VideoGrid videos={videos} collectionId={id} />
+              {type.filmFeatures ? (
+                <VideoGrid videos={videos} collectionId={id} />
+              ) : (
+                <ClipGrid videos={videos} collectionId={id} />
+              )}
             </div>
 
             <span className="collection-sort-status" role="status">

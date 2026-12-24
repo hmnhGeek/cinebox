@@ -540,7 +540,7 @@ export default function DashboardPage() {
             className="dashboard-button"
             onClick={syncAll}
             disabled={Boolean(job) || !data?.collections.length}
-            title="Syncs your movie collections. Photo collections update on their own."
+            title="Syncs your movie and video collections. Photo collections update on their own."
           >
             <RefreshCw
               size={17}

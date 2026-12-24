@@ -225,3 +225,9 @@
     --r: var(--r0);
   }
 }
+
+/* Videos: landscape frames, stacked instead of fanned wide. */
+.collection-cover.is-landscape .collection-cover-poster {
+  height: 82%;
+  aspect-ratio: 16 / 10;
+}
