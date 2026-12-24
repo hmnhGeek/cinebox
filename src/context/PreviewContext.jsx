@@ -169,7 +169,7 @@ export function PreviewProvider({ children }) {
       const status = await startPreviewGeneration(id);
 
       if (!status.active && status.toCreate === 0) {
-        cineToast.info("Nothing needs a preview. Clips under 30 seconds don't get one.", {
+        cineToast.info("Every title already has a preview.", {
           title: "Nothing to create",
         });
       }
