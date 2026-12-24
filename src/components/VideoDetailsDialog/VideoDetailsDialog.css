@@ -96,3 +96,37 @@
     transition: none;
   }
 }
+
+/* Removal: each name is a toggle. */
+.videodetails-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.videodetails-toggles button {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 14px;
+  color: #f3f0e9;
+  background: #171715;
+  border: 1px solid #39362f;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.videodetails-toggles button[aria-pressed="true"] {
+  color: #ff8585;
+  border-color: rgba(255, 133, 133, 0.45);
+  background: rgba(255, 133, 133, 0.07);
+  text-decoration: line-through;
+}
+
+.videodetails-empty {
+  margin: 0;
+  color: #a6a197;
+  font-size: 0.875rem;
+}

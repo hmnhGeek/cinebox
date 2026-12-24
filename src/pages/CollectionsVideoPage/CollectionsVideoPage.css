@@ -431,6 +431,7 @@
   font-size: 13px;
 }
 
+.collection-tools .collection-folder-chip:disabled,
 .collection-tools .app-level-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

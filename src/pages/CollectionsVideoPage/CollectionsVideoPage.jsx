@@ -9,6 +9,7 @@ import {
 } from "../../service/collectionApi";
 import { collectionType } from "../../service/collectionTypes";
 import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
+import RemoveDetailsDialog from "../../components/VideoDetailsDialog/RemoveDetailsDialog";
 import { useAuth } from "../../context/AuthContext";
 import { usePreviewTasks } from "../../context/PreviewContext";
 
@@ -98,17 +99,13 @@ const CollectionVideosPage = () => {
   const { isAdmin } = useAuth();
   const { start: startPreviews } = usePreviewTasks();
   // Picking several videos to add names to; kept per collection.
-  const [picking, setPicking] = useState({ id, on: false, ids: new Set() });
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  // The chosen videos are kept whole, so their names can be offered for removal.
+  const [picking, setPicking] = useState({ id, on: false, ids: new Map() });
+  // "add", "remove" or closed.
+  const [detailsOpen, setDetailsOpen] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const selecting = picking.id === id && picking.on;
-  const selected = picking.id === id ? picking.ids : new Set();
-
-  const toggleSelected = (videoId) => {
-    const next = new Set(selected);
-    if (!next.delete(videoId)) next.add(videoId);
-    setPicking({ id, on: true, ids: next });
-  };
+  const selected = picking.id === id ? picking.ids : new Map();
 
   const [videos, setVideos] = useState([]);
   const [collection, setCollection] = useState(null);
@@ -134,6 +131,19 @@ const CollectionVideosPage = () => {
     sortState.id === id ? sortState.key : readStoredSortKey(id);
   // True while a new sort order loads; the old grid stays visible, dimmed.
   const [reordering, setReordering] = useState(false);
+
+  const toggleSelected = (videoId) => {
+    const next = new Map(selected);
+    if (!next.delete(videoId)) {
+      next.set(videoId, videos.find((video) => video.id === videoId));
+    }
+    setPicking({ id, on: true, ids: next });
+  };
+
+  const finishEditing = () => {
+    setPicking({ id, on: false, ids: new Map() });
+    setReloadKey((key) => key + 1);
+  };
 
   const sortOption = findSortOption(sortKey);
   const { sortBy, direction } = sortOption;
@@ -642,7 +652,10 @@ const CollectionVideosPage = () => {
                 key={entry.path}
                 className="collection-folder-chip"
                 aria-pressed={folder === entry.path}
-                onClick={() => setFolderState({ id, folder: entry.path })}
+                onClick={() => {
+                  setFolderState({ id, folder: entry.path });
+                  setPicking({ id, on: selecting, ids: new Map() });
+                }}
               >
                 {entry.label}
               </button>
@@ -661,15 +674,23 @@ const CollectionVideosPage = () => {
                   type="button"
                   className="app-level-button"
                   disabled={selected.size === 0}
-                  onClick={() => setDetailsOpen(true)}
+                  onClick={() => setDetailsOpen("add")}
                 >
                   Add tags, people, studios
                 </button>
                 <button
                   type="button"
                   className="collection-folder-chip"
+                  disabled={selected.size === 0}
+                  onClick={() => setDetailsOpen("remove")}
+                >
+                  Remove…
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
                   onClick={() =>
-                    setPicking({ id, on: true, ids: new Set(videos.map((video) => video.id)) })
+                    setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
                   }
                 >
                   Select all shown
@@ -677,7 +698,7 @@ const CollectionVideosPage = () => {
                 <button
                   type="button"
                   className="collection-folder-chip"
-                  onClick={() => setPicking({ id, on: false, ids: new Set() })}
+                  onClick={() => setPicking({ id, on: false, ids: new Map() })}
                 >
                   Done
                 </button>
@@ -687,7 +708,7 @@ const CollectionVideosPage = () => {
                 <button
                   type="button"
                   className="collection-folder-chip"
-                  onClick={() => setPicking({ id, on: true, ids: new Set() })}
+                  onClick={() => setPicking({ id, on: true, ids: new Map() })}
                 >
                   Select videos
                 </button>
@@ -703,14 +724,19 @@ const CollectionVideosPage = () => {
           </div>
         )}
 
-        {detailsOpen && (
+        {detailsOpen === "add" && (
           <VideoDetailsDialog
-            ids={[...selected]}
-            onClose={() => setDetailsOpen(false)}
-            onSaved={() => {
-              setPicking({ id, on: false, ids: new Set() });
-              setReloadKey((key) => key + 1);
-            }}
+            ids={[...selected.keys()]}
+            onClose={() => setDetailsOpen(null)}
+            onSaved={finishEditing}
+          />
+        )}
+
+        {detailsOpen === "remove" && (
+          <RemoveDetailsDialog
+            videos={[...selected.values()]}
+            onClose={() => setDetailsOpen(null)}
+            onSaved={finishEditing}
           />
         )}
 

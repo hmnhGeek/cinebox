@@ -21,6 +21,12 @@ export const addDetailsToVideos = (ids, { tags, people, studios }) =>
     body: JSON.stringify({ ids, tags, people, studios }),
   });
 
+export const removeDetailsFromVideos = (ids, { tags, people, studios }) =>
+  request("/media-items/bulk-details/remove", {
+    method: "POST",
+    body: JSON.stringify({ ids, tags, people, studios }),
+  });
+
 /** `seconds` is the frame to use; null goes back to the automatic picture. */
 export const chooseThumbnail = (mediaItemId, seconds) =>
   request(`/collections/thumbnail?mediaItemId=${encodeURIComponent(mediaItemId)}`, {
