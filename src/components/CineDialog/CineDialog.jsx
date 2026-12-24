@@ -16,7 +16,10 @@ function CineDialog({
   title,
   note,
   submitLabel,
+  busyLabel = "Saving...",
   submitDisabled = false,
+  // False once there is nothing left to cancel.
+  cancellable = true,
   extra,
   onSubmit,
   onClose,
@@ -75,6 +78,8 @@ function CineDialog({
       await action();
     } catch (failure) {
       setError(failure.message);
+    } finally {
+      // A dialog with several steps stays open after a successful one.
       setSaving(false);
     }
   };
@@ -145,20 +150,22 @@ function CineDialog({
               {extra.label}
             </button>
           )}
-          <button
-            type="button"
-            className="cinedialog-cancel"
-            onClick={onClose}
-            disabled={saving}
-          >
-            Cancel
-          </button>
+          {cancellable && (
+            <button
+              type="button"
+              className="cinedialog-cancel"
+              onClick={onClose}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          )}
           <button
             type="submit"
             className="cinedialog-save"
             disabled={saving || submitDisabled}
           >
-            {saving ? "Saving..." : submitLabel}
+            {saving ? busyLabel : submitLabel}
           </button>
         </footer>
       </form>

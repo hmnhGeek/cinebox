@@ -5,6 +5,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- A backup can be saved without a password, with a warning; restoring it asks for none.
+- Backup and restore: "Back up now" and "Restore" on the dashboard, restore on a new installation's first screen, and a reminder when the last backup is over a month old.
+
+### Added
 - "Remove…" takes tags, people or studios off selected videos.
 - A Video library section on the dashboard.
 
