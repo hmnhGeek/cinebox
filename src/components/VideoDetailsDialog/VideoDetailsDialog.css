@@ -44,6 +44,14 @@
   box-shadow: 0 0 0 3px rgba(211, 185, 139, 0.09);
 }
 
+.videodetails-hint {
+  margin: 8px 0 0;
+  color: #d3b98b;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .videodetails-chips {
   display: flex;
   flex-wrap: wrap;

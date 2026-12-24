@@ -4,6 +4,7 @@ import CineDialog from "../CineDialog/CineDialog";
 import { updateManagedMetadata } from "../../service/metadataApi";
 import { addDetailsToVideos } from "../../service/videoDetailsApi";
 import cineToast from "../CineToast/CineToast";
+import { announceTagChange } from "./bulkResult";
 import "./VideoDetailsDialog.css";
 
 const namesOf = (list) => (list || []).map((entry) => entry.name).filter(Boolean);
@@ -18,7 +19,7 @@ const merge = (names, typed) => {
 };
 
 /** A list of names as chips. */
-function NameField({ label, field, onChange }) {
+function NameField({ label, field, onChange, hint }) {
   const inputId = useId();
   const { names, typed } = field;
 
@@ -65,16 +66,24 @@ function NameField({ label, field, onChange }) {
         }}
         onBlur={add}
       />
+
+      {hint && (
+        <p className="videodetails-hint" role="status">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
 
 /**
  * Title, tags, people and studios of one video, or names to add to several. Pass `video` to
- * edit one, or `ids` to add to many.
+ * edit one, or `ids` to add to many. With `movies` (the chosen films) only tags are offered.
  */
-function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
+function VideoDetailsDialog({ video, ids, movies, onClose, onSaved }) {
   const one = Boolean(video);
+  const noun = movies ? "movie" : "video";
+  const amount = one ? "" : `${ids.length} ${ids.length === 1 ? noun : `${noun}s`}`;
   const [title, setTitle] = useState(video?.title || "");
   const [tags, setTags] = useState({ names: namesOf(video?.tags), typed: "" });
   const [people, setPeople] = useState({
@@ -85,6 +94,19 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
     names: namesOf(video?.studios),
     typed: "",
   });
+
+  // Said before saving, so choosing a film that already has the tag is no surprise.
+  const already = (movies ? merge(tags.names, tags.typed) : [])
+    .map((name) => {
+      const count = movies.filter((movie) =>
+        namesOf(movie.tags).some((tag) => tag.toLowerCase() === name.toLowerCase()),
+      ).length;
+
+      return count
+        ? `${count} of ${movies.length} already ${count === 1 ? "has" : "have"} “${name}”`
+        : null;
+    })
+    .filter(Boolean);
 
   const save = async () => {
     // A name still being typed counts.
@@ -108,11 +130,15 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
 
       cineToast.success("Details saved.");
       onSaved(saved);
+    } else if (movies) {
+      announceTagChange(
+        await addDetailsToVideos(ids, { tags: chosen.tags, people: [], studios: [] }),
+        true,
+      );
+      onSaved();
     } else {
       await addDetailsToVideos(ids, chosen);
-      cineToast.success(
-        `Added to ${ids.length} ${ids.length === 1 ? "video" : "videos"}.`,
-      );
+      cineToast.success(`Added to ${amount}.`);
       onSaved();
     }
 
@@ -122,13 +148,16 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
   return (
     <CineDialog
       icon={one ? Pencil : Tags}
-      title={one ? "Edit details" : `Add to ${ids.length} ${ids.length === 1 ? "video" : "videos"}`}
+      title={one ? "Edit details" : `${movies ? "Add tags to" : "Add to"} ${amount}`}
       note={
         one
           ? "Saved in CineBox. The file is not renamed."
-          : "What each video already has is kept."
+          : movies
+            ? "Tags a movie already has are kept and not added twice. NFO files are updated too."
+            : "What each video already has is kept."
       }
       submitLabel="Save"
+      submitDisabled={Boolean(movies) && !merge(tags.names, tags.typed).length}
       onSubmit={save}
       onClose={onClose}
     >
@@ -145,9 +174,18 @@ function VideoDetailsDialog({ video, ids, onClose, onSaved }) {
         </div>
       )}
 
-      <NameField label="Tags" field={tags} onChange={setTags} />
-      <NameField label="People" field={people} onChange={setPeople} />
-      <NameField label="Studios" field={studios} onChange={setStudios} />
+      <NameField
+        label="Tags"
+        field={tags}
+        onChange={setTags}
+        hint={already.length ? `${already.join(". ")}.` : null}
+      />
+      {!movies && (
+        <>
+          <NameField label="People" field={people} onChange={setPeople} />
+          <NameField label="Studios" field={studios} onChange={setStudios} />
+        </>
+      )}
     </CineDialog>
   );
 }

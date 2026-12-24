@@ -98,7 +98,7 @@ const CollectionVideosPage = () => {
 
   const { isAdmin } = useAuth();
   const { start: startPreviews } = usePreviewTasks();
-  // Picking several videos to add names to; kept per collection.
+  // Picking several titles to change names on; kept per collection.
   // The chosen videos are kept whole, so their names can be offered for removal.
   const [picking, setPicking] = useState({ id, on: false, ids: new Map() });
   // "add", "remove" or closed.
@@ -663,7 +663,7 @@ const CollectionVideosPage = () => {
           </div>
         )}
 
-        {!loading && !loadError && isAdmin && !type.filmFeatures && videos.length > 0 && (
+        {!loading && !loadError && isAdmin && videos.length > 0 && (
           <div className="collection-tools">
             {selecting ? (
               <>
@@ -676,7 +676,7 @@ const CollectionVideosPage = () => {
                   disabled={selected.size === 0}
                   onClick={() => setDetailsOpen("add")}
                 >
-                  Add tags, people, studios
+                  {type.filmFeatures ? "Add tags" : "Add tags, people, studios"}
                 </button>
                 <button
                   type="button"
@@ -684,7 +684,7 @@ const CollectionVideosPage = () => {
                   disabled={selected.size === 0}
                   onClick={() => setDetailsOpen("remove")}
                 >
-                  Remove…
+                  {type.filmFeatures ? "Remove tags…" : "Remove…"}
                 </button>
                 <button
                   type="button"
@@ -710,15 +710,18 @@ const CollectionVideosPage = () => {
                   className="collection-folder-chip"
                   onClick={() => setPicking({ id, on: true, ids: new Map() })}
                 >
-                  Select videos
+                  Select {type.many}
                 </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() => startPreviews(id)}
-                >
-                  Create previews
-                </button>
+                {/* Films have their previews in the Tasks menu. */}
+                {!type.filmFeatures && (
+                  <button
+                    type="button"
+                    className="collection-folder-chip"
+                    onClick={() => startPreviews(id)}
+                  >
+                    Create previews
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -727,6 +730,7 @@ const CollectionVideosPage = () => {
         {detailsOpen === "add" && (
           <VideoDetailsDialog
             ids={[...selected.keys()]}
+            movies={type.filmFeatures ? [...selected.values()] : undefined}
             onClose={() => setDetailsOpen(null)}
             onSaved={finishEditing}
           />
@@ -735,6 +739,7 @@ const CollectionVideosPage = () => {
         {detailsOpen === "remove" && (
           <RemoveDetailsDialog
             videos={[...selected.values()]}
+            movies={type.filmFeatures}
             onClose={() => setDetailsOpen(null)}
             onSaved={finishEditing}
           />

@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Movie collections: "Select movies" adds or removes tags on many at once. A movie that already has a tag is not given it twice, and only the tag lines of its NFO file change.
+
 ### Fixed
 - The "Save without a password" box in the backup dialog is dark like the rest of the dialog, not bright white.
 
