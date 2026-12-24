@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
+import { Film, SquareCheck } from "lucide-react";
+import SelectionBar from "../../components/SelectionBar/SelectionBar";
 import VideoGrid from "../../components/videoGrid/VideoGrid";
 import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
@@ -529,7 +531,7 @@ const CollectionVideosPage = () => {
 
   return (
     <div className="app">
-      <main className="content">
+      <main className={`content${selecting ? " content-selecting" : ""}`}>
         <section
           className={`library-hero ${
             heroImageLoaded ? "hero-ready" : "hero-loading"
@@ -615,6 +617,31 @@ const CollectionVideosPage = () => {
               </span>
             </div>
 
+            {isAdmin && videos.length > 0 && (
+              <div className="collectionpage-actions">
+                {/* Films have their previews in the Tasks menu. */}
+                {!type.filmFeatures && (
+                  <button
+                    type="button"
+                    className="collectionpage-action"
+                    onClick={() => startPreviews(id)}
+                  >
+                    <Film size={15} strokeWidth={1.6} aria-hidden="true" />
+                    Create previews
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="collectionpage-action"
+                  aria-pressed={selecting}
+                  onClick={() => setPicking({ id, on: !selecting, ids: new Map() })}
+                >
+                  <SquareCheck size={15} strokeWidth={1.6} aria-hidden="true" />
+                  Select
+                </button>
+              </div>
+            )}
+
             <div className="collection-sort">
               <span className="collection-sort-label" id="collection-sort-label">
                 Sort by
@@ -663,68 +690,17 @@ const CollectionVideosPage = () => {
           </div>
         )}
 
-        {!loading && !loadError && isAdmin && videos.length > 0 && (
-          <div className="collection-tools">
-            {selecting ? (
-              <>
-                <span className="collection-tools-count" role="status">
-                  {selected.size} selected
-                </span>
-                <button
-                  type="button"
-                  className="app-level-button"
-                  disabled={selected.size === 0}
-                  onClick={() => setDetailsOpen("add")}
-                >
-                  {type.filmFeatures ? "Add tags" : "Add tags, people, studios"}
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  disabled={selected.size === 0}
-                  onClick={() => setDetailsOpen("remove")}
-                >
-                  {type.filmFeatures ? "Remove tags…" : "Remove…"}
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() =>
-                    setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
-                  }
-                >
-                  Select all shown
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() => setPicking({ id, on: false, ids: new Map() })}
-                >
-                  Done
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() => setPicking({ id, on: true, ids: new Map() })}
-                >
-                  Select {type.many}
-                </button>
-                {/* Films have their previews in the Tasks menu. */}
-                {!type.filmFeatures && (
-                  <button
-                    type="button"
-                    className="collection-folder-chip"
-                    onClick={() => startPreviews(id)}
-                  >
-                    Create previews
-                  </button>
-                )}
-              </>
-            )}
-          </div>
+        {selecting && !loading && !loadError && (
+          <SelectionBar
+            count={selected.size}
+            filmFeatures={type.filmFeatures}
+            onAdd={() => setDetailsOpen("add")}
+            onRemove={() => setDetailsOpen("remove")}
+            onSelectAll={() =>
+              setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
+            }
+            onDone={() => setPicking({ id, on: false, ids: new Map() })}
+          />
         )}
 
         {detailsOpen === "add" && (

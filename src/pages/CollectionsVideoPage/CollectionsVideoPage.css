@@ -415,24 +415,80 @@
   }
 }
 
-/* Administrator actions on a videos collection. */
-.collection-tools {
+/* Administrator actions, beside Sort by and shaped like it. */
+.collectionpage-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
+  flex: 0 0 auto;
   gap: 8px;
-  margin: 0 0 18px;
 }
 
-.collection-tools-count {
-  margin-right: auto;
+.collectionpage-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 14px;
   color: #a5a197;
+  background: transparent;
+  border: 1px solid #35332e;
+  border-radius: 4px;
+  font: inherit;
   font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
 }
 
-.collection-tools .collection-folder-chip:disabled,
-.collection-tools .app-level-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.collectionpage-action:hover {
+  color: #f0eee8;
+  border-color: #c4a66a;
+}
+
+.collectionpage-action:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.collectionpage-action[aria-pressed="true"] {
+  color: #dec58e;
+  border-color: #c4a66a;
+  background: rgba(196, 166, 106, 0.14);
+}
+
+/* Room to scroll the last cards above the selection bar. */
+.content.content-selecting {
+  padding-bottom: 180px;
+}
+
+@media (max-width: 1100px) {
+  .collection-results-heading {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .collection-results-title {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  /* A row of their own, under Sort by. */
+  .collectionpage-actions {
+    order: 4;
+    flex: 1 1 100%;
+  }
+
+  .collectionpage-action {
+    flex: 1 1 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collectionpage-action {
+    transition: none;
+  }
 }

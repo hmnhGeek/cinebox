@@ -4,8 +4,11 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- On a collection page, "Select" (and "Create previews" for videos) sits beside "Sort by", and the actions for selected titles stay in a bar at the bottom of the screen.
+
 ### Added
-- Movie collections: "Select movies" adds or removes tags on many at once. A movie that already has a tag is not given it twice, and only the tag lines of its NFO file change.
+- Movie collections: "Select" adds or removes tags on many at once. A movie that already has a tag is not given it twice, and only the tag lines of its NFO file change.
 
 ### Fixed
 - The "Save without a password" box in the backup dialog is dark like the rest of the dialog, not bright white.
