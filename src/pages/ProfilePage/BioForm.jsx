@@ -2,16 +2,13 @@ import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { changeBio } from "../../service/authApi";
 
-const WORDS = 60;
+const LIMIT = 6000;
 
-/* A few words about yourself. Saving it empty removes it. */
+/* Something about yourself. Saving it empty removes it. */
 export default function BioForm({ current, onDone, onCancel }) {
   const [bio, setBio] = useState(current ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  const words = bio.trim() ? bio.trim().split(/\s+/).length : 0;
-  const tooLong = words > WORDS;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -35,13 +32,12 @@ export default function BioForm({ current, onDone, onCancel }) {
           className="profile-bio-input"
           value={bio}
           onChange={(event) => setBio(event.target.value)}
-          maxLength={600}
-          aria-invalid={tooLong}
-          rows={5}
+          maxLength={LIMIT}
+          rows={8}
           autoFocus
         />
-        <small className={tooLong ? "profile-bio-over" : ""} role="status">
-          {words} of {WORDS} words
+        <small>
+          {bio.length.toLocaleString("en-US")} / {LIMIT.toLocaleString("en-US")} characters
         </small>
       </label>
       {error && (
@@ -53,7 +49,7 @@ export default function BioForm({ current, onDone, onCancel }) {
         <button type="button" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit" className="profile-bio-save" disabled={busy || tooLong}>
+        <button type="submit" className="profile-bio-save" disabled={busy}>
           {busy && <LoaderCircle className="auth-spinner" size={17} aria-hidden="true" />}
           Save bio
         </button>

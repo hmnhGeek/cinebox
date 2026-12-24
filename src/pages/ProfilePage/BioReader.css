@@ -1,0 +1,169 @@
+/* CineBox's dialog, large: title and buttons stay, only the words scroll. */
+.user-menu-dialog.bioreader {
+  width: min(920px, calc(100% - 24px));
+  height: min(640px, calc(100dvh - 40px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.user-menu-dialog.bioreader[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.bioreader .user-menu-heading {
+  margin: 0;
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid #292722;
+}
+
+.bioreader-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.bioreader-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 24px;
+  text-align: center;
+  border-right: 1px solid #292722;
+  background: radial-gradient(70% 55% at 50% 40%, rgba(196, 166, 106, 0.14), transparent);
+}
+
+/* A gold ring, a breath of dark, and a second hairline around the picture. */
+.bioreader-portrait {
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 6px;
+  border: 1px solid #c4a66a;
+  border-radius: 50%;
+  outline: 1px solid rgba(196, 166, 106, 0.25);
+  outline-offset: 9px;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(196, 166, 106, 0.14);
+}
+
+.bioreader-portrait img,
+.bioreader-portrait span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.bioreader-portrait img {
+  object-fit: cover;
+}
+
+.bioreader-portrait span {
+  color: #dec58e;
+  background: linear-gradient(160deg, #33302a, #191816 75%);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 5rem;
+}
+
+.bioreader-name {
+  margin: 32px 0 4px;
+  max-width: 100%;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  overflow-wrap: anywhere;
+}
+
+.bioreader-handle {
+  margin: 0;
+  max-width: 100%;
+  color: #a5a197;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.bioreader-text {
+  min-height: 0;
+  padding: 26px 32px;
+  overflow-y: auto;
+  color: #e6e1d6;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  line-height: 1.85;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: #494438 transparent;
+}
+
+.bioreader-text:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: -3px;
+}
+
+.bioreader .profile-bio-actions {
+  padding: 20px 28px 24px;
+}
+
+/* Narrow or short: the picture goes above the words and scrolls with them. */
+@media (max-width: 700px), (max-height: 560px) {
+  .user-menu-dialog.bioreader {
+    height: calc(100dvh - 24px);
+  }
+
+  .bioreader .user-menu-heading {
+    padding: 22px 18px 16px;
+  }
+
+  .bioreader-body {
+    display: block;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #494438 transparent;
+  }
+
+  .bioreader-who {
+    border-right: 0;
+    padding: 30px 18px 8px;
+  }
+
+  .bioreader-portrait {
+    width: 168px;
+    height: 168px;
+  }
+
+  .bioreader-name {
+    margin-top: 28px;
+  }
+
+  .bioreader-text {
+    padding: 18px;
+    overflow: visible;
+  }
+
+  .bioreader .profile-bio-actions {
+    padding: 16px 18px 20px;
+  }
+}
+
+/* A phone on its side: too little height to hold the title and buttons still. */
+@media (max-height: 480px) {
+  .user-menu-dialog.bioreader {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .user-menu-dialog.bioreader[open] {
+    display: block;
+  }
+
+  .bioreader-body {
+    overflow: visible;
+  }
+}

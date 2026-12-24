@@ -16,6 +16,7 @@ import AccountDialog from "../../components/UserMenu/AccountDialog";
 import cineToast from "../../components/CineToast/CineToast";
 import ContinueWatching from "../ContinueWatching/ContinueWatching";
 import BioForm from "./BioForm";
+import BioReader from "./BioReader";
 import "./ProfilePage.css";
 
 const month = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
@@ -122,6 +123,8 @@ export default function ProfilePage() {
       ]
     : [];
 
+  const longBio = (user.bio?.length ?? 0) > 420 || (user.bio?.split("\n").length ?? 0) > 6;
+
   return (
     <main className="profile-page">
       <header className="profile-hero">
@@ -147,7 +150,17 @@ export default function ProfilePage() {
           </p>
           {user.bio && (
             <blockquote className="profile-bio">
-              <p>{user.bio}</p>
+              <p className={longBio ? "is-folded" : undefined}>{user.bio}</p>
+              {longBio && (
+                <button
+                  type="button"
+                  className="profile-text-button"
+                  aria-haspopup="dialog"
+                  onClick={() => setDialog("read-bio")}
+                >
+                  Read more
+                </button>
+              )}
             </blockquote>
           )}
           <button type="button" className="profile-text-button" onClick={() => setDialog("bio")}>
@@ -271,6 +284,17 @@ export default function ProfilePage() {
           </li>
         </ul>
       </section>
+
+      {dialog === "read-bio" && (
+        <BioReader
+          name={user.displayName}
+          handle={user.username}
+          picture={user.avatar}
+          bio={user.bio}
+          onEdit={() => setDialog("bio")}
+          onClose={closeDialog}
+        />
+      )}
 
       {dialog === "bio" && (
         <AccountDialog
