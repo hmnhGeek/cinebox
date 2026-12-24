@@ -61,7 +61,7 @@ export function PreviewProvider({ children }) {
       );
     } else if (status.failed > 0) {
       cineToast.warning(
-        `${created} created${name}. ${plural(status.failed, "movie")} could not be processed.`,
+        `${created} created${name}. ${plural(status.failed, "title")} could not be processed.`,
         { title: "Previews partly done" },
       );
     } else {
@@ -169,7 +169,7 @@ export function PreviewProvider({ children }) {
       const status = await startPreviewGeneration(id);
 
       if (!status.active && status.toCreate === 0) {
-        cineToast.info("Every movie already has a preview.", {
+        cineToast.info("Nothing needs a preview. Clips under 30 seconds don't get one.", {
           title: "Nothing to create",
         });
       }

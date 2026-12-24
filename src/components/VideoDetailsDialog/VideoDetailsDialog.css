@@ -1,0 +1,75 @@
+.videodetails-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.videodetails-field label {
+  color: #a5a197;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.videodetails-field input {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid #35332e;
+  border-radius: 8px;
+  background: #141413;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 16px;
+}
+
+.videodetails-field input:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.videodetails-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.videodetails-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 0 2px 0 12px;
+  border: 1px solid #35332e;
+  border-radius: 999px;
+  color: #f0eee8;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.videodetails-chips button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #a5a197;
+  cursor: pointer;
+}
+
+.videodetails-chips button:hover {
+  color: #dec58e;
+}
+
+.videodetails-chips button:focus-visible {
+  outline: 2px solid #c4a66a;
+}

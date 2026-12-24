@@ -9,6 +9,9 @@ import {
 } from "../../service/collectionApi";
 import ClipGrid from "../../components/ClipGrid/ClipGrid";
 import { collectionType } from "../../service/collectionTypes";
+import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
+import { useAuth } from "../../context/AuthContext";
+import { usePreviewTasks } from "../../context/PreviewContext";
 
 import "./CollectionsVideoPage.css";
 import "./LibraryHero.css";
@@ -92,6 +95,21 @@ const storeSortKey = (collectionId, key) => {
 
 const CollectionVideosPage = () => {
   const { id } = useParams();
+
+  const { isAdmin } = useAuth();
+  const { start: startPreviews } = usePreviewTasks();
+  // Picking several videos to add names to; kept per collection.
+  const [picking, setPicking] = useState({ id, on: false, ids: new Set() });
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const selecting = picking.id === id && picking.on;
+  const selected = picking.id === id ? picking.ids : new Set();
+
+  const toggleSelected = (videoId) => {
+    const next = new Set(selected);
+    if (!next.delete(videoId)) next.add(videoId);
+    setPicking({ id, on: true, ids: next });
+  };
 
   const [videos, setVideos] = useState([]);
   const [collection, setCollection] = useState(null);
@@ -392,7 +410,8 @@ const CollectionVideosPage = () => {
       // Invalidate requests belonging to this collection.
       requestIdRef.current += 1;
     };
-  }, [loadCollection]);
+    // reloadKey changes after videos are edited, to read them again.
+  }, [loadCollection, reloadKey]);
 
   /**
    * Infinite-scroll observer.
@@ -632,6 +651,70 @@ const CollectionVideosPage = () => {
           </div>
         )}
 
+        {!loading && !loadError && isAdmin && !type.filmFeatures && videos.length > 0 && (
+          <div className="collection-tools">
+            {selecting ? (
+              <>
+                <span className="collection-tools-count" role="status">
+                  {selected.size} selected
+                </span>
+                <button
+                  type="button"
+                  className="app-level-button"
+                  disabled={selected.size === 0}
+                  onClick={() => setDetailsOpen(true)}
+                >
+                  Add tags, people, studios
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() =>
+                    setPicking({ id, on: true, ids: new Set(videos.map((video) => video.id)) })
+                  }
+                >
+                  Select all shown
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() => setPicking({ id, on: false, ids: new Set() })}
+                >
+                  Done
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() => setPicking({ id, on: true, ids: new Set() })}
+                >
+                  Select videos
+                </button>
+                <button
+                  type="button"
+                  className="collection-folder-chip"
+                  onClick={() => startPreviews(id)}
+                >
+                  Create previews
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {detailsOpen && (
+          <VideoDetailsDialog
+            ids={[...selected]}
+            onClose={() => setDetailsOpen(false)}
+            onSaved={() => {
+              setPicking({ id, on: false, ids: new Set() });
+              setReloadKey((key) => key + 1);
+            }}
+          />
+        )}
+
         {loading && <div className="loading">Loading videos...</div>}
 
         {!loading && loadError && <div className="error">{loadError}</div>}
@@ -651,7 +734,13 @@ const CollectionVideosPage = () => {
               {type.filmFeatures ? (
                 <VideoGrid videos={videos} collectionId={id} />
               ) : (
-                <ClipGrid videos={videos} collectionId={id} />
+                <ClipGrid
+                  videos={videos}
+                  collectionId={id}
+                  selecting={selecting}
+                  selected={selected}
+                  onToggle={toggleSelected}
+                />
               )}
             </div>
 

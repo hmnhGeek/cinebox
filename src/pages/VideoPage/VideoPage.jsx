@@ -1,7 +1,9 @@
 import ActionMenu from "../../components/ActionMenu/ActionMenu";
 import { isPlainVideo } from "../../service/collectionTypes";
+import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
+import ThumbnailDialog from "../../components/ThumbnailDialog/ThumbnailDialog";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Pencil } from "lucide-react";
+import { Check, Gem, Image, Pencil } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -164,6 +166,10 @@ function formatCodec(codec) {
 
 function VideoPage() {
   const { isAdmin } = useAuth();
+  // "details" or "thumbnail" while editing a plain video.
+  const [videoDialog, setVideoDialog] = useState(null);
+  // Changes when a new thumbnail is picked, so the old one is not shown again.
+  const [thumbnailVersion, setThumbnailVersion] = useState(0);
   const { collectionId, mediaItemId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -234,7 +240,7 @@ function VideoPage() {
       : "Back to Collection";
 
   const thumbnailUrl = videoMetadata?.thumbnailUrl
-    ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}`
+    ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}${thumbnailVersion ? `&v=${thumbnailVersion}` : ""}`
     : "";
 
   const posterUrl = mediaItemId
@@ -1055,6 +1061,22 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
+                  ...(isAdmin && plainVideo
+                    ? [
+                        {
+                          key: "details",
+                          label: "Edit details",
+                          icon: Pencil,
+                          onSelect: () => setVideoDialog("details"),
+                        },
+                        {
+                          key: "thumbnail",
+                          label: "Choose thumbnail",
+                          icon: Image,
+                          onSelect: () => setVideoDialog("thumbnail"),
+                        },
+                      ]
+                    : []),
                   ...(isAdmin && !plainVideo
                     ? [
                         {
@@ -1099,7 +1121,7 @@ function VideoPage() {
 
           {actors.length > 0 && (
             <div className="detail-section">
-              <h2>Cast</h2>
+              <h2>{plainVideo ? "People" : "Cast"}</h2>
 
               <div className="cast-grid">
                 {actors.map((actor, index) => {
@@ -1178,8 +1200,11 @@ function VideoPage() {
             </div>
           )}
 
-          <div className="detail-section" hidden={plainVideo}>
-            <h2>Movie details</h2>
+          <div
+            className="detail-section"
+            hidden={plainVideo && allStudios.length === 0}
+          >
+            <h2>{plainVideo ? "Video details" : "Movie details"}</h2>
 
             <div className="details-grid">
               {[
@@ -1366,6 +1391,23 @@ function VideoPage() {
           <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
         </section>
       </div>
+
+      {videoDialog === "details" && (
+        <VideoDetailsDialog
+          video={metadata}
+          onClose={() => setVideoDialog(null)}
+          onSaved={setVideoMetadata}
+        />
+      )}
+
+      {videoDialog === "thumbnail" && (
+        <ThumbnailDialog
+          videoUrl={videoUrl}
+          mediaItemId={mediaItemId}
+          onClose={() => setVideoDialog(null)}
+          onSaved={() => setThumbnailVersion(Date.now())}
+        />
+      )}
 
       {isMetadataManagerOpen && (
         <MetadataManagementModal

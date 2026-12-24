@@ -37,14 +37,14 @@ function TaskRow({ task, onStart, onCancel }) {
     summary =
       task.message || "Folder unavailable. Connect the drive and retry.";
   } else if (stopping) {
-    summary = "Stopping after the current movie…";
+    summary = "Stopping after the current one…";
   } else if (task.active) {
     const names = task.running.map((item) => item.title);
     summary = names.length ? `Now: ${names.join(", ")}` : "Getting ready…";
   } else if (failedRun) {
-    summary = `${plural(task.failed, "movie")} could not be processed.`;
+    summary = `${plural(task.failed, "title")} could not be processed.`;
   } else {
-    summary = `${task.missing} of ${task.totalMovies} movies need a preview.`;
+    summary = `${task.missing} of ${task.totalMovies} titles need a preview.`;
   }
 
   return (

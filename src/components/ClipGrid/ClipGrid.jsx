@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Film, Gem } from "lucide-react";
+import { Check, Film, Gem } from "lucide-react";
+import PreviewBadge from "../PreviewBadge/PreviewBadge";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -25,8 +26,10 @@ const formatLength = (seconds) => {
     : `${minutes}:${rest}`;
 };
 
-function ClipCard({ video, collectionId, isFavorite }) {
+function ClipCard({ video, collectionId, isFavorite, selecting, selected, onToggle }) {
   const [broken, setBroken] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
   const source = video.thumbnailUrl
     ? `${API_BASE_URL}${video.thumbnailUrl}`
     : "";
@@ -35,12 +38,8 @@ function ClipCard({ video, collectionId, isFavorite }) {
     video.durationSeconds ?? (video.runtime ? video.runtime * 60 : 0),
   );
 
-  return (
-    <li className="clipgrid-item">
-      <Link
-        className="clipgrid-link"
-        to={`/videos/${encodeURIComponent(collectionId)}/${encodeURIComponent(video.id)}`}
-      >
+  const body = (
+    <>
         <span className="clipgrid-frame">
           {broken || !source ? (
             <span className="clipgrid-placeholder" aria-hidden="true">
@@ -65,6 +64,26 @@ function ClipCard({ video, collectionId, isFavorite }) {
             </>
           )}
 
+          {hovered && !selecting && (
+            <video
+              className={`clipgrid-preview${previewReady ? " is-ready" : ""}`}
+              src={`${API_BASE_URL}/api/v1/collections/preview?mediaItemId=${encodeURIComponent(video.id)}`}
+              muted
+              playsInline
+              autoPlay
+              loop
+              onCanPlay={() => setPreviewReady(true)}
+            />
+          )}
+
+          <PreviewBadge collectionId={collectionId} mediaItemId={video.id} />
+
+          {selecting && (
+            <span className="clipgrid-check" aria-hidden="true">
+              {selected && <Check size={16} strokeWidth={2.4} />}
+            </span>
+          )}
+
           {length && <span className="clipgrid-length">{length}</span>}
         </span>
 
@@ -76,28 +95,56 @@ function ClipCard({ video, collectionId, isFavorite }) {
         <span className="clipgrid-folder" title={video.folder || undefined}>
           {video.folder || "\u00a0"}
         </span>
-      </Link>
+    </>
+  );
 
-      <button
-        type="button"
-        className={`clipgrid-favorite${isFavorite ? " is-on" : ""}`}
-        aria-pressed={isFavorite}
-        aria-label={
-          isFavorite
-            ? `Remove ${video.title} from Favourites`
-            : `Add ${video.title} to Favourites`
-        }
-        title={isFavorite ? "Remove from Favourites" : "Add to Favourites"}
-        onClick={() => toggleFavorite(video.id, video.title)}
-      >
-        <Gem size={16} strokeWidth={1.6} aria-hidden="true" />
-      </button>
+  return (
+    <li className={`clipgrid-item${selected ? " is-selected" : ""}`}>
+      {selecting ? (
+        <button
+          type="button"
+          className="clipgrid-link clipgrid-select"
+          aria-pressed={selected}
+          onClick={() => onToggle(video.id)}
+        >
+          {body}
+        </button>
+      ) : (
+        <Link
+          className="clipgrid-link"
+          to={`/videos/${encodeURIComponent(collectionId)}/${encodeURIComponent(video.id)}`}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => {
+            setHovered(false);
+            setPreviewReady(false);
+          }}
+        >
+          {body}
+        </Link>
+      )}
+
+      {!selecting && (
+        <button
+          type="button"
+          className={`clipgrid-favorite${isFavorite ? " is-on" : ""}`}
+          aria-pressed={isFavorite}
+          aria-label={
+            isFavorite
+              ? `Remove ${video.title} from Favourites`
+              : `Add ${video.title} to Favourites`
+          }
+          title={isFavorite ? "Remove from Favourites" : "Add to Favourites"}
+          onClick={() => toggleFavorite(video.id, video.title)}
+        >
+          <Gem size={16} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+      )}
     </li>
   );
 }
 
 /** The videos of a videos collection, as landscape cards. */
-function ClipGrid({ videos, collectionId }) {
+function ClipGrid({ videos, collectionId, selecting = false, selected, onToggle }) {
   const favoriteIds = useFavoriteIds();
 
   useEffect(() => {
@@ -112,6 +159,9 @@ function ClipGrid({ videos, collectionId }) {
           video={video}
           collectionId={collectionId}
           isFavorite={favoriteIds.has(video.id)}
+          selecting={selecting}
+          selected={Boolean(selected?.has(video.id))}
+          onToggle={onToggle}
         />
       ))}
     </ul>

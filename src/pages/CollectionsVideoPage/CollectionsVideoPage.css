@@ -414,3 +414,24 @@
     transition: none;
   }
 }
+
+/* Administrator actions on a videos collection. */
+.collection-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.collection-tools-count {
+  margin-right: auto;
+  color: #a5a197;
+  font-size: 13px;
+}
+
+.collection-tools .app-level-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
