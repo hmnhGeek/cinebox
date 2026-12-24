@@ -4,35 +4,31 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
-### Changed
-- Your bio can be up to 6,000 characters instead of 60 words. A long one is folded on the profile page behind "Read more", which opens it in a large window beside your picture.
+## 2.1.0 - 2026-12-24
+
+Release of CineBox 2.1.0: Videos collections, backup and restore, bulk tagging and a longer profile bio.
+
+### Added
+- Movie collections: "Select" adds or removes tags on many at once. A movie that already has a tag is not given it twice, and only the tag lines of its NFO file change.
+- "Restart now" after confirming a restore, and on the dashboard while one is waiting.
+- A backup can be saved without a password, with a warning; restoring it asks for none.
+- Backup and restore: "Back up now" and "Restore" on the dashboard, restore on a new installation's first screen, and a reminder when the last backup is over a month old.
+- "Remove…" takes tags, people or studios off selected videos.
+- A Video library section on the dashboard.
+- A video in a videos collection uses the movie details layout, with a landscape picture that plays it, and more from the same folder.
+- Videos: "Edit details" and "Choose thumbnail" on a video, "Select videos" to tag many at once, "Create previews", and previews on hover.
+- The new video dialogs follow the look of the other CineBox dialogs.
+- Create a **Videos** collection for personal or downloaded videos. It has its own section at the end of Home, the same cards as movie collections, and folder filters.
 
 ### Changed
+- Your bio can be up to 6,000 characters instead of 60 words. A long one is folded on the profile page behind "Read more", which opens it in a large window beside your picture.
 - The remove dialog has a search box that narrows the tags (and, for videos, people and studios), ignoring case.
 - In long dialogs only the content scrolls; the title and the buttons stay in view.
 - The dialogs for adding, removing and editing tags use the same chips and "Add" button as "Edit metadata".
 - On a collection page, "Select" (and "Create previews" for videos) sits beside "Sort by", and the actions for selected titles stay in a bar at the bottom of the screen.
 
-### Added
-- Movie collections: "Select" adds or removes tags on many at once. A movie that already has a tag is not given it twice, and only the tag lines of its NFO file change.
-
 ### Fixed
 - The "Save without a password" box in the backup dialog is dark like the rest of the dialog, not bright white.
-
-### Added
-- "Restart now" after confirming a restore, and on the dashboard while one is waiting.
-- A backup can be saved without a password, with a warning; restoring it asks for none.
-- Backup and restore: "Back up now" and "Restore" on the dashboard, restore on a new installation's first screen, and a reminder when the last backup is over a month old.
-
-### Added
-- "Remove…" takes tags, people or studios off selected videos.
-- A Video library section on the dashboard.
-
-### Added
-- A video in a videos collection uses the movie details layout, with a landscape picture that plays it, and more from the same folder.
-- Videos: "Edit details" and "Choose thumbnail" on a video, "Select videos" to tag many at once, "Create previews", and previews on hover.
-- The new video dialogs follow the look of the other CineBox dialogs.
-- Create a **Videos** collection for personal or downloaded videos. It has its own section at the end of Home, the same cards as movie collections, and folder filters.
 
 ## 2.0.0 - 2026-12-23
 
