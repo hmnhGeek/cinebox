@@ -40,7 +40,10 @@ function CineDialog({
   useEffect(() => {
     const opener = document.activeElement;
     const form = formRef.current;
-    (form?.querySelector("input") || form)?.focus();
+    const field = form?.querySelector("input");
+    // On touch screens a search box would bring the keyboard up over what it searches.
+    const skip = field?.type === "search" && window.matchMedia("(pointer: coarse)").matches;
+    ((!skip && field) || form)?.focus();
 
     const onKeyDown = (event) => {
       if (event.key === "Escape") closeRef.current();
@@ -129,9 +132,12 @@ function CineDialog({
           </button>
         </header>
 
-        <fieldset className="cinedialog-body" disabled={saving}>
-          {children}
-        </fieldset>
+        {/* Only this scrolls, so the title and the buttons stay in view. */}
+        <div className="cinedialog-scroll">
+          <fieldset className="cinedialog-body" disabled={saving}>
+            {children}
+          </fieldset>
+        </div>
 
         {error && (
           <p className="cinedialog-error" role="alert">

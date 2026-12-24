@@ -1,0 +1,140 @@
+/* Below the assistant (1100) on wide screens and every dialog (1200). */
+.selectionbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 1090;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 10px 12px 10px 20px;
+  background: rgba(28, 27, 25, 0.96);
+  border: 1px solid #35332e;
+  border-radius: 12px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(240, 238, 232, 0.05);
+  transform: translateX(-50%);
+  animation: selectionbar-in 220ms ease;
+}
+
+.selectionbar-count {
+  margin-right: 14px;
+  color: #dec58e;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.selectionbar-button {
+  min-height: 42px;
+  padding: 0 15px;
+  color: #f0eee8;
+  background: transparent;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 200ms ease;
+}
+
+.selectionbar-button:hover:not(:disabled) {
+  border-color: #c4a66a;
+}
+
+.selectionbar-button:focus-visible,
+.selectionbar-add:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.selectionbar-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes selectionbar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+/* Tablets and small laptops: the bar would reach the assistant's button, so it sits above it. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .selectionbar {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones: two rows, over the assistant's button until selecting is done. */
+@media (max-width: 700px) {
+  .selectionbar {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 1110;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    width: auto;
+    max-width: none;
+    padding: 12px;
+    transform: none;
+  }
+
+  .selectionbar-count {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .selectionbar-all {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .selectionbar-done {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .selectionbar-add,
+  .selectionbar-remove {
+    grid-row: 2;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .selectionbar-add {
+    grid-column: 1;
+  }
+
+  .selectionbar-remove {
+    grid-column: 2 / -1;
+  }
+
+  .selectionbar-button {
+    padding: 0 10px;
+  }
+
+  @keyframes selectionbar-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selectionbar {
+    animation: none;
+  }
+
+  .selectionbar-button {
+    transition: none;
+  }
+}

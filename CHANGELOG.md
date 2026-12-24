@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- The remove dialog has a search box that narrows the tags (and, for videos, people and studios), ignoring case.
+- In long dialogs only the content scrolls; the title and the buttons stay in view.
+- The dialogs for adding, removing and editing tags use the same chips and "Add" button as "Edit metadata".
+- On a collection page, "Select" (and "Create previews" for videos) sits beside "Sort by", and the actions for selected titles stay in a bar at the bottom of the screen.
+
+### Added
+- Movie collections: "Select" adds or removes tags on many at once. A movie that already has a tag is not given it twice, and only the tag lines of its NFO file change.
+
 ### Fixed
 - The "Save without a password" box in the backup dialog is dark like the rest of the dialog, not bright white.
 

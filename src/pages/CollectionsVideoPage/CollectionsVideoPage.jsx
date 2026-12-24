@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
+import { Film, SquareCheck } from "lucide-react";
+import SelectionBar from "../../components/SelectionBar/SelectionBar";
 import VideoGrid from "../../components/videoGrid/VideoGrid";
 import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
@@ -98,7 +100,7 @@ const CollectionVideosPage = () => {
 
   const { isAdmin } = useAuth();
   const { start: startPreviews } = usePreviewTasks();
-  // Picking several videos to add names to; kept per collection.
+  // Picking several titles to change names on; kept per collection.
   // The chosen videos are kept whole, so their names can be offered for removal.
   const [picking, setPicking] = useState({ id, on: false, ids: new Map() });
   // "add", "remove" or closed.
@@ -529,7 +531,7 @@ const CollectionVideosPage = () => {
 
   return (
     <div className="app">
-      <main className="content">
+      <main className={`content${selecting ? " content-selecting" : ""}`}>
         <section
           className={`library-hero ${
             heroImageLoaded ? "hero-ready" : "hero-loading"
@@ -615,6 +617,31 @@ const CollectionVideosPage = () => {
               </span>
             </div>
 
+            {isAdmin && videos.length > 0 && (
+              <div className="collectionpage-actions">
+                {/* Films have their previews in the Tasks menu. */}
+                {!type.filmFeatures && (
+                  <button
+                    type="button"
+                    className="collectionpage-action"
+                    onClick={() => startPreviews(id)}
+                  >
+                    <Film size={15} strokeWidth={1.6} aria-hidden="true" />
+                    Create previews
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="collectionpage-action"
+                  aria-pressed={selecting}
+                  onClick={() => setPicking({ id, on: !selecting, ids: new Map() })}
+                >
+                  <SquareCheck size={15} strokeWidth={1.6} aria-hidden="true" />
+                  Select
+                </button>
+              </div>
+            )}
+
             <div className="collection-sort">
               <span className="collection-sort-label" id="collection-sort-label">
                 Sort by
@@ -663,70 +690,23 @@ const CollectionVideosPage = () => {
           </div>
         )}
 
-        {!loading && !loadError && isAdmin && !type.filmFeatures && videos.length > 0 && (
-          <div className="collection-tools">
-            {selecting ? (
-              <>
-                <span className="collection-tools-count" role="status">
-                  {selected.size} selected
-                </span>
-                <button
-                  type="button"
-                  className="app-level-button"
-                  disabled={selected.size === 0}
-                  onClick={() => setDetailsOpen("add")}
-                >
-                  Add tags, people, studios
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  disabled={selected.size === 0}
-                  onClick={() => setDetailsOpen("remove")}
-                >
-                  Remove…
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() =>
-                    setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
-                  }
-                >
-                  Select all shown
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() => setPicking({ id, on: false, ids: new Map() })}
-                >
-                  Done
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() => setPicking({ id, on: true, ids: new Map() })}
-                >
-                  Select videos
-                </button>
-                <button
-                  type="button"
-                  className="collection-folder-chip"
-                  onClick={() => startPreviews(id)}
-                >
-                  Create previews
-                </button>
-              </>
-            )}
-          </div>
+        {selecting && !loading && !loadError && (
+          <SelectionBar
+            count={selected.size}
+            filmFeatures={type.filmFeatures}
+            onAdd={() => setDetailsOpen("add")}
+            onRemove={() => setDetailsOpen("remove")}
+            onSelectAll={() =>
+              setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
+            }
+            onDone={() => setPicking({ id, on: false, ids: new Map() })}
+          />
         )}
 
         {detailsOpen === "add" && (
           <VideoDetailsDialog
             ids={[...selected.keys()]}
+            movies={type.filmFeatures ? [...selected.values()] : undefined}
             onClose={() => setDetailsOpen(null)}
             onSaved={finishEditing}
           />
@@ -735,6 +715,7 @@ const CollectionVideosPage = () => {
         {detailsOpen === "remove" && (
           <RemoveDetailsDialog
             videos={[...selected.values()]}
+            movies={type.filmFeatures}
             onClose={() => setDetailsOpen(null)}
             onSaved={finishEditing}
           />
