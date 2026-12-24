@@ -18,10 +18,10 @@
   height: 46px;
   box-sizing: border-box;
   padding: 0 13px;
-  color: #f3f0e9;
-  background: #090909;
-  border: 1px solid #39362f;
-  border-radius: 7px;
+  color: #f0eee8;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 6px;
   font: inherit;
   font-size: 0.9rem;
   outline: none;
@@ -32,7 +32,7 @@
 }
 
 .videodetails-field input::placeholder {
-  color: #716d65;
+  color: #625e55;
 }
 
 .videodetails-field input:hover {
@@ -40,8 +40,8 @@
 }
 
 .videodetails-field input:focus {
-  border-color: #b39a6d;
-  box-shadow: 0 0 0 3px rgba(211, 185, 139, 0.09);
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
 }
 
 .videodetails-hint {
@@ -52,11 +52,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Chips and "Add" as in Edit metadata. */
 .videodetails-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 9px;
+  gap: 7px;
+  margin: 0 0 13px;
   padding: 0;
   list-style: none;
 }
@@ -64,38 +65,86 @@
 .videodetails-chips li {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 7px;
   max-width: 100%;
-  padding: 0 2px 0 12px;
-  color: #f3f0e9;
-  background: #171715;
-  border: 1px solid #39362f;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  word-break: break-word;
+  min-height: 30px;
+  padding: 0 5px 0 10px;
+  color: #dec58e;
+  background: rgba(196, 166, 106, 0.09);
+  border: 1px solid rgba(196, 166, 106, 0.25);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
 }
 
 .videodetails-chips button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
+  display: grid;
+  flex: 0 0 20px;
+  place-items: center;
+  width: 20px;
+  height: 20px;
   padding: 0;
-  color: #9b978e;
+  color: #928875;
   background: transparent;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
 .videodetails-chips button:hover {
+  color: #d9847c;
+  background: rgba(217, 132, 124, 0.1);
+}
+
+.videodetails-add {
+  display: flex;
+  gap: 8px;
+}
+
+.videodetails-add input {
+  flex: 1 1 0;
+}
+
+.videodetails-add button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 76px;
+  padding: 0 14px;
   color: #dec58e;
+  background: rgba(196, 166, 106, 0.09);
+  border: 1px solid rgba(196, 166, 106, 0.25);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.videodetails-add button:hover:not(:disabled) {
+  color: #17140e;
+  border-color: #c4a66a;
+  background: #c4a66a;
 }
 
 @media (max-width: 700px) {
   .videodetails-field input {
     font-size: 16px;
+  }
+
+  /* Big enough to tap. */
+  .videodetails-chips li {
+    min-height: 40px;
+    padding-right: 2px;
+  }
+
+  .videodetails-chips button {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
   }
 }
 
@@ -116,20 +165,26 @@
   min-height: 40px;
   max-width: 100%;
   padding: 0 14px;
-  color: #f3f0e9;
-  background: #171715;
-  border: 1px solid #39362f;
-  border-radius: 999px;
+  color: #dec58e;
+  background: rgba(196, 166, 106, 0.09);
+  border: 1px solid rgba(196, 166, 106, 0.25);
+  border-radius: 6px;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.75rem;
+  font-weight: 550;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
+.videodetails-toggles button:hover {
+  border-color: rgba(196, 166, 106, 0.42);
+  background: rgba(196, 166, 106, 0.14);
+}
+
 .videodetails-toggles button[aria-pressed="true"] {
-  color: #ff8585;
-  border-color: rgba(255, 133, 133, 0.45);
-  background: rgba(255, 133, 133, 0.07);
+  color: #d9847c;
+  border-color: rgba(217, 132, 124, 0.45);
+  background: rgba(217, 132, 124, 0.1);
   text-decoration: line-through;
 }
 

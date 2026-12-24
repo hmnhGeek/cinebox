@@ -1,5 +1,5 @@
-import { useId, useState } from "react";
-import { Pencil, Tags, X } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { Pencil, Plus, Tags, X } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
 import { updateManagedMetadata } from "../../service/metadataApi";
 import { addDetailsToVideos } from "../../service/videoDetailsApi";
@@ -19,8 +19,10 @@ const merge = (names, typed) => {
 };
 
 /** A list of names as chips. */
-function NameField({ label, field, onChange, hint }) {
+function NameField({ label, one, field, onChange, hint }) {
   const inputId = useId();
+  const inputRef = useRef(null);
+  const addRef = useRef(null);
   const { names, typed } = field;
 
   const add = () => onChange({ names: merge(names, typed), typed: "" });
@@ -51,21 +53,40 @@ function NameField({ label, field, onChange, hint }) {
         </ul>
       )}
 
-      <input
-        id={inputId}
-        autoComplete="off"
-        value={typed}
-        placeholder="Type a name and press Enter"
-        maxLength={120}
-        onChange={(event) => onChange({ names, typed: event.target.value })}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && typed.trim()) {
-            event.preventDefault();
+      <div className="videodetails-add">
+        <input
+          ref={inputRef}
+          id={inputId}
+          autoComplete="off"
+          value={typed}
+          placeholder={`Add ${one}...`}
+          maxLength={120}
+          onChange={(event) => onChange({ names, typed: event.target.value })}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && typed.trim()) {
+              event.preventDefault();
+              add();
+            }
+          }}
+          // Tabbing on to "Add" must not add first: the button would be disabled under the focus.
+          onBlur={(event) => {
+            if (event.relatedTarget !== addRef.current) add();
+          }}
+        />
+        <button
+          ref={addRef}
+          type="button"
+          disabled={!typed.trim()}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
             add();
-          }
-        }}
-        onBlur={add}
-      />
+            inputRef.current.focus();
+          }}
+        >
+          <Plus size={14} aria-hidden="true" />
+          Add
+        </button>
+      </div>
 
       {hint && (
         <p className="videodetails-hint" role="status">
@@ -176,14 +197,15 @@ function VideoDetailsDialog({ video, ids, movies, onClose, onSaved }) {
 
       <NameField
         label="Tags"
+        one="a tag"
         field={tags}
         onChange={setTags}
         hint={already.length ? `${already.join(". ")}.` : null}
       />
       {!movies && (
         <>
-          <NameField label="People" field={people} onChange={setPeople} />
-          <NameField label="Studios" field={studios} onChange={setStudios} />
+          <NameField label="People" one="a person" field={people} onChange={setPeople} />
+          <NameField label="Studios" one="a studio" field={studios} onChange={setStudios} />
         </>
       )}
     </CineDialog>

@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Changed
+- The dialogs for adding, removing and editing tags use the same chips and "Add" button as "Edit metadata".
 - On a collection page, "Select" (and "Create previews" for videos) sits beside "Sort by", and the actions for selected titles stay in a bar at the bottom of the screen.
 
 ### Added
