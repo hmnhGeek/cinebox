@@ -60,3 +60,36 @@ export const confirmRestore = () =>
   request("/restore/confirm", { method: "POST" });
 
 export const cancelRestore = () => request("/restore", { method: "DELETE" });
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Restarts CineBox to apply the waiting restore, and returns once it is back. It is back when
+ * it answers after having been away, or answers with nobody signed in (a restore signs
+ * everyone out).
+ */
+export async function restartToRestore() {
+  await request("/restore/restart", { method: "POST" });
+
+  const root = API.replace(/\/backup$/, "");
+  let wasAway = false;
+
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    await pause(1000);
+    try {
+      const response = await fetch(`${root}/auth/status`);
+      if (!response.ok) {
+        wasAway = true;
+        continue;
+      }
+      const status = await response.json();
+      if (wasAway || (!status.user && !status.setupNeeded)) return;
+    } catch {
+      wasAway = true;
+    }
+  }
+
+  throw new BackupError(
+    "CineBox is taking too long. Close it and open it again.",
+  );
+}

@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- "Restart now" after confirming a restore, and on the dashboard while one is waiting.
 - A backup can be saved without a password, with a warning; restoring it asks for none.
 - Backup and restore: "Back up now" and "Restore" on the dashboard, restore on a new installation's first screen, and a reminder when the last backup is over a month old.
 

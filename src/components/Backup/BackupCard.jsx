@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { cancelRestore } from "../../service/backupApi";
+import { cancelRestore, restartToRestore } from "../../service/backupApi";
+import cineToast from "../CineToast/CineToast";
 import BackupDialog from "./BackupDialog";
 import RestoreDialog from "./RestoreDialog";
 import "./Backup.css";
@@ -15,6 +16,18 @@ const describe = (status) => {
 /** The Dashboard's backup panel. `status` is null on a device other than CineBox's own. */
 function BackupCard({ status, unavailable, onChange }) {
   const [open, setOpen] = useState(null);
+  const [restarting, setRestarting] = useState(false);
+
+  const restart = async () => {
+    setRestarting(true);
+    try {
+      await restartToRestore();
+      window.location.assign("/");
+    } catch (failure) {
+      cineToast.error(failure.message);
+      setRestarting(false);
+    }
+  };
 
   return (
     <section
@@ -35,7 +48,7 @@ function BackupCard({ status, unavailable, onChange }) {
         <>
           <p className="backup-card-text" role="status">
             {status.restorePending
-              ? "A restore is waiting. Quit CineBox and open it again."
+              ? "A restore is waiting for CineBox to restart."
               : status.restoreFailed
                 ? "The last restore could not be applied. Your data is as it was."
                 : describe(status)}
@@ -43,16 +56,27 @@ function BackupCard({ status, unavailable, onChange }) {
 
           <div className="backup-card-actions">
             {status.restorePending ? (
-              <button
-                type="button"
-                className="dashboard-button"
-                onClick={async () => {
-                  await cancelRestore();
-                  onChange();
-                }}
-              >
-                Cancel restore
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="dashboard-button"
+                  onClick={restart}
+                  disabled={restarting}
+                >
+                  {restarting ? "Restarting..." : "Restart now"}
+                </button>
+                <button
+                  type="button"
+                  className="dashboard-button"
+                  disabled={restarting}
+                  onClick={async () => {
+                    await cancelRestore();
+                    onChange();
+                  }}
+                >
+                  Cancel restore
+                </button>
+              </>
             ) : (
               <>
                 <button

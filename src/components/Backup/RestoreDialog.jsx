@@ -6,6 +6,7 @@ import {
   confirmRestore,
   isUnprotected,
   prepareRestore,
+  restartToRestore,
 } from "../../service/backupApi";
 import "./Backup.css";
 
@@ -37,7 +38,9 @@ function RestoreDialog({ onClose, onConfirmed }) {
 
   const submit = async () => {
     if (confirmed) {
-      onClose();
+      await restartToRestore();
+      // Everything held by this page belongs to the data that was replaced.
+      window.location.assign("/");
     } else if (summary) {
       await confirmRestore();
       setConfirmed(true);
@@ -52,8 +55,8 @@ function RestoreDialog({ onClose, onConfirmed }) {
   if (confirmed) {
     step = {
       title: "Restart CineBox",
-      note: "The backup is ready and is put in place when CineBox starts again.",
-      label: "Done",
+      note: "The backup is ready and is put in place when CineBox restarts.",
+      label: "Restart now",
     };
   } else if (summary) {
     step = {
@@ -76,7 +79,9 @@ function RestoreDialog({ onClose, onConfirmed }) {
       note={step.note}
       submitLabel={step.label}
       cancellable={!confirmed}
-      busyLabel={summary ? "Restoring..." : "Checking..."}
+      busyLabel={
+        confirmed ? "Restarting..." : summary ? "Restoring..." : "Checking..."
+      }
       onSubmit={submit}
       onClose={close}
     >
@@ -137,8 +142,9 @@ function RestoreDialog({ onClose, onConfirmed }) {
 
       {confirmed && (
         <p className="backup-note">
-          Quit CineBox from its tray icon, then open it again. Anything you
-          change before then is replaced.
+          Restarting takes a moment and stops anything playing. You then sign in
+          with an account from the backup. Close this to restart later;
+          anything you change before then is replaced.
         </p>
       )}
     </CineDialog>
