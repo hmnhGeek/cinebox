@@ -1,0 +1,129 @@
+/* Fields as in CineBox's other dialogs. */
+.backup-field {
+  display: block;
+  min-width: 0;
+}
+
+.backup-field > span {
+  display: block;
+  margin-bottom: 9px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.backup-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  color: #f3f0e9;
+  background: #090909;
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  color-scheme: dark;
+}
+
+.backup-field input:hover {
+  border-color: #514b3e;
+}
+
+.backup-field input[type="file"] {
+  height: auto;
+  padding: 11px 13px;
+}
+
+.backup-field input::file-selector-button {
+  margin-right: 12px;
+  padding: 5px 12px;
+  color: #c5c0b6;
+  background: #171715;
+  border: 1px solid #39362f;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.backup-field input:focus-visible {
+  background: #0c0c0b;
+  border-color: #b39a6d;
+  box-shadow: 0 0 0 3px rgba(211, 185, 139, 0.09);
+}
+
+.backup-note {
+  margin: 0;
+  color: #a6a197;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.backup-note.is-warning {
+  color: #dec58e;
+}
+
+.backup-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.backup-facts dt {
+  color: #a6a197;
+}
+
+.backup-facts dd {
+  margin: 0;
+  color: #f3f0e9;
+  overflow-wrap: anywhere;
+}
+
+/* Dashboard card */
+/* Scoped past the dashboard's own paragraph spacing. */
+.dashboard-panel p.backup-card-text {
+  margin: 10px 0 14px;
+  color: #a5a197;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.backup-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .backup-field input {
+    font-size: 16px;
+  }
+}
+
+.backup-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.backup-check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #c4a66a;
+  color-scheme: dark;
+}
+
+.backup-check input:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: 3px;
+}

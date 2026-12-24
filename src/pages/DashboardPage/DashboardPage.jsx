@@ -22,6 +22,8 @@ import { createCollection } from "../../service/collectionApi";
 import { getDashboard, mediaImageUrl } from "../../service/dashboardApi";
 import { getContinueWatching } from "../../service/playbackApi";
 import { getPhotoStatistics } from "../../service/photoApi";
+import BackupCard from "../../components/Backup/BackupCard";
+import { getBackupStatus } from "../../service/backupApi";
 import DashboardTabs from "./DashboardTabs";
 import usePhotoCounting from "./usePhotoCounting";
 import "./DashboardPage.css";
@@ -63,6 +65,18 @@ function formatAgo(value) {
   const [size, unit] = units.find(([size]) => minutes >= size);
   const count = Math.floor(minutes / size);
   return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+}
+
+const BACKUP_REMINDER_DAYS = 30;
+
+function backupDue(status) {
+  if (!status) return null;
+  if (!status.lastBackup) return "Your library has never been backed up";
+
+  const days = Math.floor(
+    (Date.now() - new Date(status.lastBackup).getTime()) / 86400000,
+  );
+  return days > BACKUP_REMINDER_DAYS ? `Last backup was ${days} days ago` : null;
 }
 
 function greeting() {
@@ -350,7 +364,7 @@ function RunningNow({ collections, job, tasks, onCancel }) {
   );
 }
 
-function NeedsAttention({ data, previews, setup }) {
+function NeedsAttention({ data, previews, setup, backupDue }) {
   const [showMovies, setShowMovies] = useState(false);
 
   const missingPreviews = previews.tasks
@@ -359,6 +373,14 @@ function NeedsAttention({ data, previews, setup }) {
 
   const movies = (count) => `${count} ${count === 1 ? "movie" : "movies"}`;
   const rows = [];
+
+  if (backupDue) {
+    rows.push(
+      <li className="dashboard-row" key="backup">
+        <span>{backupDue}</span>
+      </li>,
+    );
+  }
 
   if (missingPreviews > 0) {
     rows.push(
@@ -461,6 +483,18 @@ export default function DashboardPage() {
   const [error, setError] = useState(false);
   const [hero, setHero] = useState({ video: null, state: "loading" });
   const [modalOpen, setModalOpen] = useState(false);
+  // Backup is offered only on CineBox's own computer.
+  const [backup, setBackup] = useState({ status: null, unavailable: false });
+  const loadBackup = useCallback(() => {
+    getBackupStatus().then(
+      (status) => setBackup({ status, unavailable: false }),
+      (failure) =>
+        setBackup({ status: null, unavailable: failure.status === 403 }),
+    );
+  }, []);
+  useEffect(() => {
+    loadBackup();
+  }, [loadBackup]);
   const [photoStats, setPhotoStats] = useState(null);
   usePhotoCounting(photoStats, setPhotoStats);
 
@@ -648,7 +682,17 @@ export default function DashboardPage() {
                 tasks={previews.tasks}
                 onCancel={previews.cancel}
               />
-              <NeedsAttention data={data} previews={previews} setup={setup} />
+              <NeedsAttention
+                data={data}
+                previews={previews}
+                setup={setup}
+                backupDue={backupDue(backup.status)}
+              />
+              <BackupCard
+                status={backup.status}
+                unavailable={backup.unavailable}
+                onChange={loadBackup}
+              />
             </div>
           </div>
 

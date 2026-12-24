@@ -3,6 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { changePassword, login, recoverAccount, setUpCineBox } from "../../service/authApi";
 import PasswordForm from "./PasswordForm";
 import RecoveryCode from "./RecoveryCode";
+import RestoreDialog from "../Backup/RestoreDialog";
 import logo from "../../assets/logo.svg";
 import "./AuthScreen.css";
 
@@ -188,6 +189,7 @@ function SetupForm({ onDone }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
+  const [restoring, setRestoring] = useState(false);
   const { busy, error, submit } = useSubmit(async () => {
     if (password !== again) throw new Error("The two passwords are different.");
     await setUpCineBox({ username, displayName, password });
@@ -238,6 +240,14 @@ function SetupForm({ onDone }) {
           Create account
         </Submit>
       </form>
+      <button
+        type="button"
+        className="auth-link"
+        onClick={() => setRestoring(true)}
+      >
+        Restore from a backup
+      </button>
+      {restoring && <RestoreDialog onClose={() => setRestoring(false)} />}
     </Frame>
   );
 }
