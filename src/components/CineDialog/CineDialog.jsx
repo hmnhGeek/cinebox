@@ -129,9 +129,12 @@ function CineDialog({
           </button>
         </header>
 
-        <fieldset className="cinedialog-body" disabled={saving}>
-          {children}
-        </fieldset>
+        {/* Only this scrolls, so the title and the buttons stay in view. */}
+        <div className="cinedialog-scroll">
+          <fieldset className="cinedialog-body" disabled={saving}>
+            {children}
+          </fieldset>
+        </div>
 
         {error && (
           <p className="cinedialog-error" role="alert">

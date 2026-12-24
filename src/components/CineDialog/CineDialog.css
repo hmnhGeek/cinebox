@@ -15,12 +15,12 @@
 }
 
 .cinedialog {
+  display: flex;
+  flex-direction: column;
   width: min(520px, 100%);
   max-height: calc(100dvh - 40px);
   box-sizing: border-box;
-  padding: 28px;
-  overflow-y: auto;
-  scrollbar-width: none;
+  overflow: hidden;
   color: #f3f0e9;
   background: #111110;
   border: 1px solid #34312a;
@@ -37,7 +37,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid #292722;
 }
 
 .cinedialog-heading {
@@ -96,6 +97,16 @@
   border-color: #383630;
 }
 
+.cinedialog-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 22px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #494438 transparent;
+}
+
 .cinedialog-body {
   display: flex;
   flex-direction: column;
@@ -107,7 +118,8 @@
 }
 
 .cinedialog-error {
-  margin: 14px 0 0;
+  margin: 0;
+  padding: 0 28px 14px;
   color: #ff8585;
   font-size: 0.825rem;
   line-height: 1.5;
@@ -119,8 +131,7 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 11px;
-  margin-top: 22px;
-  padding-top: 20px;
+  padding: 20px 28px 24px;
   border-top: 1px solid #292722;
 }
 
@@ -206,8 +217,23 @@
 
   .cinedialog {
     max-height: calc(100dvh - 24px);
-    padding: 22px 18px;
     border-radius: 11px;
+  }
+
+  .cinedialog-header {
+    padding: 22px 18px 16px;
+  }
+
+  .cinedialog-scroll {
+    padding: 18px;
+  }
+
+  .cinedialog-error {
+    padding: 0 18px 12px;
+  }
+
+  .cinedialog-actions {
+    padding: 16px 18px 20px;
   }
 
   .cinedialog-heading {
@@ -234,6 +260,17 @@
 
   .cinedialog-actions .cinedialog-extra {
     margin-right: 0;
+  }
+}
+
+/* Too short to hold the title and buttons still: the whole dialog scrolls. */
+@media (max-height: 480px) {
+  .cinedialog {
+    overflow-y: auto;
+  }
+
+  .cinedialog > * {
+    flex-shrink: 0;
   }
 }
 
