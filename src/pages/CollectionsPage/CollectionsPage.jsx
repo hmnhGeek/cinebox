@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
@@ -6,13 +6,7 @@ import {
   getAllCollections,
   createCollection,
   deleteCollection,
-  getAllCollectionVideos,
-  getSyncStatus,
 } from "../../service/collectionApi";
-import {
-  getMediaTechnicalInfo,
-  requestMediaTechnicalInfo,
-} from "../../service/mediaTechnicalInfoApi";
 import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import MediaBar from "../../components/MediaBar/MediaBar";
 import CollectionCover from "../../components/CollectionCover/CollectionCover";
@@ -29,13 +23,6 @@ import ContinueWatching from "../ContinueWatching/ContinueWatching";
 import { useSync } from "../../context/SyncContext";
 import cineToast from "../../components/CineToast/CineToast";
 import "./CollectionsPage.css";
-
-const MAX_TECHNICAL_INFO_ATTEMPTS = 3;
-const TECHNICAL_INFO_POLL_INTERVAL = 1500;
-const TECHNICAL_INFO_ATTEMPT_TIMEOUT = 15 * 60 * 1000;
-const MAX_CONSECUTIVE_STATUS_ERRORS = 5;
-
-const RETRY_DELAYS = [5000, 15000];
 
 const CollectionIcon = () => (
   <svg
@@ -91,12 +78,9 @@ const SyncProgressIcon = ({ percentage = 0 }) => {
   );
 };
 
-const normalizeStatus = (status) =>
-  typeof status === "string" ? status.toUpperCase() : null;
-
 const CollectionsPage = () => {
   const { isAdmin } = useAuth();
-  const { checkSyncInProgress, startSynchronization } = useSync();
+  const { jobs, checkSyncInProgress, startSynchronization } = useSync();
 
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -113,17 +97,6 @@ const CollectionsPage = () => {
   const [photoName, setPhotoName] = useState("");
   const [photoDescription, setPhotoDescription] = useState("");
   const [isMediaBarVisible, setIsMediaBarVisible] = useState(false);
-
-  const [activeSyncIds, setActiveSyncIds] = useState(() => new Set());
-  const [syncProgress, setSyncProgress] = useState({});
-
-  const activeSyncIdsRef = useRef(activeSyncIds);
-  const collectionsRef = useRef(collections);
-
-  activeSyncIdsRef.current = activeSyncIds;
-  collectionsRef.current = collections;
-
-  const syncStagesRef = useRef(new Map());
 
   useEffect(() => {
     let cancelled = false;
@@ -222,364 +195,6 @@ const CollectionsPage = () => {
     }
   };
 
-  useEffect(() => {
-    let cancelled = false;
-    let polling = false;
-
-    const wait = (milliseconds) =>
-      new Promise((resolve) => {
-        window.setTimeout(resolve, milliseconds);
-      });
-
-    const getCollectionTitle = (collectionId) => {
-      return (
-        collectionsRef.current.find((item) => item.id === collectionId)
-          ?.title ?? "collection"
-      );
-    };
-
-    const finishSynchronization = (
-      collectionId,
-      failed = false,
-      failureMessage = null,
-    ) => {
-      if (cancelled) {
-        return;
-      }
-
-      syncStagesRef.current.delete(collectionId);
-
-      setSyncProgress((previous) => ({
-        ...previous,
-        [collectionId]: {
-          status: failed ? "FAILED" : "COMPLETED",
-          stage: "COMPLETED",
-          percentage: 100,
-        },
-      }));
-
-      setActiveSyncIds((previous) => {
-        const next = new Set(previous);
-        next.delete(collectionId);
-        return next;
-      });
-
-      if (failed) {
-        cineToast.error(
-          failureMessage ||
-            `Synchronization of "${getCollectionTitle(collectionId)}" completed with errors.`,
-          {
-            title: "Synchronization completed with errors",
-            duration: 6000,
-          },
-        );
-      }
-    };
-
-    const synchronizeMediaItem = async (mediaItemId) => {
-      for (let attempt = 1; attempt <= MAX_TECHNICAL_INFO_ATTEMPTS; attempt++) {
-        if (cancelled) {
-          return "CANCELLED";
-        }
-
-        try {
-          console.info(
-            `Technical information extraction: ${mediaItemId}, attempt ${attempt}/${MAX_TECHNICAL_INFO_ATTEMPTS}`,
-          );
-
-          const response = await requestMediaTechnicalInfo(
-            mediaItemId,
-            attempt > 1,
-          );
-
-          let status = normalizeStatus(response?.status);
-
-          if (status === "COMPLETED") {
-            return "COMPLETED";
-          }
-
-          if (status === "FAILED") {
-            throw new Error(
-              response?.error || "Technical information extraction failed.",
-            );
-          }
-
-          const attemptStartedAt = Date.now();
-          let consecutiveStatusErrors = 0;
-
-          while (!cancelled) {
-            if (
-              Date.now() - attemptStartedAt >=
-              TECHNICAL_INFO_ATTEMPT_TIMEOUT
-            ) {
-              throw new Error("Technical information extraction timed out.");
-            }
-
-            await wait(TECHNICAL_INFO_POLL_INTERVAL);
-
-            if (cancelled) {
-              return "CANCELLED";
-            }
-
-            try {
-              const result = await getMediaTechnicalInfo(mediaItemId);
-
-              consecutiveStatusErrors = 0;
-              status = normalizeStatus(result?.status);
-
-              if (status === "COMPLETED") {
-                return "COMPLETED";
-              }
-
-              if (status === "FAILED") {
-                throw new Error(
-                  result?.error || "Technical information extraction failed.",
-                );
-              }
-
-              if (status === "NOT_REQUESTED") {
-                throw new Error(
-                  "Technical information extraction was not started.",
-                );
-              }
-            } catch (error) {
-              if (normalizeStatus(error?.message) === "FAILED") {
-                throw error;
-              }
-              if (
-                error?.message === "Technical information extraction failed." ||
-                error?.message ===
-                  "Technical information extraction was not started."
-              ) {
-                throw error;
-              }
-
-              consecutiveStatusErrors++;
-
-              console.error(
-                `Failed to fetch technical information status for ${mediaItemId}:`,
-                error,
-              );
-
-              if (consecutiveStatusErrors >= MAX_CONSECUTIVE_STATUS_ERRORS) {
-                throw new Error(
-                  "Unable to retrieve technical information status.",
-                );
-              }
-            }
-          }
-
-          return "CANCELLED";
-        } catch (error) {
-          if (cancelled) {
-            return "CANCELLED";
-          }
-
-          console.warn(
-            `Technical information attempt ${attempt} failed for ${mediaItemId}:`,
-            error,
-          );
-
-          if (attempt >= MAX_TECHNICAL_INFO_ATTEMPTS) {
-            return "FAILED";
-          }
-
-          const retryDelay = RETRY_DELAYS[attempt - 1];
-
-          console.info(
-            `Retrying technical information extraction for ${mediaItemId} in ${retryDelay / 1000} seconds.`,
-          );
-
-          await wait(retryDelay);
-        }
-      }
-
-      return "CANCELLED";
-    };
-
-    const synchronizeTechnicalInformation = async (collectionId) => {
-      try {
-        const videos = await getAllCollectionVideos(collectionId);
-
-        if (cancelled) {
-          return;
-        }
-
-        const mediaItemIds = [
-          ...new Set(
-            (Array.isArray(videos) ? videos : [])
-              .map((video) => video?.id)
-              .filter((id) => typeof id === "string" && id.trim()),
-          ),
-        ];
-
-        if (mediaItemIds.length === 0) {
-          finishSynchronization(collectionId);
-          return;
-        }
-
-        syncStagesRef.current.set(collectionId, "TECHNICAL_INFO");
-
-        setSyncProgress((previous) => ({
-          ...previous,
-          [collectionId]: {
-            status: "IN_PROGRESS",
-            stage: "TECHNICAL_INFO",
-            percentage: 0,
-          },
-        }));
-
-        let processedCount = 0;
-        let failedCount = 0;
-
-        for (const mediaItemId of mediaItemIds) {
-          if (cancelled) {
-            return;
-          }
-
-          const result = await synchronizeMediaItem(mediaItemId);
-
-          if (result === "CANCELLED") {
-            return;
-          }
-
-          processedCount++;
-
-          if (result === "FAILED") {
-            failedCount++;
-          }
-
-          const percentage = Math.round(
-            (processedCount / mediaItemIds.length) * 100,
-          );
-
-          setSyncProgress((previous) => ({
-            ...previous,
-            [collectionId]: {
-              status: "IN_PROGRESS",
-              stage: "TECHNICAL_INFO",
-              percentage,
-            },
-          }));
-        }
-
-        if (cancelled) {
-          return;
-        }
-
-        if (failedCount > 0) {
-          finishSynchronization(
-            collectionId,
-            true,
-            `Technical information synchronization completed with ${failedCount} failed out of ${mediaItemIds.length} movies in "${getCollectionTitle(collectionId)}".`,
-          );
-        } else {
-          finishSynchronization(collectionId);
-        }
-      } catch (error) {
-        console.error(
-          `Failed to synchronize technical information for collection ${collectionId}:`,
-          error,
-        );
-
-        finishSynchronization(
-          collectionId,
-          true,
-          `Catalog synchronization completed, but technical information synchronization could not be completed for "${getCollectionTitle(collectionId)}".`,
-        );
-      }
-    };
-
-    const pollSyncStatus = async () => {
-      if (polling || cancelled) {
-        return;
-      }
-
-      polling = true;
-
-      try {
-        const collectionIds = [...activeSyncIdsRef.current];
-
-        await Promise.all(
-          collectionIds.map(async (collectionId) => {
-            if (cancelled) {
-              return;
-            }
-
-            const stage = syncStagesRef.current.get(collectionId) || "CATALOG";
-
-            if (stage === "CATALOG") {
-              try {
-                const result = await getSyncStatus(collectionId);
-
-                if (cancelled) {
-                  return;
-                }
-
-                const percentage = Number.isFinite(result.percentage)
-                  ? Math.min(100, Math.max(0, result.percentage))
-                  : 0;
-
-                setSyncProgress((previous) => ({
-                  ...previous,
-                  [collectionId]: {
-                    status: result.status,
-                    stage: "CATALOG",
-                    percentage,
-                  },
-                }));
-
-                if (result.status === "FAILED") {
-                  finishSynchronization(
-                    collectionId,
-                    true,
-                    `Failed to synchronize "${getCollectionTitle(collectionId)}". Please try again.`,
-                  );
-
-                  return;
-                }
-
-                if (result.status === "COMPLETED") {
-                  syncStagesRef.current.set(
-                    collectionId,
-                    "TECHNICAL_INFO_STARTING",
-                  );
-
-                  setSyncProgress((previous) => ({
-                    ...previous,
-                    [collectionId]: {
-                      status: "IN_PROGRESS",
-                      stage: "TECHNICAL_INFO_STARTING",
-                      percentage: 0,
-                    },
-                  }));
-
-                  await synchronizeTechnicalInformation(collectionId);
-                }
-              } catch (error) {
-                console.error(
-                  `Failed to fetch sync status for collection ${collectionId}:`,
-                  error,
-                );
-              }
-            }
-          }),
-        );
-      } finally {
-        polling = false;
-      }
-    };
-
-    pollSyncStatus();
-
-    const intervalId = window.setInterval(pollSyncStatus, 1000);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, []);
-
   const handleCreateCollection = async (request) => {
     try {
       const collection = await createCollection(request);
@@ -596,44 +211,8 @@ const CollectionsPage = () => {
     event.preventDefault();
     event.stopPropagation();
 
-    if (activeSyncIds.has(collection.id)) {
-      return;
-    }
-
-    syncStagesRef.current.set(collection.id, "CATALOG");
-
-    setSyncProgress((previous) => ({
-      ...previous,
-      [collection.id]: {
-        status: "QUEUED",
-        stage: "CATALOG",
-        percentage: 0,
-      },
-    }));
-
-    setActiveSyncIds((previous) => {
-      const next = new Set(previous);
-      next.add(collection.id);
-      return next;
-    });
-
-    try {
-      startSynchronization(collection.id, () => {}, false);
-    } catch (error) {
-      console.error("Failed to start collection synchronization:", error);
-
-      syncStagesRef.current.delete(collection.id);
-
-      setActiveSyncIds((previous) => {
-        const next = new Set(previous);
-        next.delete(collection.id);
-        return next;
-      });
-
-      cineToast.error("Failed to start collection synchronization.", {
-        title: "Synchronization failed",
-        duration: 5000,
-      });
+    if (!jobs[collection.id]) {
+      startSynchronization(collection.id);
     }
   };
 
@@ -642,10 +221,9 @@ const CollectionsPage = () => {
     event.stopPropagation();
 
     try {
-      const isLocallySyncing = activeSyncIds.has(collection.id);
-
       const isSyncing =
-        isLocallySyncing || (await checkSyncInProgress(collection.id));
+        Boolean(jobs[collection.id]) ||
+        (await checkSyncInProgress(collection.id));
 
       if (isSyncing) {
         cineToast.error(
@@ -664,14 +242,6 @@ const CollectionsPage = () => {
       setCollections((previous) =>
         previous.filter((item) => item.id !== collection.id),
       );
-
-      syncStagesRef.current.delete(collection.id);
-
-      setSyncProgress((previous) => {
-        const next = { ...previous };
-        delete next[collection.id];
-        return next;
-      });
 
       cineToast.success(`"${collection.title}" deleted successfully.`, {
         title: "Collection deleted",
@@ -695,15 +265,13 @@ const CollectionsPage = () => {
   );
 
   const renderCollectionCard = (collection) => {
-    const isSyncing = activeSyncIds.has(collection.id);
+    const job = jobs[collection.id];
+    const isSyncing = Boolean(job);
 
-    const percentage = syncProgress[collection.id]?.percentage ?? 0;
-
-    const syncStage = syncProgress[collection.id]?.stage;
+    const percentage = job?.percentage ?? 0;
 
     const syncStageLabel =
-      syncStage === "TECHNICAL_INFO" ||
-      syncStage === "TECHNICAL_INFO_STARTING"
+      job?.stage === "TECHNICAL_INFO"
         ? "Synchronizing technical information"
         : "Synchronizing collection";
 

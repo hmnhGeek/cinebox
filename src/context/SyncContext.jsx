@@ -1,198 +1,174 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useRef,
-  useCallback,
-} from "react";
-
-import { useAuth } from "./AuthContext";
 import {
-  syncCollection,
-  getSyncStatus,
-} from "../service/collectionApi";
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useAuth } from "./AuthContext";
+import cineToast from "../components/CineToast/CineToast";
+import { getSyncJobs, syncCollection } from "../service/collectionApi";
+
+const POLL_MS = 1000;
+const RETRY_MS = 5000;
 
 const SyncContext = createContext(null);
 
-const ACTIVE_STATUSES = ["QUEUED", "IN_PROGRESS"];
+const isRunning = (job) =>
+  job.status === "QUEUED" || job.status === "IN_PROGRESS";
 
-export const SyncProvider = ({ children }) => {
+function announce(job) {
+  if (job.status === "FAILED") {
+    cineToast.error(`Failed to synchronize "${job.title}". Please try again.`, {
+      title: "Synchronization failed",
+      duration: 6000,
+    });
+  } else if (job.failed > 0) {
+    cineToast.error(
+      `Technical information synchronization completed with ${job.failed} failed out of ${job.total} in "${job.title}".`,
+      { title: "Synchronization completed with errors", duration: 6000 },
+    );
+  }
+}
+
+/**
+ * Follows the server's per-collection sync jobs. The server does the work, so a
+ * reload picks running jobs up again; polling only happens while one runs.
+ */
+export function SyncProvider({ children }) {
+  // Synchronizing is the administrator's job; a member is told nothing about it.
   const { isAdmin } = useAuth();
-  const [syncStatusByCollection, setSyncStatusByCollection] = useState({});
-  const [syncProgressByCollection, setSyncProgressByCollection] = useState({});
-  const [hasReceivedProgressByCollection, setHasReceivedProgressByCollection] =
-    useState({});
-  const [errorByCollection, setErrorByCollection] = useState({});
-  const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [jobs, setJobs] = useState({});
 
-  // Each collection gets its own polling timer and in-flight guard.
-  const timersRef = useRef(new Map());
-  const pollingRef = useRef(new Set());
+  const timerRef = useRef(null);
+  // Runs seen running, so each one's outcome is announced once.
+  const watchedRef = useRef(new Map());
+  const refreshRef = useRef(() => {});
 
-  const stopPolling = useCallback((collectionId) => {
-    const key = String(collectionId);
-    const timer = timersRef.current.get(key);
-
-    if (timer !== undefined) {
-      window.clearInterval(timer);
-      timersRef.current.delete(key);
-    }
-
-    pollingRef.current.delete(key);
+  const schedule = useCallback((delay) => {
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => refreshRef.current(), delay);
   }, []);
 
-  const checkSyncInProgress = useCallback(async (collectionId) => {
-    // Synchronizing is the administrator's job; a member is told nothing about it.
-    if (!isAdmin) return false;
+  const apply = useCallback(
+    (list) => {
+      const watched = watchedRef.current;
+      const running = {};
+
+      for (const job of list) {
+        if (isRunning(job)) {
+          running[job.collectionId] = job;
+          watched.set(job.collectionId, job.runId);
+        } else if (watched.get(job.collectionId) === job.runId) {
+          watched.delete(job.collectionId);
+          announce(job);
+        }
+      }
+
+      // A watched run that is gone means the server restarted in the middle of it.
+      for (const id of watched.keys()) {
+        if (!list.some((job) => job.collectionId === id)) {
+          watched.delete(id);
+          cineToast.warning("The sync was interrupted. Run it again to finish.", {
+            title: "Sync interrupted",
+          });
+        }
+      }
+
+      setJobs(running);
+      window.clearTimeout(timerRef.current);
+      if (Object.keys(running).length > 0) schedule(POLL_MS);
+    },
+    [schedule],
+  );
+
+  const refresh = useCallback(async () => {
+    if (!isAdmin) return;
 
     try {
-      const response = await getSyncStatus(collectionId);
-      return ACTIVE_STATUSES.includes(response?.status);
-    } catch (err) {
-      console.error("Failed to check sync status:", err);
-      // Fail safely if status cannot be verified.
-      return true;
+      apply(await getSyncJobs());
+    } catch {
+      if (watchedRef.current.size > 0) schedule(RETRY_MS);
     }
-  }, [isAdmin]);
+  }, [apply, schedule, isAdmin]);
+
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshRef.current();
+    };
+
+    // The server may already be syncing, for example after a reload.
+    const first = window.setTimeout(() => refreshRef.current(), 0);
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(timerRef.current);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
 
   const startSynchronization = useCallback(
-    async (collectionId, onComplete, openModal) => {
-      const key = String(collectionId);
-
-      // Restart polling only for this collection.
-      stopPolling(key);
-
-      setIsSyncModalOpen(openModal);
-
-      setSyncStatusByCollection((prev) => ({
-        ...prev,
-        [key]: "QUEUED",
+    async (collectionId) => {
+      // Shown at once, so the button cannot be pressed twice.
+      setJobs((current) => ({
+        ...current,
+        [collectionId]: { status: "QUEUED", stage: "CATALOG", percentage: 0 },
       }));
-
-      setSyncProgressByCollection((prev) => ({
-        ...prev,
-        [key]: {},
-      }));
-
-      setHasReceivedProgressByCollection((prev) => ({
-        ...prev,
-        [key]: false,
-      }));
-
-      setErrorByCollection((prev) => ({
-        ...prev,
-        [key]: null,
-      }));
-
-      let finished = false;
-
-      const pollStatus = async () => {
-        if (pollingRef.current.has(key) || finished) return;
-
-        pollingRef.current.add(key);
-
-        try {
-          const response = await getSyncStatus(key);
-          const status = response?.status;
-
-          if (!status) {
-            throw new Error("Sync-status response has no status.");
-          }
-
-          setSyncStatusByCollection((prev) => ({
-            ...prev,
-            [key]: status,
-          }));
-
-          if (status === "FAILED") {
-            finished = true;
-            stopPolling(key);
-
-            setErrorByCollection((prev) => ({
-              ...prev,
-              [key]: "Synchronization failed. Please try again.",
-            }));
-
-            return;
-          }
-
-          if (status === "COMPLETED") {
-            finished = true;
-            stopPolling(key);
-
-            setSyncProgressByCollection((prev) => ({
-              ...prev,
-              [key]: {},
-            }));
-
-            setHasReceivedProgressByCollection((prev) => ({
-              ...prev,
-              [key]: true,
-            }));
-
-            try {
-              await onComplete?.();
-            } catch (err) {
-              console.error("Failed to refresh collection:", err);
-            }
-
-            return;
-          }
-        } catch (err) {
-          console.error(`Failed to poll collection ${key}:`, err);
-          // Keep polling after transient network errors.
-        } finally {
-          pollingRef.current.delete(key);
-        }
-      };
 
       try {
-        await syncCollection(key);
-        await pollStatus();
-
-        if (!finished) {
-          const timer = window.setInterval(pollStatus, 1000);
-          timersRef.current.set(key, timer);
-        }
-      } catch (err) {
-        console.error(`Failed to start sync for ${key}:`, err);
-
-        finished = true;
-        stopPolling(key);
-
-        setSyncStatusByCollection((prev) => ({
-          ...prev,
-          [key]: "FAILED",
-        }));
-
-        setErrorByCollection((prev) => ({
-          ...prev,
-          [key]: "Failed to start synchronization. Please try again.",
-        }));
+        const job = await syncCollection(collectionId);
+        watchedRef.current.set(job.collectionId, job.runId);
+        setJobs((current) => ({ ...current, [job.collectionId]: job }));
+        schedule(0);
+      } catch {
+        setJobs((current) => {
+          const next = { ...current };
+          delete next[collectionId];
+          return next;
+        });
+        cineToast.error("Failed to start synchronization. Please try again.", {
+          title: "Synchronization failed",
+          duration: 5000,
+        });
       }
     },
-    [stopPolling],
+    [schedule],
   );
 
-  return (
-    <SyncContext.Provider
-      value={{
-        syncStatusByCollection,
-        syncProgressByCollection,
-        hasReceivedProgressByCollection,
-        errorByCollection,
-        isSyncModalOpen,
-        setIsSyncModalOpen,
-        checkSyncInProgress,
-        startSynchronization,
-      }}
-    >
-      {children}
-    </SyncContext.Provider>
-  );
-};
+  const checkSyncInProgress = useCallback(
+    async (collectionId) => {
+      if (!isAdmin) return false;
 
-export const useSync = () => {
+      try {
+        const list = await getSyncJobs();
+        return list.some(
+          (job) => job.collectionId === collectionId && isRunning(job),
+        );
+      } catch {
+        // Fail safely if status cannot be verified.
+        return true;
+      }
+    },
+    [isAdmin],
+  );
+
+  const value = useMemo(
+    () => ({ jobs, startSynchronization, checkSyncInProgress }),
+    [jobs, startSynchronization, checkSyncInProgress],
+  );
+
+  return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSync() {
   const context = useContext(SyncContext);
 
   if (!context) {
@@ -200,4 +176,4 @@ export const useSync = () => {
   }
 
   return context;
-};
+}
