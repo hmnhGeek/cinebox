@@ -4,6 +4,13 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Studio banners can be repositioned by dragging the preview or with the arrow keys. The picture itself is not changed.
+
+### Changed
+- A landscape studio banner takes the picture's own shape, up to 80% of the window height.
+- An uploaded studio banner has no fade or tint, with more space between it and the film list.
+
 ## 2.1.0 - 2026-12-24
 
 Release of CineBox 2.1.0: Videos collections, backup and restore, bulk tagging and a longer profile bio.

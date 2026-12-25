@@ -38,12 +38,26 @@ const studioBannerApi = {
     return toStudio(await fetch(studioUrl(studioId), { signal }));
   },
 
-  async uploadBanner(studioId, file) {
+  async uploadBanner(studioId, file, position) {
     const body = new FormData();
     body.append("file", file);
+    if (position) {
+      body.append("positionX", position.x);
+      body.append("positionY", position.y);
+    }
 
     return toStudio(
       await fetch(`${studioUrl(studioId)}/banner`, { method: "PUT", body }),
+    );
+  },
+
+  async repositionBanner(studioId, { x, y }) {
+    const query = new URLSearchParams({ positionX: x, positionY: y });
+
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/banner/position?${query}`, {
+        method: "PUT",
+      }),
     );
   },
 

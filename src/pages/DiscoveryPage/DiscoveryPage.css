@@ -1953,14 +1953,25 @@
 
 /* A studio's own banner: the picture carries the header. */
 
+/* No fade or tint: the uploaded picture shows as it is, edge to edge. */
+.discovery-hero.discovery-hero-studio {
+  margin-bottom: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.discovery-hero-studio .discovery-hero-image {
+  transform: none;
+}
+
 .discovery-hero-studio .discovery-hero-overlay {
-  background: linear-gradient(
-    to bottom,
-    rgba(20, 20, 19, 0.6) 0%,
-    transparent 28%,
-    transparent 60%,
-    #141413 100%
-  );
+  display: none;
+}
+
+/* With no shade behind them, the buttons carry their own. */
+.discovery-studio-actions button {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.7));
 }
 
 .discovery-studio-back {
@@ -2003,4 +2014,19 @@
     min-height: 40px;
     left: 16px;
   }
+}
+
+/*
+ * A landscape banner keeps its own shape, so the whole picture shows until it
+ * would be taller than most of the window. Mirrored in StudioBannerEditor.
+ */
+.discovery-hero.discovery-hero-studio-wide {
+  height: auto;
+  aspect-ratio: var(--studio-banner-ratio);
+  max-height: 80vh;
+}
+
+/* Under an uploaded banner, which ends in a hard edge: room above the heading. */
+.discovery-results-heading.discovery-results-heading-studio {
+  margin-top: 24px;
 }

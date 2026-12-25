@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -141,6 +141,11 @@ function DiscoveryPage() {
   // The studio's own banner, when one has been uploaded.
   const [studio, setStudio] = useState({ id: null, data: null });
   const [bannerEditorOpen, setBannerEditorOpen] = useState(false);
+  // The hero's width when the banner editor opened, for its preview.
+  const [bannerFrameWidth, setBannerFrameWidth] = useState(0);
+  // The loaded hero picture's width over its height.
+  const [heroShape, setHeroShape] = useState({ src: null, ratio: 0 });
+  const heroRef = useRef(null);
 
   const profileImageUrl = useMemo(
     () => resolveApiUrl(actorProfile?.profileImageUrl),
@@ -322,9 +327,23 @@ function DiscoveryPage() {
     setBiographyExpanded(false);
   }, [type, id, profileImageUrl]);
 
+  // A landscape studio banner gives the hero its own shape.
+  const studioBannerRatio =
+    useCleanStudioHero && heroShape.src === heroSrc && heroShape.ratio > 1
+      ? heroShape.ratio
+      : null;
+
+  const showHeroImage = (image) => {
+    const ratio = image.naturalWidth / image.naturalHeight;
+    if (heroShape.src !== heroSrc || heroShape.ratio !== ratio) {
+      setHeroShape({ src: heroSrc, ratio });
+    }
+    setHeroImageLoaded(true);
+  };
+
   const handleHeroImageLoad = (event) => {
     if (event.currentTarget.naturalWidth > 0) {
-      setHeroImageLoaded(true);
+      showHeroImage(event.currentTarget);
     }
   };
 
@@ -498,7 +517,10 @@ function DiscoveryPage() {
             <button
               type="button"
               className="discovery-studio-banner-button"
-              onClick={() => setBannerEditorOpen(true)}
+              onClick={() => {
+                setBannerFrameWidth(heroRef.current?.clientWidth ?? 0);
+                setBannerEditorOpen(true);
+              }}
             >
               <ImagePlus size={15} strokeWidth={1.6} aria-hidden="true" />
               {bannerUrl ? "Edit banner" : "Add banner"}
@@ -508,11 +530,19 @@ function DiscoveryPage() {
       )}
 
       <section
+        ref={heroRef}
         className={`discovery-hero ${
           heroImageLoaded ? "hero-ready" : "hero-loading"
         } ${useCleanActorHero ? "discovery-hero-actor" : ""} ${
           hasActorProfileContent ? "discovery-hero-actor-page" : ""
-        } ${useCleanStudioHero ? "discovery-hero-studio" : ""}`}
+        } ${useCleanStudioHero ? "discovery-hero-studio" : ""} ${
+          studioBannerRatio ? "discovery-hero-studio-wide" : ""
+        }`}
+        style={
+          studioBannerRatio
+            ? { "--studio-banner-ratio": studioBannerRatio }
+            : undefined
+        }
         aria-label={
           useCleanActorHero ? "Actor profile hero" : "Discovery collection"
         }
@@ -525,6 +555,13 @@ function DiscoveryPage() {
             }`}
             src={heroSrc}
             alt=""
+            style={
+              studioBannerUrl && studio.data.bannerPositionX != null
+                ? {
+                    objectPosition: `${studio.data.bannerPositionX}% ${studio.data.bannerPositionY}%`,
+                  }
+                : undefined
+            }
             fetchPriority="high"
             onLoad={handleHeroImageLoad}
             onError={handleHeroImageError}
@@ -532,7 +569,7 @@ function DiscoveryPage() {
               if (!image || !image.complete) return;
 
               if (image.naturalWidth > 0) {
-                setHeroImageLoaded(true);
+                showHeroImage(image);
               } else {
                 handleHeroImageError();
               }
@@ -764,7 +801,11 @@ function DiscoveryPage() {
         )}
 
         {!photosOnly && (
-        <section className="discovery-results-heading">
+        <section
+          className={`discovery-results-heading ${
+            useCleanStudioHero ? "discovery-results-heading-studio" : ""
+          }`}
+        >
           <div className="discovery-results-title">
             <span className="discovery-section-eyebrow">
               {isActorPage
@@ -904,6 +945,7 @@ function DiscoveryPage() {
       {isStudioPage && bannerEditorOpen && studio.data && (
         <StudioBannerEditor
           studio={studio.data}
+          frameWidth={bannerFrameWidth}
           onClose={() => setBannerEditorOpen(false)}
           onSaved={(data) => {
             setStudio({ id, data });
