@@ -344,6 +344,16 @@
   list-style: none;
 }
 
+/* Videos are wide, not poster-shaped. */
+.favorites-grid.is-videos {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(200px, 18vw, 270px), 1fr));
+}
+
+.favorites-grid.is-videos .favorites-card-poster,
+.favorites-grid.is-videos .favorites-skeleton {
+  aspect-ratio: 16 / 9;
+}
+
 .favorites-item {
   position: relative;
   min-width: 0;
@@ -662,6 +672,10 @@
   .favorites-grid {
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     gap: 26px 14px;
+  }
+
+  .favorites-grid.is-videos {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 }
 

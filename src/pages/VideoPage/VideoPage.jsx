@@ -1446,7 +1446,14 @@ function VideoPage() {
         <VideoDetailsDialog
           video={metadata}
           onClose={() => setVideoDialog(null)}
-          onSaved={setVideoMetadata}
+          // The save answers in another shape, so the video is read again.
+          onSaved={() =>
+            getVideoMetadata(mediaItemId)
+              .then(setVideoMetadata)
+              .catch(() =>
+                setPlayError("Saved. Refresh the page to see the change."),
+              )
+          }
         />
       )}
 
