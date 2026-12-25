@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Folder imports run in the background, with progress in the banner dialog and the Tasks menu.
 - The search bar suggests studios, showing their thumbnails, and opens the studio's page.
 - The full search results have a Studios section.
 - Thumbnail tab in the banner dialog, to upload the picture search shows for a studio.

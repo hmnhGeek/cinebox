@@ -9,6 +9,11 @@ import studioBannerApi from "../../service/studioBannerApi";
 import cineToast from "../CineToast/CineToast";
 import FolderBrowser from "../FolderBrowser/FolderBrowser";
 import PositionPreview from "./PositionPreview";
+import useStudioImports, {
+  announceImport,
+  describeImport,
+  isImporting,
+} from "./useStudioImports";
 import { DEFAULT_POSITION, roundPosition, samePosition } from "./position";
 
 /**
@@ -47,6 +52,18 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
     };
     // `version` reloads the list after another folder is chosen.
   }, [id, active, hasPictures, version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When an import ends, the new pictures are listed and the page picks again.
+  const imports = useStudioImports((job) => {
+    if (job.studioId !== id) return;
+    setVersion((value) => value + 1);
+    studioBannerApi
+      .getStudio(id)
+      .then(onChanged)
+      .catch((err) => setError(err.message));
+  });
+  const job = imports.jobs.find((each) => each.studioId === id);
+  const importing = isImporting(job);
 
   const picture = hasPictures ? pictures?.[index] : null;
   const known = picture ? stored[picture] : null;
@@ -100,15 +117,7 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
     setChoosing(true);
     setError("");
     try {
-      const updated = await studioBannerApi.useFolder(id, folder);
-      setPictures(null);
-      setStored({});
-      setDrafts({});
-      setVersion((value) => value + 1);
-      onChanged(updated);
-      cineToast.success("Encrypted copies saved. Your folder is unchanged.", {
-        title: studio.name,
-      });
+      announceImport(await studioBannerApi.useFolder(id, folder));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -173,11 +182,13 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
         <div className="studio-editor-preview studio-editor-preview-empty">
           <span className="studio-editor-placeholder" role="status">
             <FolderOpen size={28} strokeWidth={1.4} aria-hidden="true" />
-            {!hasPictures
-              ? "No pictures imported yet"
-              : pictures?.length === 0
-                ? "The imported pictures are not available right now"
-                : "Loading pictures…"}
+            {importing
+              ? "Pictures appear here when the import ends"
+              : !hasPictures
+                ? "No pictures imported yet"
+                : pictures?.length === 0
+                  ? "The imported pictures are not available right now"
+                  : "Loading pictures…"}
           </span>
         </div>
       )}
@@ -225,11 +236,38 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
         </button>
       )}
 
+      {job && (
+        <div className="studio-editor-import">
+          <div className="studio-editor-import-row">
+            <span role="status">{describeImport(job)}</span>
+            {importing && (
+              <button
+                type="button"
+                onClick={() => imports.dismiss(id)}
+                aria-label="Stop the import"
+              >
+                Stop
+              </button>
+            )}
+          </div>
+          {importing && (
+            <>
+              <progress
+                max={job.total}
+                value={job.done}
+                aria-label="Import progress"
+              />
+              <small>You can close this window; the import carries on.</small>
+            </>
+          )}
+        </div>
+      )}
+
       <button
         type="button"
         className="studio-editor-choose"
         onClick={() => setBrowsing(true)}
-        disabled={choosing}
+        disabled={choosing || importing}
       >
         <FolderOpen size={15} strokeWidth={1.6} aria-hidden="true" />
         {hasPictures ? "Import more pictures" : "Import from folder"}
@@ -253,6 +291,7 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
       />
     ),
     browsing,
+    importing,
     save,
     canSave: Boolean(picture) && (!folderChosen || changed.length > 0),
     submitLabel:

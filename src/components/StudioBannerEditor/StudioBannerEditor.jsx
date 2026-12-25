@@ -158,6 +158,7 @@ function StudioBannerEditor({
     ? studio.thumbnailUrl &&
       !thumbnail && { label: "Remove thumbnail", onClick: removeThumbnail }
     : (studio.imageUrl || studio.hasPictures) &&
+      !folder.importing &&
       !file && { label: "Remove all banners", onClick: removeAll };
 
   return (

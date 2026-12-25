@@ -60,8 +60,9 @@ const studioBannerApi = {
     return toStudio(await fetch(`${studioUrl(studioId)}${query}`, { signal }));
   },
 
+  /** Starts the import and returns at once with how far it has got. */
   async useFolder(studioId, folder) {
-    return toStudio(
+    return toData(
       await fetch(`${studioUrl(studioId)}/banner/folder`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -88,6 +89,19 @@ const studioBannerApi = {
     return toStudio(
       await fetch(`${studioUrl(studioId)}/banner/folder`, { method: "DELETE" }),
     );
+  },
+
+  async getImports() {
+    return toData(await fetch(`${API_BASE_URL}/api/v1/studio-imports`));
+  },
+
+  /** Stops a running import, or clears a finished one from the list. */
+  async dismissImport(studioId) {
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/studio-imports/${encodeURIComponent(studioId)}`,
+      { method: "DELETE" },
+    );
+    if (!response.ok) await toData(response);
   },
 
   async getPictures(studioId) {

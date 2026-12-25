@@ -201,6 +201,26 @@ function DiscoveryPage() {
     return () => controller.abort();
   }, [isStudioPage, id]);
 
+  // A folder import that ends while this studio is open shows on the page.
+  useEffect(() => {
+    if (!isStudioPage || !id) return;
+
+    const onImported = (event) => {
+      if (event.detail.studioId !== id) return;
+      studioBannerApi
+        .getStudio(id)
+        .then((data) => {
+          setStudio({ id, data });
+          setFailedHeroUrl(null);
+        })
+        .catch((err) => console.warn("Unable to reload the studio.", err));
+    };
+
+    window.addEventListener("cinebox:studio-imported", onImported);
+    return () =>
+      window.removeEventListener("cinebox:studio-imported", onImported);
+  }, [isStudioPage, id]);
+
   useEffect(() => {
     setFailedHeroUrl(null);
     setHeroImageLoaded(false);
