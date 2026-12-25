@@ -10,30 +10,12 @@ const ARROWS = {
 
 const clamp = (value) => Math.min(100, Math.max(0, value));
 
-/**
- * The banner's shape on this screen for a picture of the given shape. Follows
- * the hero rules in DiscoveryPage.css.
- */
-function bannerFrameRatio(pictureRatio, width) {
-  if (!width) return 24 / 11;
-
-  const screen = window.innerWidth;
-  if (pictureRatio > 1) {
-    return Math.max(pictureRatio, width / (window.innerHeight * 0.8));
-  }
-
-  const [min, share, max] =
-    screen <= 700
-      ? [230, 0.66, 410]
-      : screen <= 900
-        ? [390, 0.54, 500]
-        : [400, 0.46, 620];
-  return width / Math.min(max, Math.max(min, screen * share));
-}
+/** The banner's shape on every screen; see the hero rules in DiscoveryPage.css. */
+const bannerFrameRatio = (pictureRatio) => Math.max(pictureRatio, 2.5);
 
 /** A banner preview that is dragged, or moved with the arrow keys. */
-function PositionPreview({ src, position, onChange, frameWidth, disabled }) {
-  const [pictureRatio, setPictureRatio] = useState(24 / 11);
+function PositionPreview({ src, position, onChange, disabled }) {
+  const [pictureRatio, setPictureRatio] = useState(2.5);
   const [broken, setBroken] = useState(false);
   const dragRef = useRef(null);
 
@@ -92,7 +74,7 @@ function PositionPreview({ src, position, onChange, frameWidth, disabled }) {
   return (
     <div
       className="studio-editor-preview studio-editor-preview-movable"
-      style={{ aspectRatio: bannerFrameRatio(pictureRatio, frameWidth) }}
+      style={{ aspectRatio: bannerFrameRatio(pictureRatio) }}
       role="group"
       tabIndex={disabled ? -1 : 0}
       aria-label="Banner position. Drag the picture or use the arrow keys."

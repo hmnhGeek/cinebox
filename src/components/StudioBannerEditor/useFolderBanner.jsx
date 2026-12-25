@@ -21,7 +21,7 @@ import { DEFAULT_POSITION, roundPosition, samePosition } from "./position";
  * pictures and set where each one sits. `body` goes in the dialog, `browser`
  * beside it, and `save` is what the dialog's button does.
  */
-function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
+function useFolderBanner({ studio, active, onChanged, onSaved }) {
   const [pictures, setPictures] = useState(null);
   const [index, setIndex] = useState(0);
   const [error, setError] = useState("");
@@ -175,7 +175,6 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
             onChange={(position) =>
               setDrafts((all) => ({ ...all, [picture]: position }))
             }
-            frameWidth={frameWidth}
           />
         </div>
       ) : (

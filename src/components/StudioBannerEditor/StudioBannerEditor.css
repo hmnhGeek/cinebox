@@ -4,7 +4,7 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 24 / 11;
+  aspect-ratio: 5 / 2;
   padding: 0;
   overflow: hidden;
   isolation: isolate;
@@ -115,7 +115,7 @@
 }
 
 .studio-editor-preview-empty {
-  aspect-ratio: 24 / 11;
+  aspect-ratio: 5 / 2;
 }
 
 div.studio-editor-preview-empty {

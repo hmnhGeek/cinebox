@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
@@ -141,11 +141,8 @@ function DiscoveryPage() {
   // The studio's own banner, when one has been uploaded.
   const [studio, setStudio] = useState({ id: null, data: null });
   const [bannerEditorOpen, setBannerEditorOpen] = useState(false);
-  // The hero's width when the banner editor opened, for its preview.
-  const [bannerFrameWidth, setBannerFrameWidth] = useState(0);
   // The loaded hero picture's width over its height.
   const [heroShape, setHeroShape] = useState({ src: null, ratio: 0 });
-  const heroRef = useRef(null);
 
   const profileImageUrl = useMemo(
     () => resolveApiUrl(actorProfile?.profileImageUrl),
@@ -356,10 +353,10 @@ function DiscoveryPage() {
     setBiographyExpanded(false);
   }, [type, id, profileImageUrl]);
 
-  // A landscape studio banner gives the hero its own shape.
+  // A studio banner is never narrower than 2.5 : 1, whatever the screen.
   const studioBannerRatio =
-    useCleanStudioHero && heroShape.src === heroSrc && heroShape.ratio > 1
-      ? heroShape.ratio
+    useCleanStudioHero && heroShape.src === heroSrc
+      ? Math.max(heroShape.ratio, 2.5)
       : null;
 
   const showHeroImage = (image) => {
@@ -547,7 +544,6 @@ function DiscoveryPage() {
               type="button"
               className="discovery-studio-banner-button"
               onClick={() => {
-                setBannerFrameWidth(heroRef.current?.clientWidth ?? 0);
                 setBannerEditorOpen(true);
               }}
             >
@@ -559,14 +555,11 @@ function DiscoveryPage() {
       )}
 
       <section
-        ref={heroRef}
         className={`discovery-hero ${
           heroImageLoaded ? "hero-ready" : "hero-loading"
         } ${useCleanActorHero ? "discovery-hero-actor" : ""} ${
           hasActorProfileContent ? "discovery-hero-actor-page" : ""
-        } ${useCleanStudioHero ? "discovery-hero-studio" : ""} ${
-          studioBannerRatio ? "discovery-hero-studio-wide" : ""
-        }`}
+        } ${useCleanStudioHero ? "discovery-hero-studio" : ""}`}
         style={
           studioBannerRatio
             ? { "--studio-banner-ratio": studioBannerRatio }
@@ -974,7 +967,6 @@ function DiscoveryPage() {
       {isStudioPage && bannerEditorOpen && studio.data && (
         <StudioBannerEditor
           studio={studio.data}
-          frameWidth={bannerFrameWidth}
           onClose={() => setBannerEditorOpen(false)}
           onChanged={(data) => {
             setStudio({ id, data });

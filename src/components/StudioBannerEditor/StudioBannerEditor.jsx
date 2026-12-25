@@ -13,16 +13,9 @@ const MAX_BYTES = 15 * 1024 * 1024;
 
 /**
  * Dialog for a studio's banner: one uploaded picture, or a folder whose
- * pictures take turns. `frameWidth` is the banner's width on this screen, so
- * that the preview shows what the page will.
+ * pictures take turns.
  */
-function StudioBannerEditor({
-  studio,
-  frameWidth,
-  onClose,
-  onChanged,
-  onSaved,
-}) {
+function StudioBannerEditor({ studio, onClose, onChanged, onSaved }) {
   const [source, setSource] = useState(
     studio.folderChosen ? "folder" : "image",
   );
@@ -42,7 +35,6 @@ function StudioBannerEditor({
   const folder = useFolderBanner({
     studio,
     active: source === "folder",
-    frameWidth,
     onChanged,
     onSaved,
   });
@@ -169,7 +161,7 @@ function StudioBannerEditor({
         note={
           forThumbnail
             ? `${studio.name}. Shown in search as a circle; a square picture works best.`
-            : `${studio.name}. Landscape pictures keep their own shape; about 2400 × 1100 works best.`
+            : `${studio.name}. It looks the same on every screen; about 2400 × 960 works best.`
         }
         submitLabel={
           forThumbnail
@@ -286,7 +278,6 @@ function StudioBannerEditor({
                 src={shown}
                 position={position}
                 onChange={setPosition}
-                frameWidth={frameWidth}
               />
             ) : (
               <button

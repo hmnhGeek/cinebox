@@ -1960,6 +1960,15 @@
   mask-image: none;
 }
 
+/*
+ * One shape on every screen, so a phone shows exactly what a desktop does.
+ * A picture wider than this keeps its own. Mirrored in PositionPreview.
+ */
+.discovery-hero.discovery-hero-studio {
+  height: auto;
+  aspect-ratio: var(--studio-banner-ratio, 2.5);
+}
+
 .discovery-hero-studio .discovery-hero-image {
   transform: none;
 }
@@ -2004,26 +2013,11 @@
 }
 
 @media (max-width: 700px) {
-  /* With no text to fit, the hero shortens so less of the picture is cropped. */
-  .discovery-hero.discovery-hero-studio {
-    height: clamp(230px, 66vw, 410px);
-  }
-
   .discovery-studio-back {
     top: 14px;
     min-height: 40px;
     left: 16px;
   }
-}
-
-/*
- * A landscape banner keeps its own shape, so the whole picture shows until it
- * would be taller than most of the window. Mirrored in StudioBannerEditor.
- */
-.discovery-hero.discovery-hero-studio-wide {
-  height: auto;
-  aspect-ratio: var(--studio-banner-ratio);
-  max-height: 80vh;
 }
 
 /* Under an uploaded banner, which ends in a hard edge: room above the heading. */
