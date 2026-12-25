@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- "Show as backdrop" switch for each folder picture, to leave one out.
 - "Remove all banners" clears a studio's uploaded picture and its folder together, shown in red as it removes something.
 - The studio banner dialog has a Folder source: choose a folder, step through its pictures and position each one. A different picture shows on each reload.
 

@@ -200,6 +200,70 @@ div.studio-editor-preview-empty {
   margin-top: 1px;
 }
 
+.studio-editor-excluded img {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.studio-editor-include {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 13px;
+  color: #f0eee8;
+  text-align: left;
+  background: #171715;
+  border: 1px solid #292722;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-editor-include small {
+  display: block;
+  margin-top: 3px;
+  color: #a6a197;
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+
+.studio-editor-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 22px;
+  background: #35332e;
+  border-radius: 999px;
+  transition: background 180ms ease;
+}
+
+.studio-editor-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  content: "";
+  background: #c5c0b6;
+  border-radius: 50%;
+  transition: transform 180ms ease;
+}
+
+.studio-editor-include[aria-checked="true"] .studio-editor-switch {
+  background: #d3b98b;
+}
+
+.studio-editor-include[aria-checked="true"] .studio-editor-switch::after {
+  background: #17140e;
+  transform: translateX(16px);
+}
+
+.studio-editor-include:focus-visible,
 .studio-editor-preview:focus-visible,
 .studio-editor-sources button:focus-visible,
 .studio-editor-pager button:focus-visible,
@@ -210,6 +274,8 @@ div.studio-editor-preview-empty {
 
 @media (prefers-reduced-motion: reduce) {
   .studio-editor-preview,
+  .studio-editor-switch,
+  .studio-editor-switch::after,
   .studio-editor-choose {
     transition: none;
   }

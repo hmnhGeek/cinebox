@@ -82,10 +82,20 @@ const studioBannerApi = {
   pictureUrl: pictureAddress,
 
   async getPicturePosition(studioId, pictureId) {
-    const { x, y } = await toData(
+    const { x, y, excluded } = await toData(
       await fetch(`${pictureAddress(studioId, pictureId)}/position`),
     );
-    return { x: x ?? 50, y: y ?? 45 };
+    return { x: x ?? 50, y: y ?? 45, excluded };
+  },
+
+  async excludePicture(studioId, pictureId, excluded) {
+    const query = new URLSearchParams({ excluded });
+
+    return toData(
+      await fetch(`${pictureAddress(studioId, pictureId)}/excluded?${query}`, {
+        method: "PUT",
+      }),
+    );
   },
 
   async repositionPicture(studioId, pictureId, { x, y }) {

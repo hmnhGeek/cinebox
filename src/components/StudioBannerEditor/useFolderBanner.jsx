@@ -76,6 +76,25 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
   const step = (by) =>
     setIndex((value) => (value + by + pictures.length) % pictures.length);
 
+  const toggleIncluded = async () => {
+    const excluded = !known.excluded;
+    setChoosing(true);
+    setError("");
+    try {
+      await studioBannerApi.excludePicture(id, picture, excluded);
+      setStored((all) => ({
+        ...all,
+        [picture]: { ...all[picture], excluded },
+      }));
+      // The page behind picks again, so a left-out picture does not stay up.
+      onChanged(await studioBannerApi.getStudio(id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setChoosing(false);
+    }
+  };
+
   const chooseFolder = async (folder) => {
     setBrowsing(false);
     setChoosing(true);
@@ -106,6 +125,12 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
       { title: studio.name },
     );
 
+    // A left-out picture is not put on the page.
+    if (stored[picture].excluded) {
+      onSaved(studio);
+      return;
+    }
+
     // Show the picture being looked at, so the result can be seen.
     const position = roundPosition(drafts[picture] ?? stored[picture]);
     onSaved({
@@ -127,15 +152,17 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
       )}
 
       {picture && known ? (
-        <PositionPreview
-          key={picture}
-          src={studioBannerApi.pictureUrl(id, picture)}
-          position={drafts[picture] ?? known}
-          onChange={(position) =>
-            setDrafts((all) => ({ ...all, [picture]: position }))
-          }
-          frameWidth={frameWidth}
-        />
+        <div className={known.excluded ? "studio-editor-excluded" : undefined}>
+          <PositionPreview
+            key={picture}
+            src={studioBannerApi.pictureUrl(id, picture)}
+            position={drafts[picture] ?? known}
+            onChange={(position) =>
+              setDrafts((all) => ({ ...all, [picture]: position }))
+            }
+            frameWidth={frameWidth}
+          />
+        </div>
       ) : (
         <div className="studio-editor-preview studio-editor-preview-empty">
           <span className="studio-editor-placeholder" role="status">
@@ -169,6 +196,27 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
             <ChevronRight size={18} aria-hidden="true" />
           </button>
         </div>
+      )}
+
+      {picture && known && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!known.excluded}
+          className="studio-editor-include"
+          onClick={toggleIncluded}
+          disabled={choosing}
+        >
+          <span>
+            Show as backdrop
+            <small>
+              {known.excluded
+                ? "This picture is left out. Your file is kept."
+                : "This picture takes its turn on the page."}
+            </small>
+          </span>
+          <span className="studio-editor-switch" aria-hidden="true" />
+        </button>
       )}
 
       <button
