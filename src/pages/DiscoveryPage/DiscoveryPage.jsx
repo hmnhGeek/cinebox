@@ -180,9 +180,18 @@ function DiscoveryPage() {
 
     const controller = new AbortController();
 
+    // Remembered for this tab, so a reload shows another folder picture.
+    const lastKey = `cinebox-banner-${id}`;
+
     studioBannerApi
-      .getStudio(id, { signal: controller.signal })
-      .then((data) => setStudio({ id, data }))
+      .getStudio(id, {
+        signal: controller.signal,
+        after: sessionStorage.getItem(lastKey),
+      })
+      .then((data) => {
+        if (data.pictureId) sessionStorage.setItem(lastKey, data.pictureId);
+        setStudio({ id, data });
+      })
       .catch((err) => {
         if (err.name === "AbortError") return;
         console.warn("Unable to load the studio.", err);
@@ -947,6 +956,10 @@ function DiscoveryPage() {
           studio={studio.data}
           frameWidth={bannerFrameWidth}
           onClose={() => setBannerEditorOpen(false)}
+          onChanged={(data) => {
+            setStudio({ id, data });
+            setFailedHeroUrl(null);
+          }}
           onSaved={(data) => {
             setStudio({ id, data });
             setFailedHeroUrl(null);

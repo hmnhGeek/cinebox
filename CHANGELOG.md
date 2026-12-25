@@ -5,6 +5,12 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- The studio banner dialog has a Folder source: choose a folder, step through its pictures and position each one. A different picture shows on each reload.
+
+### Changed
+- The studio banner dialog follows the other CineBox dialogs: only its content scrolls.
+
+### Added
 - Studio banners can be repositioned by dragging the preview or with the arrow keys. The picture itself is not changed.
 
 ### Changed

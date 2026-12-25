@@ -25,17 +25,77 @@ async function toStudio(response) {
     );
   }
 
+  const stamped = (path) =>
+    path ? `${API_BASE_URL}${path}?v=${Date.now()}` : null;
+
   return {
     ...data,
-    bannerUrl: data.bannerUrl
-      ? `${API_BASE_URL}${data.bannerUrl}?v=${Date.now()}`
-      : null,
+    bannerUrl: stamped(data.bannerUrl),
+    imageUrl: stamped(data.imageUrl),
   };
 }
 
+const pictureAddress = (studioId, pictureId) =>
+  `${studioUrl(studioId)}/banner/pictures/${encodeURIComponent(pictureId)}`;
+
+async function toData(response) {
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new StudioBannerError(
+      data?.detail || data?.message || `The request failed (${response.status}).`,
+      response.status,
+    );
+  }
+
+  return data;
+}
+
 const studioBannerApi = {
-  async getStudio(studioId, { signal } = {}) {
-    return toStudio(await fetch(studioUrl(studioId), { signal }));
+  /** `after` is the folder picture shown last, which is not picked again. */
+  async getStudio(studioId, { signal, after } = {}) {
+    const query = after ? `?${new URLSearchParams({ after })}` : "";
+
+    return toStudio(await fetch(`${studioUrl(studioId)}${query}`, { signal }));
+  },
+
+  async useFolder(studioId, folder) {
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/banner/folder`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder }),
+      }),
+    );
+  },
+
+  async stopUsingFolder(studioId) {
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/banner/folder`, { method: "DELETE" }),
+    );
+  },
+
+  async getPictures(studioId) {
+    return toData(await fetch(`${studioUrl(studioId)}/banner/pictures`));
+  },
+
+  pictureUrl: pictureAddress,
+
+  async getPicturePosition(studioId, pictureId) {
+    const { x, y } = await toData(
+      await fetch(`${pictureAddress(studioId, pictureId)}/position`),
+    );
+    return { x: x ?? 50, y: y ?? 45 };
+  },
+
+  async repositionPicture(studioId, pictureId, { x, y }) {
+    const query = new URLSearchParams({ positionX: x, positionY: y });
+
+    return toData(
+      await fetch(`${pictureAddress(studioId, pictureId)}/position?${query}`, {
+        method: "PUT",
+      }),
+    );
   },
 
   async uploadBanner(studioId, file, position) {
