@@ -97,13 +97,20 @@ function StudioBannerEditor({
     done(updated, "Banner saved.");
   };
 
-  const removeImage = async () => {
+  // The uploaded picture and the folder both go. Files in the folder stay.
+  const removeAll = async () => {
     if (!confirmingRemove) {
       setConfirmingRemove(true);
       return;
     }
-    const updated = await studioBannerApi.removeBanner(studio.id);
-    done(updated, "Banner removed.");
+    let updated = studio;
+    if (studio.folderChosen) {
+      updated = await studioBannerApi.stopUsingFolder(studio.id);
+    }
+    if (studio.imageUrl) {
+      updated = await studioBannerApi.removeBanner(studio.id);
+    }
+    done(updated, "Banners removed. The default artwork is back.");
   };
 
   const single = source === "image";
@@ -117,10 +124,12 @@ function StudioBannerEditor({
         submitLabel={single ? "Save banner" : folder.submitLabel}
         submitDisabled={single ? !canSave : !folder.canSave}
         extra={
-          single && studio.imageUrl && !file
+          (studio.imageUrl || studio.folderChosen) && !file
             ? {
-                label: confirmingRemove ? "Confirm removal" : "Remove banner",
-                onClick: removeImage,
+                label: confirmingRemove
+                  ? "Confirm removal"
+                  : "Remove all banners",
+                onClick: removeAll,
               }
             : undefined
         }
