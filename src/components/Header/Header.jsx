@@ -560,15 +560,20 @@ function Header() {
                       type="button"
                       role="option"
                       aria-selected={activeIndex === activeStudioIndex}
-                      className={`search-suggestion search-photo-suggestion ${
+                      className={`search-suggestion search-actor-suggestion ${
                         activeIndex === activeStudioIndex ? "is-highlighted" : ""
                       }`}
                       key={`studio-${studio.id}`}
                       onMouseEnter={() => setActiveIndex(activeStudioIndex)}
                       onClick={() => openStudio(studio)}
                     >
-                      <div className="search-suggestion-thumbnail search-photo-thumbnail">
-                        <Clapperboard size={18} strokeWidth={1.5} aria-hidden="true" />
+                      <div className="search-actor-avatar">
+                        <Clapperboard
+                          className="search-actor-avatar-fallback"
+                          size={20}
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
                         {studio.imageUrl && (
                           <img
                             src={getImageUrl(studio.imageUrl)}

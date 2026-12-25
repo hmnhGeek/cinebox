@@ -10,6 +10,7 @@ import {
 import VideoGrid from "../../components/videoGrid/VideoGrid";
 import {
   getSearchResults,
+  getSearchStudios,
   getSearchSuggestions,
 } from "../../service/searchApis";
 import { followPhotoSearch, photoHitItems } from "../../service/photoSearch";
@@ -58,6 +59,39 @@ function ActorCard({ actor, onClick }) {
   );
 }
 
+function StudioCard({ studio, onClick }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
+  return (
+    <button
+      type="button"
+      className="search-actor-card"
+      onClick={onClick}
+      aria-label={`View ${studio.name} movies`}
+    >
+      <span className="search-actor-portrait">
+        {studio.imageUrl && !imageFailed ? (
+          <img
+            src={getImageUrl(studio.imageUrl)}
+            alt=""
+            loading="lazy"
+            style={{
+              objectPosition: `${studio.imagePositionX ?? 50}% ${studio.imagePositionY ?? 45}%`,
+            }}
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <span className="search-actor-placeholder">
+            <Clapperboard size={24} strokeWidth={1.4} />
+          </span>
+        )}
+      </span>
+
+      <span className="search-actor-name">{studio.name}</span>
+    </button>
+  );
+}
+
 function PhotoCard({ item, onClick }) {
   const [failed, setFailed] = useState(false);
 
@@ -96,6 +130,8 @@ function SearchResultsPage() {
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
   const [actors, setActors] = useState([]);
+  // Kept with its query, so an earlier search's studios are never shown.
+  const [studioResult, setStudioResult] = useState({ query: "", items: [] });
   const [photos, setPhotos] = useState({
     query: "",
     items: [],
@@ -189,6 +225,25 @@ function SearchResultsPage() {
     };
   }, [query]);
 
+  useEffect(() => {
+    if (query.length < 2) return undefined;
+
+    let cancelled = false;
+
+    getSearchStudios(query)
+      .catch((err) => {
+        console.error("Failed to load matching studios:", err);
+        return [];
+      })
+      .then((items) => {
+        if (!cancelled) setStudioResult({ query, items });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
   // Photos load on their own; if that fails, the movie results are unaffected.
   useEffect(() => {
     if (query.length < 2) return undefined;
@@ -208,6 +263,10 @@ function SearchResultsPage() {
   const hasPhotos = photoItems.length > 0;
   const readingPhotos = !photosLoading && query.length >= 2 && photos.reading;
 
+  const studiosLoading = query.length >= 2 && studioResult.query !== query;
+  const studios = studiosLoading ? [] : studioResult.items;
+  const hasStudios = studios.length > 0;
+
   const videos = data?.content || [];
   const totalVideoResults = data?.totalElements ?? videos.length;
   const hasVideos = videos.length > 0;
@@ -218,11 +277,13 @@ function SearchResultsPage() {
   const showEmptyState =
     !loading &&
     !actorsLoading &&
+    !studiosLoading &&
     !photosLoading &&
     !readingPhotos &&
     !error &&
     !hasVideos &&
     !hasActors &&
+    !hasStudios &&
     !hasPhotos &&
     query.length >= 2;
 
@@ -247,6 +308,13 @@ function SearchResultsPage() {
                 {" "}
                 <span>·</span> {actors.length}{" "}
                 {actors.length === 1 ? "person" : "people"}
+              </>
+            )}
+            {hasStudios && (
+              <>
+                {" "}
+                <span>·</span> {studios.length}{" "}
+                {studios.length === 1 ? "studio" : "studios"}
               </>
             )}
             {!photosLoading && hasPhotos && (
@@ -302,6 +370,33 @@ function SearchResultsPage() {
                   ))}
                 </div>
               )}
+            </section>
+          )}
+
+          {hasStudios && (
+            <section
+              className="search-people-section"
+              aria-labelledby="search-studios-title"
+            >
+              <div className="search-section-heading">
+                <Clapperboard size={16} strokeWidth={1.6} />
+                <h2 id="search-studios-title">Studios</h2>
+                <span className="search-section-count">{studios.length}</span>
+              </div>
+
+              <div className="search-actors-row">
+                {studios.map((studio) => (
+                  <StudioCard
+                    key={studio.id}
+                    studio={studio}
+                    onClick={() =>
+                      navigate(
+                        `/discover/studios/${encodeURIComponent(studio.id)}`,
+                      )
+                    }
+                  />
+                ))}
+              </div>
             </section>
           )}
 

@@ -31,3 +31,7 @@ export function getSearchResults(query, page = 0, size = 24) {
     size: String(size),
   });
 }
+
+export function getSearchStudios(query) {
+  return fetchSearchData("studios", { q: query });
+}

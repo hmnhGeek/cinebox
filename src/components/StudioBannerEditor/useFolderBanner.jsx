@@ -95,6 +95,28 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
     }
   };
 
+  const toggleThumbnail = async () => {
+    const chosen = !known.thumbnail;
+    setChoosing(true);
+    setError("");
+    try {
+      await studioBannerApi.useAsThumbnail(id, picture, chosen);
+      // Only one picture can be the thumbnail.
+      setStored((all) =>
+        Object.fromEntries(
+          Object.entries(all).map(([key, position]) => [
+            key,
+            { ...position, thumbnail: key === picture && chosen },
+          ]),
+        ),
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setChoosing(false);
+    }
+  };
+
   const chooseFolder = async (folder) => {
     setBrowsing(false);
     setChoosing(true);
@@ -213,6 +235,27 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
               {known.excluded
                 ? "This picture is left out. Your file is kept."
                 : "This picture takes its turn on the page."}
+            </small>
+          </span>
+          <span className="studio-editor-switch" aria-hidden="true" />
+        </button>
+      )}
+
+      {picture && known && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={known.thumbnail}
+          className="studio-editor-include"
+          onClick={toggleThumbnail}
+          disabled={choosing}
+        >
+          <span>
+            Use as search thumbnail
+            <small>
+              {known.thumbnail
+                ? "Search shows this picture for the studio."
+                : "Without a choice, search shows the first picture by name."}
             </small>
           </span>
           <span className="studio-editor-switch" aria-hidden="true" />
