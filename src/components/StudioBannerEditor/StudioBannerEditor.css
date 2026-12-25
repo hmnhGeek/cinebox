@@ -81,7 +81,7 @@
 
 .studio-editor-sources {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   margin-bottom: 14px;
   padding: 4px;
@@ -92,6 +92,8 @@
 
 .studio-editor-sources button {
   min-height: 40px;
+  padding: 0 2px;
+  white-space: nowrap;
   color: #a6a197;
   background: transparent;
   border: 1px solid transparent;
@@ -198,6 +200,39 @@ div.studio-editor-preview-empty {
 .studio-editor-error svg {
   flex-shrink: 0;
   margin-top: 1px;
+}
+
+.studio-editor-thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+  margin: 6px auto 4px;
+  padding: 0;
+  overflow: hidden;
+  color: #b8a47e;
+  background: #292722;
+  border: 1px solid #413b2e;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 180ms ease;
+}
+
+.studio-editor-thumbnail:hover {
+  border-color: #b39a6d;
+}
+
+.studio-editor-thumbnail:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: 3px;
+}
+
+.studio-editor-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .studio-editor-excluded img {

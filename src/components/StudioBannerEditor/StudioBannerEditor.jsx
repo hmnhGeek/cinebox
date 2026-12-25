@@ -35,6 +35,8 @@ function StudioBannerEditor({
   const [preview, setPreview] = useState(null);
   const [fileError, setFileError] = useState("");
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [thumbnail, setThumbnail] = useState(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState(null);
   const inputRef = useRef(null);
   const folder = useFolderBanner({
     studio,
@@ -45,6 +47,10 @@ function StudioBannerEditor({
   });
 
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+  useEffect(
+    () => () => thumbnailPreview && URL.revokeObjectURL(thumbnailPreview),
+    [thumbnailPreview],
+  );
 
   const chooseFile = (event) => {
     const chosen = event.target.files?.[0];
@@ -61,6 +67,11 @@ function StudioBannerEditor({
     }
 
     setFileError("");
+    if (source === "thumbnail") {
+      setThumbnail(chosen);
+      setThumbnailPreview(URL.createObjectURL(chosen));
+      return;
+    }
     setFile(chosen);
     setPosition(DEFAULT_POSITION);
     setPreview(URL.createObjectURL(chosen));
@@ -113,52 +124,133 @@ function StudioBannerEditor({
     done(updated, "Banners removed. The default artwork is back.");
   };
 
+  const saveThumbnail = async () =>
+    done(
+      await studioBannerApi.uploadThumbnail(studio.id, thumbnail),
+      "Thumbnail saved.",
+    );
+
+  const removeThumbnail = async () => {
+    if (!confirmingRemove) {
+      setConfirmingRemove(true);
+      return;
+    }
+    done(
+      await studioBannerApi.removeThumbnail(studio.id),
+      "Thumbnail removed.",
+    );
+  };
+
   const single = source === "image";
+  const forThumbnail = source === "thumbnail";
+  const shownThumbnail = thumbnailPreview || studio.thumbnailUrl;
+
+  // Each tab removes its own thing; a picture waiting to be saved hides it.
+  const removal = forThumbnail
+    ? studio.thumbnailUrl &&
+      !thumbnail && { label: "Remove thumbnail", onClick: removeThumbnail }
+    : (studio.imageUrl || studio.folderChosen) &&
+      !file && { label: "Remove all banners", onClick: removeAll };
 
   return (
     <>
       <CineDialog
         icon={Images}
         title="Studio banner"
-        note={`${studio.name}. Landscape pictures keep their own shape; about 2400 × 1100 works best.`}
-        submitLabel={single ? "Save banner" : folder.submitLabel}
-        submitDisabled={single ? !canSave : !folder.canSave}
+        note={
+          forThumbnail
+            ? `${studio.name}. Shown in search as a circle; a square picture works best.`
+            : `${studio.name}. Landscape pictures keep their own shape; about 2400 × 1100 works best.`
+        }
+        submitLabel={
+          forThumbnail
+            ? "Save thumbnail"
+            : single
+              ? "Save banner"
+              : folder.submitLabel
+        }
+        submitDisabled={
+          forThumbnail ? !thumbnail : single ? !canSave : !folder.canSave
+        }
         extra={
-          (studio.imageUrl || studio.folderChosen) && !file
+          removal
             ? {
-                label: confirmingRemove
-                  ? "Confirm removal"
-                  : "Remove all banners",
-                onClick: removeAll,
+                label: confirmingRemove ? "Confirm removal" : removal.label,
+                onClick: removal.onClick,
                 tone: confirmingRemove ? "danger-confirm" : "danger",
               }
             : undefined
         }
-        onSubmit={single ? saveImage : folder.save}
+        onSubmit={
+          forThumbnail ? saveThumbnail : single ? saveImage : folder.save
+        }
         // Escape belongs to the folder browser while it is open.
         onClose={folder.browsing ? () => {} : onClose}
       >
         <div
           className="studio-editor-sources"
           role="group"
-          aria-label="Banner source"
+          aria-label="Picture to change"
         >
           {[
             ["image", "Single image"],
             ["folder", "Folder"],
+            ["thumbnail", "Thumbnail"],
           ].map(([value, label]) => (
             <button
               key={value}
               type="button"
               aria-pressed={source === value}
-              onClick={() => setSource(value)}
+              onClick={() => {
+                setSource(value);
+                setFileError("");
+                setConfirmingRemove(false);
+              }}
             >
               {label}
             </button>
           ))}
         </div>
 
-        {!single ? (
+        {forThumbnail ? (
+          <div>
+            {fileError && (
+              <div className="studio-editor-error" role="alert">
+                <AlertCircle size={17} aria-hidden="true" />
+                <span>{fileError}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="studio-editor-thumbnail"
+              onClick={() => inputRef.current?.click()}
+              aria-label={
+                shownThumbnail ? "Change thumbnail" : "Choose thumbnail"
+              }
+            >
+              {shownThumbnail ? (
+                <img src={shownThumbnail} alt="" />
+              ) : (
+                <ImagePlus size={28} strokeWidth={1.4} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="studio-editor-choose"
+              onClick={() => inputRef.current?.click()}
+            >
+              <Upload size={15} strokeWidth={1.6} aria-hidden="true" />
+              {shownThumbnail ? "Change image" : "Choose image"}
+            </button>
+
+            <p className="studio-editor-note">
+              JPEG, PNG, WebP or GIF, up to 15 MB. Your picture is saved
+              encrypted.
+            </p>
+          </div>
+        ) : !single ? (
           <div>{folder.body}</div>
         ) : (
           <div>

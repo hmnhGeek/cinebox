@@ -32,6 +32,7 @@ async function toStudio(response) {
     ...data,
     bannerUrl: stamped(data.bannerUrl),
     imageUrl: stamped(data.imageUrl),
+    thumbnailUrl: stamped(data.thumbnailUrl),
   };
 }
 
@@ -82,10 +83,10 @@ const studioBannerApi = {
   pictureUrl: pictureAddress,
 
   async getPicturePosition(studioId, pictureId) {
-    const { x, y, excluded, thumbnail } = await toData(
+    const { x, y, excluded } = await toData(
       await fetch(`${pictureAddress(studioId, pictureId)}/position`),
     );
-    return { x: x ?? 50, y: y ?? 45, excluded, thumbnail };
+    return { x: x ?? 50, y: y ?? 45, excluded };
   },
 
   async excludePicture(studioId, pictureId, excluded) {
@@ -93,16 +94,6 @@ const studioBannerApi = {
 
     return toData(
       await fetch(`${pictureAddress(studioId, pictureId)}/excluded?${query}`, {
-        method: "PUT",
-      }),
-    );
-  },
-
-  async useAsThumbnail(studioId, pictureId, chosen) {
-    const query = new URLSearchParams({ chosen });
-
-    return toData(
-      await fetch(`${pictureAddress(studioId, pictureId)}/thumbnail?${query}`, {
         method: "PUT",
       }),
     );
@@ -128,6 +119,21 @@ const studioBannerApi = {
 
     return toStudio(
       await fetch(`${studioUrl(studioId)}/banner`, { method: "PUT", body }),
+    );
+  },
+
+  async uploadThumbnail(studioId, file) {
+    const body = new FormData();
+    body.append("file", file);
+
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/thumbnail`, { method: "PUT", body }),
+    );
+  },
+
+  async removeThumbnail(studioId) {
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/thumbnail`, { method: "DELETE" }),
     );
   },
 

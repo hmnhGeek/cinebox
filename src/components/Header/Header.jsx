@@ -579,9 +579,6 @@ function Header() {
                             src={getImageUrl(studio.imageUrl)}
                             alt=""
                             loading="lazy"
-                            style={{
-                              objectPosition: `${studio.imagePositionX ?? 50}% ${studio.imagePositionY ?? 45}%`,
-                            }}
                             onError={(event) => {
                               event.currentTarget.style.display = "none";
                             }}

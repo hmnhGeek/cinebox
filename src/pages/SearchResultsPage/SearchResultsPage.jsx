@@ -75,9 +75,6 @@ function StudioCard({ studio, onClick }) {
             src={getImageUrl(studio.imageUrl)}
             alt=""
             loading="lazy"
-            style={{
-              objectPosition: `${studio.imagePositionX ?? 50}% ${studio.imagePositionY ?? 45}%`,
-            }}
             onError={() => setImageFailed(true)}
           />
         ) : (

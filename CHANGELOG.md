@@ -5,9 +5,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
-- The search bar suggests studios, showing their banners, and opens the studio's page.
+- The search bar suggests studios, showing their thumbnails, and opens the studio's page.
 - The full search results have a Studios section.
-- "Use as search thumbnail" switch for folder pictures.
+- Thumbnail tab in the banner dialog, to upload the picture search shows for a studio.
 - "Show as backdrop" switch for each folder picture, to leave one out.
 - "Remove all banners" clears a studio's uploaded picture and its folder together, shown in red as it removes something.
 - The studio banner dialog has a Folder source: choose a folder, step through its pictures and position each one. A different picture shows on each reload.
