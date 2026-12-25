@@ -9,7 +9,8 @@ const FOCUSABLE =
 /**
  * A modal form in the style of CineBox's other dialogs (Create Collection, studio banner).
  * `onSubmit` may be async; when it throws, its message is shown and what was typed is kept.
- * `extra` is a quieter action on the left of the footer.
+ * `extra` is a quieter action on the left of the footer. Its `tone` may be "danger", or
+ * "danger-confirm" while it waits to be pressed a second time.
  */
 function CineDialog({
   icon: Icon,
@@ -149,7 +150,7 @@ function CineDialog({
           {extra && (
             <button
               type="button"
-              className="cinedialog-extra"
+              className={`cinedialog-extra ${extra.tone ? `cinedialog-extra-${extra.tone}` : ""}`}
               disabled={saving}
               onClick={() => run(extra.onClick)}
             >

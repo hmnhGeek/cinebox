@@ -4,6 +4,25 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Folder imports run in the background, with progress in the banner dialog and the Tasks menu.
+- The search bar suggests studios, showing their thumbnails, and opens the studio's page.
+- The full search results have a Studios section.
+- Thumbnail tab in the banner dialog, to upload the picture search shows for a studio.
+- "Show as backdrop" switch for each folder picture, to leave one out.
+- "Remove all banners" deletes a studio's uploaded picture and imported copies, shown in red as it removes something.
+- The studio banner dialog has a Folder source: import a folder's pictures, step through them and position each one. A different picture shows on each reload.
+
+### Changed
+- The studio banner dialog follows the other CineBox dialogs: only its content scrolls.
+
+### Added
+- Studio banners can be repositioned by dragging the preview or with the arrow keys. The picture itself is not changed.
+
+### Changed
+- A studio banner has the same 2.5 : 1 shape on every screen, so phones show what desktops do. Wider pictures keep their own shape.
+- An uploaded studio banner has no fade or tint, with more space between it and the film list.
+
 ## 2.1.0 - 2026-12-24
 
 Release of CineBox 2.1.0: Videos collections, backup and restore, bulk tagging and a longer profile bio.

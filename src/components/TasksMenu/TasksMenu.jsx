@@ -13,6 +13,11 @@ import { usePreviewTasks } from "../../context/PreviewContext";
 import usePhotoThumbnails, {
   describeJob,
 } from "../PhotoTasks/usePhotoThumbnails";
+import useStudioImports, {
+  describeImport,
+  isImporting,
+} from "../StudioBannerEditor/useStudioImports";
+import cineToast from "../CineToast/CineToast";
 import "./TasksMenu.css";
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -232,6 +237,72 @@ function PhotoJobRow({ job, onStart, onStop }) {
   );
 }
 
+function ImportRow({ job, onDismiss }) {
+  const running = isImporting(job);
+  const percent = job.total > 0 ? Math.round((job.done / job.total) * 100) : 0;
+
+  return (
+    <li className={`tasksmenu-row ${running ? "is-active" : ""}`}>
+      <div className="tasksmenu-row-top">
+        <span className="tasksmenu-row-icon" aria-hidden="true">
+          {running ? (
+            <LoaderCircle size={16} strokeWidth={1.7} className="is-spinning" />
+          ) : job.state === "FAILED" ? (
+            <TriangleAlert size={16} strokeWidth={1.7} />
+          ) : (
+            <Images size={16} strokeWidth={1.6} />
+          )}
+        </span>
+
+        <div className="tasksmenu-row-text">
+          <p className="tasksmenu-row-title">{job.studioName}</p>
+          <p className="tasksmenu-row-summary">{describeImport(job)}</p>
+        </div>
+
+        <button
+          type="button"
+          className="tasksmenu-button"
+          onClick={() => onDismiss(job.studioId)}
+          aria-label={`${running ? "Stop" : "Clear"} the banner import for ${job.studioName}`}
+        >
+          {running && (
+            <Square size={13} strokeWidth={1.8} aria-hidden="true" />
+          )}
+          {running ? "Stop" : "Clear"}
+        </button>
+      </div>
+
+      {running && (
+        <div className="tasksmenu-progress">
+          <div
+            className="tasksmenu-progress-track"
+            role="progressbar"
+            aria-label={`Import progress for ${job.studioName}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+          >
+            <div
+              className="tasksmenu-progress-fill"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+          <span className="tasksmenu-progress-count">{percent}%</span>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Told once when an import ends, wherever the user is by then. */
+function announceFinished(job) {
+  const show = job.state === "FAILED" ? cineToast.error : cineToast.success;
+  show(describeImport(job), { title: job.studioName });
+  window.dispatchEvent(
+    new CustomEvent("cinebox:studio-imported", { detail: job }),
+  );
+}
+
 function TasksMenu() {
   const {
     tasks,
@@ -244,6 +315,7 @@ function TasksMenu() {
   } = usePreviewTasks();
 
   const photoTasks = usePhotoThumbnails();
+  const imports = useStudioImports(announceFinished);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
@@ -282,7 +354,7 @@ function TasksMenu() {
     setOpen((value) => !value);
   };
 
-  const running = activeCount + photoTasks.activeCount;
+  const running = activeCount + photoTasks.activeCount + imports.activeCount;
 
   const label = running
     ? `Tasks, ${plural(running, "job")} running`
@@ -368,6 +440,23 @@ function TasksMenu() {
                     job={job}
                     onStart={photoTasks.start}
                     onStop={photoTasks.stop}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {imports.jobs.length > 0 && (
+            <>
+              <div className="tasksmenu-head tasksmenu-head--second">
+                <h2 className="tasksmenu-title">Banner imports</h2>
+              </div>
+              <ul className="tasksmenu-list">
+                {imports.jobs.map((job) => (
+                  <ImportRow
+                    key={job.studioId}
+                    job={job}
+                    onDismiss={imports.dismiss}
                   />
                 ))}
               </ul>

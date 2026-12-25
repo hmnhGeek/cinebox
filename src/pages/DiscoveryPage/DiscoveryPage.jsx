@@ -141,6 +141,8 @@ function DiscoveryPage() {
   // The studio's own banner, when one has been uploaded.
   const [studio, setStudio] = useState({ id: null, data: null });
   const [bannerEditorOpen, setBannerEditorOpen] = useState(false);
+  // The loaded hero picture's width over its height.
+  const [heroShape, setHeroShape] = useState({ src: null, ratio: 0 });
 
   const profileImageUrl = useMemo(
     () => resolveApiUrl(actorProfile?.profileImageUrl),
@@ -175,9 +177,18 @@ function DiscoveryPage() {
 
     const controller = new AbortController();
 
+    // Remembered for this tab, so a reload shows another folder picture.
+    const lastKey = `cinebox-banner-${id}`;
+
     studioBannerApi
-      .getStudio(id, { signal: controller.signal })
-      .then((data) => setStudio({ id, data }))
+      .getStudio(id, {
+        signal: controller.signal,
+        after: sessionStorage.getItem(lastKey),
+      })
+      .then((data) => {
+        if (data.pictureId) sessionStorage.setItem(lastKey, data.pictureId);
+        setStudio({ id, data });
+      })
       .catch((err) => {
         if (err.name === "AbortError") return;
         console.warn("Unable to load the studio.", err);
@@ -185,6 +196,26 @@ function DiscoveryPage() {
       });
 
     return () => controller.abort();
+  }, [isStudioPage, id]);
+
+  // A folder import that ends while this studio is open shows on the page.
+  useEffect(() => {
+    if (!isStudioPage || !id) return;
+
+    const onImported = (event) => {
+      if (event.detail.studioId !== id) return;
+      studioBannerApi
+        .getStudio(id)
+        .then((data) => {
+          setStudio({ id, data });
+          setFailedHeroUrl(null);
+        })
+        .catch((err) => console.warn("Unable to reload the studio.", err));
+    };
+
+    window.addEventListener("cinebox:studio-imported", onImported);
+    return () =>
+      window.removeEventListener("cinebox:studio-imported", onImported);
   }, [isStudioPage, id]);
 
   useEffect(() => {
@@ -322,9 +353,23 @@ function DiscoveryPage() {
     setBiographyExpanded(false);
   }, [type, id, profileImageUrl]);
 
+  // A studio banner is never narrower than 2.5 : 1, whatever the screen.
+  const studioBannerRatio =
+    useCleanStudioHero && heroShape.src === heroSrc
+      ? Math.max(heroShape.ratio, 2.5)
+      : null;
+
+  const showHeroImage = (image) => {
+    const ratio = image.naturalWidth / image.naturalHeight;
+    if (heroShape.src !== heroSrc || heroShape.ratio !== ratio) {
+      setHeroShape({ src: heroSrc, ratio });
+    }
+    setHeroImageLoaded(true);
+  };
+
   const handleHeroImageLoad = (event) => {
     if (event.currentTarget.naturalWidth > 0) {
-      setHeroImageLoaded(true);
+      showHeroImage(event.currentTarget);
     }
   };
 
@@ -498,7 +543,9 @@ function DiscoveryPage() {
             <button
               type="button"
               className="discovery-studio-banner-button"
-              onClick={() => setBannerEditorOpen(true)}
+              onClick={() => {
+                setBannerEditorOpen(true);
+              }}
             >
               <ImagePlus size={15} strokeWidth={1.6} aria-hidden="true" />
               {bannerUrl ? "Edit banner" : "Add banner"}
@@ -513,6 +560,11 @@ function DiscoveryPage() {
         } ${useCleanActorHero ? "discovery-hero-actor" : ""} ${
           hasActorProfileContent ? "discovery-hero-actor-page" : ""
         } ${useCleanStudioHero ? "discovery-hero-studio" : ""}`}
+        style={
+          studioBannerRatio
+            ? { "--studio-banner-ratio": studioBannerRatio }
+            : undefined
+        }
         aria-label={
           useCleanActorHero ? "Actor profile hero" : "Discovery collection"
         }
@@ -525,6 +577,13 @@ function DiscoveryPage() {
             }`}
             src={heroSrc}
             alt=""
+            style={
+              studioBannerUrl && studio.data.bannerPositionX != null
+                ? {
+                    objectPosition: `${studio.data.bannerPositionX}% ${studio.data.bannerPositionY}%`,
+                  }
+                : undefined
+            }
             fetchPriority="high"
             onLoad={handleHeroImageLoad}
             onError={handleHeroImageError}
@@ -532,7 +591,7 @@ function DiscoveryPage() {
               if (!image || !image.complete) return;
 
               if (image.naturalWidth > 0) {
-                setHeroImageLoaded(true);
+                showHeroImage(image);
               } else {
                 handleHeroImageError();
               }
@@ -764,7 +823,11 @@ function DiscoveryPage() {
         )}
 
         {!photosOnly && (
-        <section className="discovery-results-heading">
+        <section
+          className={`discovery-results-heading ${
+            useCleanStudioHero ? "discovery-results-heading-studio" : ""
+          }`}
+        >
           <div className="discovery-results-title">
             <span className="discovery-section-eyebrow">
               {isActorPage
@@ -905,6 +968,10 @@ function DiscoveryPage() {
         <StudioBannerEditor
           studio={studio.data}
           onClose={() => setBannerEditorOpen(false)}
+          onChanged={(data) => {
+            setStudio({ id, data });
+            setFailedHeroUrl(null);
+          }}
           onSaved={(data) => {
             setStudio({ id, data });
             setFailedHeroUrl(null);
