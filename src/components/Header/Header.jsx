@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
+  Clapperboard,
   Images,
   LayoutDashboard,
   LoaderCircle,
@@ -93,6 +94,7 @@ function Header() {
 
   const [query, setQuery] = useState("");
   const [actors, setActors] = useState([]);
+  const [studios, setStudios] = useState([]);
   const [suggestions, setSuggestions] = useState([]);
   const [photos, setPhotos] = useState({ query: "", items: [], reading: false });
   const [isOpen, setIsOpen] = useState(false);
@@ -114,6 +116,7 @@ function Header() {
 
   const combinedSuggestions = [
     ...actors.map((actor) => ({ ...actor, resultType: "actor" })),
+    ...studios.map((studio) => ({ ...studio, resultType: "studio" })),
     ...suggestions.map((video) => ({ ...video, resultType: "video" })),
     ...photoItems.map((item) => ({ ...item, resultType: "photo" })),
   ];
@@ -171,6 +174,19 @@ function Header() {
     [closeSuggestions, navigate],
   );
 
+  const openStudio = useCallback(
+    (studio) => {
+      if (!studio?.id) return;
+
+      closeSuggestions();
+      setQuery("");
+      inputRef.current?.blur();
+
+      navigate(`/discover/studios/${encodeURIComponent(studio.id)}`);
+    },
+    [closeSuggestions, navigate],
+  );
+
   const viewAllResults = useCallback(
     (searchTerm = trimmedQuery) => {
       if (searchTerm.length < 2) return;
@@ -187,6 +203,7 @@ function Header() {
     if (!canSearch) {
       requestIdRef.current += 1;
       setActors([]);
+      setStudios([]);
       setSuggestions([]);
       setHasMore(false);
       setIsLoading(false);
@@ -209,6 +226,7 @@ function Header() {
         if (requestId !== requestIdRef.current) return;
 
         setActors(Array.isArray(data.actors) ? data.actors : []);
+        setStudios(Array.isArray(data.studios) ? data.studios : []);
         setSuggestions(Array.isArray(data.results) ? data.results : []);
         setHasMore(Boolean(data.hasMore));
         setActiveIndex(-1);
@@ -217,6 +235,7 @@ function Header() {
 
         console.error("Failed to load search suggestions:", err);
         setActors([]);
+        setStudios([]);
         setSuggestions([]);
           setHasMore(false);
         setError("Search is temporarily unavailable.");
@@ -308,6 +327,8 @@ function Header() {
 
       if (selected?.resultType === "actor") {
         openActor(selected);
+      } else if (selected?.resultType === "studio") {
+        openStudio(selected);
       } else if (selected?.resultType === "video") {
         openVideo(selected);
       } else if (selected?.resultType === "photo") {
@@ -322,6 +343,7 @@ function Header() {
     requestIdRef.current += 1;
     setQuery("");
     setActors([]);
+    setStudios([]);
     setSuggestions([]);
     setHasMore(false);
     setError("");
@@ -404,7 +426,7 @@ function Header() {
             value={query}
             placeholder="Search your library..."
             autoComplete="off"
-            aria-label="Search videos, actors and photos"
+            aria-label="Search videos, actors, studios and photos"
             aria-autocomplete="list"
             aria-expanded={isOpen && canSearch}
             onFocus={() => {
@@ -442,7 +464,7 @@ function Header() {
           <div
             className="search-dropdown"
             role="listbox"
-            aria-label="Actor, video and photo search suggestions"
+            aria-label="Actor, studio, video and photo search suggestions"
           >
             <div className="search-dropdown-heading">
               <span>SEARCH RESULTS</span>
@@ -520,6 +542,67 @@ function Header() {
                   </button>
                 ))}
 
+                {studios.length > 0 && (
+                  <div className="search-section-heading">
+                    <Clapperboard size={13} aria-hidden="true" />
+                    <span>STUDIOS</span>
+                    <span className="search-section-count">
+                      {studios.length}
+                    </span>
+                  </div>
+                )}
+
+                {studios.map((studio, index) => {
+                  const activeStudioIndex = actors.length + index;
+
+                  return (
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={activeIndex === activeStudioIndex}
+                      className={`search-suggestion search-photo-suggestion ${
+                        activeIndex === activeStudioIndex ? "is-highlighted" : ""
+                      }`}
+                      key={`studio-${studio.id}`}
+                      onMouseEnter={() => setActiveIndex(activeStudioIndex)}
+                      onClick={() => openStudio(studio)}
+                    >
+                      <div className="search-suggestion-thumbnail search-photo-thumbnail">
+                        <Clapperboard size={18} strokeWidth={1.5} aria-hidden="true" />
+                        {studio.imageUrl && (
+                          <img
+                            src={getImageUrl(studio.imageUrl)}
+                            alt=""
+                            loading="lazy"
+                            style={{
+                              objectPosition: `${studio.imagePositionX ?? 50}% ${studio.imagePositionY ?? 45}%`,
+                            }}
+                            onError={(event) => {
+                              event.currentTarget.style.display = "none";
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <div className="search-suggestion-info">
+                        <div className="search-suggestion-title">
+                          {studio.name}
+                        </div>
+
+                        <div className="search-suggestion-meta">
+                          <span>Studio</span>
+                        </div>
+                      </div>
+
+                      <ArrowUpRight
+                        className="search-suggestion-arrow"
+                        size={17}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+
                 {suggestions.length > 0 && (
                   <div className="search-section-heading">
                     <Search size={13} aria-hidden="true" />
@@ -532,7 +615,7 @@ function Header() {
                 )}
 
                 {suggestions.map((video, index) => {
-                  const activeVideoIndex = actors.length + index;
+                  const activeVideoIndex = actors.length + studios.length + index;
 
                   return (
                     <button
@@ -597,7 +680,7 @@ function Header() {
 
                 {photoItems.map((item, index) => {
                   const activePhotoIndex =
-                    actors.length + suggestions.length + index;
+                    actors.length + studios.length + suggestions.length + index;
 
                   return (
                     <button
