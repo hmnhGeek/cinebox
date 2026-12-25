@@ -26,12 +26,13 @@ export async function getFavoriteCollections() {
   return handleResponse(await fetch(`${FAVORITES_API_URL}/collections`));
 }
 
-export async function getFavorites({ page = 0, size = 60, collectionId = "" } = {}) {
+export async function getFavorites({ page = 0, size = 60, collectionId = "", type = "" } = {}) {
   const params = new URLSearchParams({
     page: String(page),
     size: String(size),
   });
   if (collectionId) params.set("collectionId", collectionId);
+  if (type) params.set("type", type);
 
   return handleResponse(await fetch(`${FAVORITES_API_URL}?${params}`));
 }

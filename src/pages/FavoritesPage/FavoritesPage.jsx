@@ -54,9 +54,24 @@ function photoCollectionsOf(data) {
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// The two tabs that list videos by the kind of collection they are in.
+const LISTS = {
+  films: {
+    type: "MOVIES",
+    hint: "Open any film and choose “Add to Favourites”. It will be waiting here, as a poster.",
+    browse: "Browse your films",
+  },
+  videos: {
+    type: "VIDEOS",
+    hint: "Open any video and choose “Add to Favourites”. It will be waiting here.",
+    browse: "Browse your videos",
+  },
+};
+
 function loadTab() {
   try {
-    return window.localStorage.getItem(TAB_KEY) === "photos" ? "photos" : "films";
+    const saved = window.localStorage.getItem(TAB_KEY);
+    return saved === "photos" || saved === "videos" ? saved : "films";
   } catch {
     return "films";
   }
@@ -125,17 +140,171 @@ function FavoritePoster({ item, onOpen, onRemove }) {
   );
 }
 
-export default function FavoritesPage() {
+/* Favourite films or videos. Remounted when the tab or the collection filter changes. */
+function FavoriteList({ kind, collectionId, onRemoved }) {
   const navigate = useNavigate();
+  const { type, hint, browse } = LISTS[kind];
+  const grid = `favorites-grid${kind === "videos" ? " is-videos" : ""}`;
 
   const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    getFavorites({ page: 0, size: PAGE_SIZE, collectionId, type })
+      .then((data) => {
+        if (cancelled) return;
+        setItems(data.content || []);
+        setPage(0);
+        setHasMore(!data.last);
+        setError("");
+        setLoading(false);
+      })
+      .catch((loadError) => {
+        if (cancelled) return;
+        setError(loadError.message || "Favourites could not be loaded.");
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [collectionId, type, attempt]);
+
+  function retry() {
+    setLoading(true);
+    setError("");
+    setAttempt((value) => value + 1);
+  }
+
+  async function loadMore() {
+    setLoadingMore(true);
+
+    try {
+      const data = await getFavorites({
+        page: page + 1,
+        size: PAGE_SIZE,
+        collectionId,
+        type,
+      });
+      setItems((current) => [...current, ...(data.content || [])]);
+      setPage(page + 1);
+      setHasMore(!data.last);
+    } catch (loadError) {
+      cineToast.error(loadError.message || "Could not load more.", {
+        title: "Favourites",
+      });
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  async function handleRemove(item) {
+    const previousItems = items;
+
+    setItems((current) =>
+      current.filter((entry) => entry.mediaItemId !== item.mediaItemId),
+    );
+
+    try {
+      await removeFavorite(item.mediaItemId);
+      forgetFavorite(item.mediaItemId);
+      onRemoved();
+      cineToast.info(`${item.title} left your Favourites.`, {
+        title: "Removed from Favourites",
+      });
+    } catch (removeError) {
+      setItems(previousItems);
+      cineToast.error(removeError.message || "Could not remove it.", {
+        title: "Favourites",
+      });
+    }
+  }
+
+  function openItem(item) {
+    navigate(`/videos/${item.collectionId}/${item.mediaItemId}`);
+  }
+
+  return (
+    <>
+      {error && (
+        <div className="favorites-state" role="alert">
+          <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
+          <h2>Favourites could not be loaded</h2>
+          <p>{error}</p>
+          <button type="button" className="favorites-button" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!error && loading && (
+        <ul className={grid} aria-busy="true" aria-label="Loading">
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+            <li key={index} className="favorites-skeleton" />
+          ))}
+        </ul>
+      )}
+
+      {!error && !loading && items.length === 0 && (
+        <div className="favorites-state">
+          <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
+          <h2>Nothing here yet</h2>
+          <p>{hint}</p>
+          <button
+            type="button"
+            className="favorites-button"
+            onClick={() => navigate("/")}
+          >
+            {browse}
+          </button>
+        </div>
+      )}
+
+      {!error && !loading && items.length > 0 && (
+        <>
+          <ul className={grid}>
+            {items.map((item) => (
+              <FavoritePoster
+                key={item.mediaItemId}
+                item={item}
+                onOpen={openItem}
+                onRemove={handleRemove}
+              />
+            ))}
+          </ul>
+
+          {hasMore ? (
+            <div className="favorites-more">
+              <button
+                type="button"
+                className="favorites-button"
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "Loading…" : "Show more"}
+              </button>
+            </div>
+          ) : (
+            <div className="favorites-end">
+              <span aria-hidden="true" />
+              <p>You’ve reached the end of your favourites</p>
+              <span aria-hidden="true" />
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+export default function FavoritesPage() {
   const [tab, setTab] = useState(loadTab);
   const [photos, setPhotos] = useState(null);
   const [photosError, setPhotosError] = useState("");
@@ -169,30 +338,38 @@ export default function FavoritesPage() {
     }
   }
 
-  const [filmChoice, setFilmChoice] = useState(() => loadChoice("films"));
+  const [choices, setChoices] = useState(() => ({
+    films: loadChoice("films"),
+    videos: loadChoice("videos"),
+  }));
   const [photoChoice, setPhotoChoice] = useState(() => loadChoice("photos"));
-  const [filmCollections, setFilmCollections] = useState(null);
+  const [allCollections, setAllCollections] = useState(null);
 
-  const refreshFilmCollections = useCallback(() => {
+  const refreshCollections = useCallback(() => {
     getFavoriteCollections()
-      .then(setFilmCollections)
-      .catch(() => setFilmCollections([]));
+      .then(setAllCollections)
+      .catch(() => setAllCollections([]));
   }, []);
 
   useEffect(() => {
-    refreshFilmCollections();
-  }, [refreshFilmCollections]);
+    refreshCollections();
+  }, [refreshCollections]);
+
+  const collectionsOf = (kind) =>
+    (allCollections ?? []).filter((c) => c.type === LISTS[kind].type);
+
+  // A tab shows how many it holds in all, not only the filtered ones.
+  const totalOf = (kind) =>
+    allCollections
+      ? collectionsOf(kind).reduce((sum, c) => sum + c.count, 0)
+      : null;
 
   // A remembered collection that is gone, locked or emptied falls back to All.
-  const filmFilter =
-    !filmCollections || filmCollections.some((c) => c.collectionId === filmChoice)
-      ? filmChoice
+  const filterOf = (kind) =>
+    !allCollections ||
+    collectionsOf(kind).some((c) => c.collectionId === choices[kind])
+      ? choices[kind]
       : "";
-
-  // The tab shows every favourite film, not only the filtered ones.
-  const filmTotal = filmCollections
-    ? filmCollections.reduce((sum, c) => sum + c.count, 0)
-    : null;
 
   const photoTotal = photos ? photos.albums.length + photos.photos.length : null;
 
@@ -206,10 +383,9 @@ export default function FavoritesPage() {
     photos: photos.photos.filter(inFilter),
   };
 
-  function chooseFilmCollection(value) {
-    setLoading(true);
-    setFilmChoice(value);
-    saveChoice("films", value);
+  function chooseCollection(value) {
+    setChoices((current) => ({ ...current, [tab]: value }));
+    saveChoice(tab, value);
   }
 
   function choosePhotoCollection(value) {
@@ -217,95 +393,6 @@ export default function FavoritesPage() {
     saveChoice("photos", value);
   }
 
-
-  const applyFirstPage = useCallback((data) => {
-    setItems(data.content || []);
-    setTotal(data.totalElements ?? (data.content || []).length);
-    setPage(0);
-    setHasMore(!data.last);
-    setError("");
-    setLoading(false);
-  }, []);
-
-  const showLoadError = useCallback((loadError) => {
-    setError(loadError.message || "Favourites could not be loaded.");
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    getFavorites({ page: 0, size: PAGE_SIZE, collectionId: filmFilter })
-      .then((data) => {
-        if (!cancelled) applyFirstPage(data);
-      })
-      .catch((loadError) => {
-        if (!cancelled) showLoadError(loadError);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [applyFirstPage, showLoadError, filmFilter]);
-
-  function retry() {
-    setLoading(true);
-    setError("");
-
-    getFavorites({ page: 0, size: PAGE_SIZE, collectionId: filmFilter })
-      .then(applyFirstPage)
-      .catch(showLoadError);
-  }
-
-  async function loadMore() {
-    setLoadingMore(true);
-
-    try {
-      const data = await getFavorites({
-        page: page + 1,
-        size: PAGE_SIZE,
-        collectionId: filmFilter,
-      });
-      setItems((current) => [...current, ...(data.content || [])]);
-      setPage(page + 1);
-      setHasMore(!data.last);
-    } catch (loadError) {
-      cineToast.error(loadError.message || "Could not load more.", {
-        title: "Favourites",
-      });
-    } finally {
-      setLoadingMore(false);
-    }
-  }
-
-  async function handleRemove(item) {
-    const previousItems = items;
-    const previousTotal = total;
-
-    setItems((current) =>
-      current.filter((entry) => entry.mediaItemId !== item.mediaItemId),
-    );
-    setTotal((current) => Math.max(0, current - 1));
-
-    try {
-      await removeFavorite(item.mediaItemId);
-      forgetFavorite(item.mediaItemId);
-      refreshFilmCollections();
-      cineToast.info(`${item.title} left your Favourites.`, {
-        title: "Removed from Favourites",
-      });
-    } catch (removeError) {
-      setItems(previousItems);
-      setTotal(previousTotal);
-      cineToast.error(removeError.message || "Could not remove it.", {
-        title: "Favourites",
-      });
-    }
-  }
-
-  function openItem(item) {
-    navigate(`/videos/${item.collectionId}/${item.mediaItemId}`);
-  }
 
   return (
     <main className="app favorites-page">
@@ -323,7 +410,8 @@ export default function FavoritesPage() {
 
         <div className="favorites-tabs" role="tablist" aria-label="Favourite types">
           {[
-            ["films", "Films", filmTotal],
+            ["films", "Films", totalOf("films")],
+            ["videos", "Videos", totalOf("videos")],
             ["photos", "Photos", photoTotal],
           ].map(([key, label, count]) => (
             <button
@@ -348,9 +436,9 @@ export default function FavoritesPage() {
           />
         ) : (
           <CollectionChips
-            collections={filmCollections ?? []}
-            value={filmFilter}
-            onChange={chooseFilmCollection}
+            collections={collectionsOf(tab)}
+            value={filterOf(tab)}
+            onChange={chooseCollection}
           />
         )}
 
@@ -361,78 +449,12 @@ export default function FavoritesPage() {
             onRetry={() => setPhotosAttempt((value) => value + 1)}
           />
         ) : (
-          <>
-        {error && (
-          <div className="favorites-state" role="alert">
-            <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
-            <h2>Favourites could not be loaded</h2>
-            <p>{error}</p>
-            <button type="button" className="favorites-button" onClick={retry}>
-              Try again
-            </button>
-          </div>
-        )}
-
-        {!error && loading && (
-          <ul className="favorites-grid" aria-busy="true" aria-label="Loading">
-            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-              <li key={index} className="favorites-skeleton" />
-            ))}
-          </ul>
-        )}
-
-        {!error && !loading && items.length === 0 && (
-          <div className="favorites-state">
-            <Gem size={28} strokeWidth={1.4} aria-hidden="true" />
-            <h2>Nothing here yet</h2>
-            <p>
-              Open any film and choose “Add to Favourites”. It will be waiting
-              here, as a poster.
-            </p>
-            <button
-              type="button"
-              className="favorites-button"
-              onClick={() => navigate("/")}
-            >
-              Browse your films
-            </button>
-          </div>
-        )}
-
-        {!error && !loading && items.length > 0 && (
-          <>
-            <ul className="favorites-grid">
-              {items.map((item) => (
-                <FavoritePoster
-                  key={item.mediaItemId}
-                  item={item}
-                  onOpen={openItem}
-                  onRemove={handleRemove}
-                />
-              ))}
-            </ul>
-
-            {hasMore ? (
-              <div className="favorites-more">
-                <button
-                  type="button"
-                  className="favorites-button"
-                  onClick={loadMore}
-                  disabled={loadingMore}
-                >
-                  {loadingMore ? "Loading…" : "Show more"}
-                </button>
-              </div>
-            ) : (
-              <div className="favorites-end">
-                <span aria-hidden="true" />
-                <p>You’ve reached the end of your favourites</p>
-                <span aria-hidden="true" />
-              </div>
-            )}
-          </>
-        )}
-          </>
+          <FavoriteList
+            key={`${tab}:${filterOf(tab)}`}
+            kind={tab}
+            collectionId={filterOf(tab)}
+            onRemoved={refreshCollections}
+          />
         )}
       </section>
     </main>

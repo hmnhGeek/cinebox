@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Favourites has its own Videos tab, with wide thumbnails and its own collection filter.
+
+### Fixed
+- The video page no longer goes blank after editing a video's details.
+
 ## 2.2.0 - 2026-12-25
 
 ### Added
