@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- A sync started on a collection card carries on, and still shows its progress, after a page refresh or a visit to another page.
+
 ### Added
 - Favourites has its own Videos tab, with wide thumbnails and its own collection filter.
 

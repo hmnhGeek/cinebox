@@ -1,7 +1,6 @@
 const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL.replace(/\/$/, "")}/api/v1/collections`;
 
 const DEFAULT_PAGE_SIZE = 24;
-const SYNC_PAGE_SIZE = 100;
 
 export const createCollection = async ({ title, folder, tagline, type }) => {
   const response = await fetch(API_BASE_URL, {
@@ -100,50 +99,6 @@ export const getCollectionFolders = async (collectionId) => {
   return response.json();
 };
 
-/**
- * Retrieves all videos in a collection by consuming every page.
- *
- * Intended for background operations that must process the complete
- * collection, rather than screen rendering or infinite scrolling.
- */
-export const getAllCollectionVideos = async (
-  collectionId,
-  { size = SYNC_PAGE_SIZE, sortBy = "title", direction = "asc" } = {},
-) => {
-  const allVideos = [];
-  let page = 0;
-  let lastPage = false;
-
-  while (!lastPage) {
-    const pageData = await getCollectionVideos(collectionId, {
-      page,
-      size,
-      sortBy,
-      direction,
-    });
-
-    if (!pageData || !Array.isArray(pageData.content)) {
-      throw new Error("Invalid paginated collection response.");
-    }
-
-    allVideos.push(...pageData.content);
-
-    lastPage = pageData.last === true;
-
-    if (!lastPage) {
-      // Protect against malformed responses that could otherwise
-      // cause an endless pagination loop.
-      if (pageData.number !== page) {
-        throw new Error("Unexpected collection pagination response.");
-      }
-
-      page += 1;
-    }
-  }
-
-  return allVideos;
-};
-
 export async function getVideoMetadata(mediaItemId) {
   const response = await fetch(
     `${API_BASE_URL}/metadata?mediaItemId=${encodeURIComponent(mediaItemId)}`,
@@ -165,6 +120,8 @@ export const syncCollection = async (collectionId) => {
   if (!response.ok) {
     throw new Error("Failed to synchronise collection.");
   }
+
+  return response.json();
 };
 
 export const deleteCollection = async (collectionId) => {
@@ -178,10 +135,8 @@ export const deleteCollection = async (collectionId) => {
   }
 };
 
-export const getSyncStatus = async (collectionId) => {
-  const response = await fetch(
-    `${API_BASE_URL}/sync-status?collectionId=${encodeURIComponent(collectionId)}`,
-  );
+export const getSyncJobs = async () => {
+  const response = await fetch(`${API_BASE_URL}/sync-jobs`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch sync status.");
