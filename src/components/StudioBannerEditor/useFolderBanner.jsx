@@ -27,10 +27,10 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
   const [drafts, setDrafts] = useState({});
   const [version, setVersion] = useState(0);
 
-  const { id, folderChosen, pictureId: shownFirst } = studio;
+  const { id, folderChosen, hasPictures, pictureId: shownFirst } = studio;
 
   useEffect(() => {
-    if (!active || !folderChosen) return;
+    if (!active || !hasPictures) return;
     let current = true;
 
     studioBannerApi
@@ -46,9 +46,9 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
       current = false;
     };
     // `version` reloads the list after another folder is chosen.
-  }, [id, active, folderChosen, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, active, hasPictures, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const picture = folderChosen ? pictures?.[index] : null;
+  const picture = hasPictures ? pictures?.[index] : null;
   const known = picture ? stored[picture] : null;
 
   useEffect(() => {
@@ -106,7 +106,7 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
       setDrafts({});
       setVersion((value) => value + 1);
       onChanged(updated);
-      cineToast.success("A different picture shows each time.", {
+      cineToast.success("Encrypted copies saved. Your folder is unchanged.", {
         title: studio.name,
       });
     } catch (err) {
@@ -120,14 +120,19 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
     for (const [key, position] of changed) {
       await studioBannerApi.repositionPicture(id, key, roundPosition(position));
     }
+    if (!folderChosen) await studioBannerApi.useImported(id);
     cineToast.success(
-      changed.length === 1 ? "Position saved." : "Positions saved.",
+      !folderChosen
+        ? "The imported pictures take turns again."
+        : changed.length === 1
+          ? "Position saved."
+          : "Positions saved.",
       { title: studio.name },
     );
 
     // A left-out picture is not put on the page.
     if (stored[picture].excluded) {
-      onSaved(studio);
+      onSaved(await studioBannerApi.getStudio(id));
       return;
     }
 
@@ -135,6 +140,7 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
     const position = roundPosition(drafts[picture] ?? stored[picture]);
     onSaved({
       ...studio,
+      folderChosen: true,
       bannerUrl: `${studioBannerApi.pictureUrl(id, picture)}?v=${Date.now()}`,
       pictureId: picture,
       bannerPositionX: position.x,
@@ -167,10 +173,10 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
         <div className="studio-editor-preview studio-editor-preview-empty">
           <span className="studio-editor-placeholder" role="status">
             <FolderOpen size={28} strokeWidth={1.4} aria-hidden="true" />
-            {!folderChosen
-              ? "No folder chosen"
+            {!hasPictures
+              ? "No pictures imported yet"
               : pictures?.length === 0
-                ? "The chosen folder has no pictures available right now"
+                ? "The imported pictures are not available right now"
                 : "Loading pictures…"}
           </span>
         </div>
@@ -211,7 +217,7 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
             Show as backdrop
             <small>
               {known.excluded
-                ? "This picture is left out. Your file is kept."
+                ? "This picture is left out. It stays imported."
                 : "This picture takes its turn on the page."}
             </small>
           </span>
@@ -226,12 +232,13 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
         disabled={choosing}
       >
         <FolderOpen size={15} strokeWidth={1.6} aria-hidden="true" />
-        {folderChosen ? "Change folder" : "Choose folder"}
+        {hasPictures ? "Import more pictures" : "Import from folder"}
       </button>
 
       <p className="studio-editor-note">
-        Each visit shows a random picture from the folder. Your files are only
-        read. Sub-folders are not included.
+        CineBox saves an encrypted copy of each picture and shows a random one
+        each visit. Your folder is only read: delete the originals yourself once
+        you have checked the import. Sub-folders are not included.
       </p>
     </>
   );
@@ -247,9 +254,13 @@ function useFolderBanner({ studio, active, frameWidth, onChanged, onSaved }) {
     ),
     browsing,
     save,
-    canSave: Boolean(picture) && changed.length > 0,
+    canSave: Boolean(picture) && (!folderChosen || changed.length > 0),
     submitLabel:
-      changed.length > 1 ? `Save ${changed.length} positions` : "Save position",
+      picture && !folderChosen
+        ? "Use imported pictures"
+        : changed.length > 1
+          ? `Save ${changed.length} positions`
+          : "Save position",
   };
 }
 

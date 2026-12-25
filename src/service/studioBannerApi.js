@@ -70,6 +70,20 @@ const studioBannerApi = {
     );
   },
 
+  async useImported(studioId) {
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/banner/folder/use`, { method: "PUT" }),
+    );
+  },
+
+  async removePictures(studioId) {
+    return toStudio(
+      await fetch(`${studioUrl(studioId)}/banner/pictures`, {
+        method: "DELETE",
+      }),
+    );
+  },
+
   async stopUsingFolder(studioId) {
     return toStudio(
       await fetch(`${studioUrl(studioId)}/banner/folder`, { method: "DELETE" }),

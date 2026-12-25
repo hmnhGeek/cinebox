@@ -38,6 +38,7 @@ function StudioBannerEditor({
   const [thumbnail, setThumbnail] = useState(null);
   const [thumbnailPreview, setThumbnailPreview] = useState(null);
   const inputRef = useRef(null);
+  const warningRef = useRef(null);
   const folder = useFolderBanner({
     studio,
     active: source === "folder",
@@ -51,6 +52,13 @@ function StudioBannerEditor({
     () => () => thumbnailPreview && URL.revokeObjectURL(thumbnailPreview),
     [thumbnailPreview],
   );
+
+  // The warning may be scrolled out of sight when removal is asked for.
+  useEffect(() => {
+    if (confirmingRemove) {
+      warningRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [confirmingRemove]);
 
   const chooseFile = (event) => {
     const chosen = event.target.files?.[0];
@@ -115,8 +123,8 @@ function StudioBannerEditor({
       return;
     }
     let updated = studio;
-    if (studio.folderChosen) {
-      updated = await studioBannerApi.stopUsingFolder(studio.id);
+    if (studio.hasPictures) {
+      updated = await studioBannerApi.removePictures(studio.id);
     }
     if (studio.imageUrl) {
       updated = await studioBannerApi.removeBanner(studio.id);
@@ -149,7 +157,7 @@ function StudioBannerEditor({
   const removal = forThumbnail
     ? studio.thumbnailUrl &&
       !thumbnail && { label: "Remove thumbnail", onClick: removeThumbnail }
-    : (studio.imageUrl || studio.folderChosen) &&
+    : (studio.imageUrl || studio.hasPictures) &&
       !file && { label: "Remove all banners", onClick: removeAll };
 
   return (
@@ -211,6 +219,16 @@ function StudioBannerEditor({
             </button>
           ))}
         </div>
+
+        {confirmingRemove && !forThumbnail && studio.hasPictures && (
+          <div className="studio-editor-error" role="alert" ref={warningRef}>
+            <AlertCircle size={17} aria-hidden="true" />
+            <span>
+              This deletes CineBox&rsquo;s copies of the imported pictures. If
+              you have deleted the originals, they cannot be brought back.
+            </span>
+          </div>
+        )}
 
         {forThumbnail ? (
           <div>
