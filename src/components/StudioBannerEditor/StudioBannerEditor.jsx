@@ -130,6 +130,7 @@ function StudioBannerEditor({
                   ? "Confirm removal"
                   : "Remove all banners",
                 onClick: removeAll,
+                tone: confirmingRemove ? "danger-confirm" : "danger",
               }
             : undefined
         }

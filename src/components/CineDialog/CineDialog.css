@@ -175,6 +175,31 @@
   color: #dec58e;
 }
 
+/* Removing something: red, and filled while it asks to be pressed again. */
+.cinedialog-actions .cinedialog-extra-danger,
+.cinedialog-actions .cinedialog-extra-danger-confirm {
+  padding: 0 17px;
+  color: #ff8585;
+  border-color: rgba(255, 133, 133, 0.24);
+}
+
+.cinedialog-actions .cinedialog-extra-danger:hover:not(:disabled) {
+  color: #ff8585;
+  background: rgba(255, 133, 133, 0.055);
+}
+
+.cinedialog-actions .cinedialog-extra-danger-confirm,
+.cinedialog-actions .cinedialog-extra-danger-confirm:hover:not(:disabled) {
+  color: #ffa0a0;
+  background: rgba(255, 133, 133, 0.14);
+  border-color: rgba(255, 133, 133, 0.6);
+}
+
+.cinedialog .cinedialog-extra-danger:focus-visible,
+.cinedialog .cinedialog-extra-danger-confirm:focus-visible {
+  outline-color: #ff8585;
+}
+
 .cinedialog-save {
   color: #17140e;
   background: #d3b98b;
