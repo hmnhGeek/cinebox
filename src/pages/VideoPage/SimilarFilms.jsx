@@ -33,8 +33,12 @@ function SimilarFilms({ mediaItemId }) {
           meta: film.year,
           imageUrl: posterUrlOf(film.id),
           to: `/videos/${film.collectionId}/${film.id}`,
-          // Keeps "Back to Search Results" working after hopping between films.
-          state: state?.fromSearch ? state : undefined,
+          // Keeps "Back to Search Results" or "Back to Playlist" (or Favourites)
+          // working after hopping between films.
+          state:
+            state?.fromSearch || ["playlist", "favorites"].includes(state?.from?.type)
+              ? state
+              : undefined,
         }))}
       />
     </section>

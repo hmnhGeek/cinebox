@@ -2,12 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import "./ScrollRail.css";
 
+const GLIDE_MS = 900;
+
 /**
  * A sideways row. Swipe, scroll, or use the arrows. The children are list items.
  * The caller's class sets --rail-item (item width), --rail-gap and --rail-arrow-top.
+ * With `glide`, the arrows move the row with a longer, eased motion.
  */
-function ScrollRail({ label, className = "", children }) {
+function ScrollRail({ label, className = "", glide = false, children }) {
   const track = useRef(null);
+  const frame = useRef(0);
   const [edges, setEdges] = useState({ start: true, end: true });
 
   const measure = useCallback(() => {
@@ -29,12 +33,48 @@ function ScrollRail({ label, className = "", children }) {
     return () => observer.disconnect();
   }, [measure, children]);
 
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  /** A finger, wheel or key takes over from a glide in progress. */
+  const settle = () => {
+    cancelAnimationFrame(frame.current);
+    track.current.style.scrollSnapType = "";
+  };
+
+  const glideBy = (element, distance) => {
+    settle();
+    const from = element.scrollLeft;
+    const to = Math.max(
+      0,
+      Math.min(from + distance, element.scrollWidth - element.clientWidth),
+    );
+    const started = performance.now();
+    // Snapping would pull against every step on the way.
+    element.style.scrollSnapType = "none";
+
+    const step = (now) => {
+      const t = Math.min(1, (now - started) / GLIDE_MS);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      element.scrollLeft = from + (to - from) * eased;
+      if (t < 1) frame.current = requestAnimationFrame(step);
+      else element.style.scrollSnapType = "";
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+
   const move = (direction) => {
     const element = track.current;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const distance = direction * element.clientWidth * 0.85;
+
+    if (glide && !calm) {
+      glideBy(element, distance);
+      return;
+    }
+
     element.scrollBy({
-      left: direction * element.clientWidth * 0.85,
+      left: distance,
       behavior: calm ? "auto" : "smooth",
     });
   };
@@ -47,6 +87,8 @@ function ScrollRail({ label, className = "", children }) {
         className="scrollrail-track"
         ref={track}
         onScroll={measure}
+        onPointerDown={settle}
+        onWheel={settle}
         aria-label={label}
       >
         {children}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ListVideo, Pencil, Plus } from "lucide-react";
 import AddTitlesDialog from "../../components/PlaylistDialogs/AddTitlesDialog";
 import PosterGrid from "../../components/PosterRail/PosterGrid";
@@ -54,7 +54,11 @@ function Playlist({ playlistId }) {
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [chosenTab, setChosenTab] = useState("films");
+  // The film page sends back the tab it was opened from.
+  const { state } = useLocation();
+  const [chosenTab, setChosenTab] = useState(
+    state?.tab === "videos" ? "videos" : "films",
+  );
   const [chosenSort, setChosenSort] = useState(
     () => window.localStorage.getItem(SORT_STORAGE_KEY) || "added-asc",
   );
@@ -111,6 +115,13 @@ function Playlist({ playlistId }) {
     imageUrl: item.posterUrl,
     video: item.video,
     to: `/videos/${item.collectionId}/${item.mediaItemId}`,
+    state: {
+      from: {
+        type: "playlist",
+        playlistId,
+        tab: item.video ? "videos" : "films",
+      },
+    },
   }));
   const films = items?.filter((item) => !item.video) ?? [];
   const videos = items?.filter((item) => item.video) ?? [];

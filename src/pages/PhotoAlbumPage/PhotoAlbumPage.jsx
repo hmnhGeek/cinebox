@@ -140,6 +140,13 @@ function AlbumContent({ collectionId, path, autoPlay }) {
     }
   }, [autoPlay]);
 
+  // An album opened from Favourites leads back there, in its folders too.
+  const { state: locationState } = useLocation();
+  const fromFavorites = locationState?.from?.type === "favorites";
+  const keptState = fromFavorites ? { from: { type: "favorites" } } : undefined;
+  const homePath = fromFavorites ? "/favorites" : "/";
+  const homeName = fromFavorites ? "Favourites" : "Collections";
+
   const gridRef = useRef(null);
   const sentinelRef = useRef(null);
   const loadingMoreRef = useRef(false);
@@ -258,7 +265,9 @@ function AlbumContent({ collectionId, path, autoPlay }) {
   };
 
   const openFolder = (albumPath) =>
-    navigate(`/photos/${collectionId}?path=${encodeURIComponent(albumPath)}`);
+    navigate(`/photos/${collectionId}?path=${encodeURIComponent(albumPath)}`, {
+      state: keptState,
+    });
 
   const target = DENSITIES.find((item) => item.id === density).height;
   // Narrow screens get smaller rows so two or three photos still fit side by side.
@@ -277,18 +286,27 @@ function AlbumContent({ collectionId, path, autoPlay }) {
 
   const breadcrumb = (
     <nav className="photoalbum-crumbs" aria-label="Breadcrumb">
-      <Link to="/">Collections</Link>
-      {(album || loading) && (
-        <ChevronRight size={14} aria-hidden="true" />
-      )}
-      {!album && !loading ? null : crumbs.length === 0 ? (
-        <span aria-current="page" title={album?.collectionName}>
-          {album?.collectionName || "..."}
-        </span>
-      ) : (
-        <Link to={`/photos/${collectionId}`} title={album?.collectionName}>
-          {album?.collectionName || "..."}
-        </Link>
+      <Link to={homePath}>{homeName}</Link>
+      {/* From Favourites an album is named without its collection. */}
+      {!(fromFavorites && (loading || crumbs.length > 0)) && (
+        <>
+          {(album || loading) && (
+            <ChevronRight size={14} aria-hidden="true" />
+          )}
+          {!album && !loading ? null : crumbs.length === 0 ? (
+            <span aria-current="page" title={album?.collectionName}>
+              {album?.collectionName || "..."}
+            </span>
+          ) : (
+            <Link
+              to={`/photos/${collectionId}`}
+              state={keptState}
+              title={album?.collectionName}
+            >
+              {album?.collectionName || "..."}
+            </Link>
+          )}
+        </>
       )}
       {crumbs.map((crumb, index) => (
         <span className="photoalbum-crumb" key={crumb.path}>
@@ -300,6 +318,7 @@ function AlbumContent({ collectionId, path, autoPlay }) {
           ) : (
             <Link
               to={`/photos/${collectionId}?path=${encodeURIComponent(crumb.path)}`}
+              state={keptState}
               title={crumb.name}
             >
               {crumb.name}
@@ -403,10 +422,10 @@ function AlbumContent({ collectionId, path, autoPlay }) {
             <button
               type="button"
               className="photos-secondary-button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate(homePath)}
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              Back to collections
+              {fromFavorites ? "Back to Favourites" : "Back to collections"}
             </button>
           </PhotoEmpty>
         )}
@@ -542,15 +561,17 @@ function AlbumContent({ collectionId, path, autoPlay }) {
                   className="photos-secondary-button"
                   onClick={() =>
                     atRoot || crumbs.length === 1
-                      ? navigate(atRoot ? "/" : `/photos/${collectionId}`)
-                      : navigate(
-                          `/photos/${collectionId}?path=${encodeURIComponent(crumbs[crumbs.length - 2].path)}`,
-                        )
+                      ? navigate(atRoot ? homePath : `/photos/${collectionId}`, {
+                          state: keptState,
+                        })
+                      : openFolder(crumbs[crumbs.length - 2].path)
                   }
                 >
                   <ArrowLeft size={16} aria-hidden="true" />
                   {atRoot
-                    ? "Back to collections"
+                    ? fromFavorites
+                      ? "Back to Favourites"
+                      : "Back to collections"
                     : `Back to ${crumbs.length === 1 ? album.collectionName : crumbs[crumbs.length - 2].name}`}
                 </button>
               </PhotoEmpty>

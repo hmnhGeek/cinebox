@@ -5,6 +5,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Each section of collections on the home page is a sideways row that glides, with "View all collections" opening a page that shows them all. Collection cards load their artwork only as they come near view, so large libraries stay quick. On phones the link is a compact "View all".
 - A "Watched" marker on film and video cards, posters and the film page. The ⋯ menu marks a title watched or unwatched.
 - Playlists: a Playlists page in the header, "Add to playlist" in the menu on a film or video page, and each playlist shown as a grid of posters. Each account has its own. A playlist can have an optional description and is deleted from its card, after a confirmation. Titles can also be searched for and added from inside a playlist. A playlist holding both films and videos shows them in separate Films and Videos tabs, videos as wide cards. Titles in a playlist can be sorted by the order they were added, title or release year. Several titles can be selected on a collection page and added at once; Select is now there for every account, with editing still for administrators only.
 
@@ -27,6 +28,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - An Explore page with full-width Studios and Actors sliders, and a page listing all studios. It and the actors page have a Back button. Explore takes the place of Actors in the header; the actors page is reached from its View All.
 
 ### Fixed
+- A film or video opened from a playlist or from Favourites now goes back there, instead of to its collection. A playlist reopens on the same tab. A photo album opened from Favourites shows "Favourites" in its breadcrumb, without the collection name.
 - A sync started on a collection card carries on, and still shows its progress, after a page refresh or a visit to another page.
 
 ### Added
