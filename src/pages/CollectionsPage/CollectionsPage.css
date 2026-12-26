@@ -154,6 +154,81 @@
   gap: 17px;
 }
 
+/* The home page's rows: the same cards, side by side. */
+.collections-row {
+  --rail-item: clamp(240px, 22vw, 300px);
+  --rail-gap: 17px;
+}
+
+.collections-row .scrollrail-track {
+  margin: -10px -4px -14px;
+}
+
+.collections-row .scrollrail-track > li > * {
+  height: 100%;
+}
+
+/* Card art is layered high; the arrows stay above it. */
+.collections-row .scrollrail-arrow {
+  z-index: 30;
+}
+
+.collections-view-all,
+.collections-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a5a197;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.collections-view-all {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  color: #f0eee8;
+  transition:
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.collections-back {
+  margin-bottom: 22px;
+}
+
+.collections-view-all:hover,
+.collections-back:hover {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+.collections-view-all:focus-visible,
+.collections-back:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .collections-row {
+    --rail-item: 76vw;
+    --rail-gap: 13px;
+  }
+
+  .collections-heading {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collections-view-all {
+    transition: none;
+  }
+}
+
 /* =========================================
    Collection Card
 ========================================= */

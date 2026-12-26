@@ -66,7 +66,11 @@ function CineBox() {
               <Header />
 
               <Routes>
-                <Route path="/" element={<CollectionsPage />} />
+                <Route path="/" element={<CollectionsPage key="home" />} />
+                <Route
+                  path="/collections"
+                  element={<CollectionsPage key="all" all />}
+                />
 
                 <Route
                   path="/videos/:collectionId/:mediaItemId"

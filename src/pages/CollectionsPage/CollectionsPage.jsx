@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { Children, useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
-import { RefreshCw } from "lucide-react";
+import { ArrowLeft, LayoutGrid, RefreshCw } from "lucide-react";
+import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import {
   getAllCollections,
   createCollection,
@@ -78,7 +79,20 @@ const SyncProgressIcon = ({ percentage = 0 }) => {
   );
 };
 
-const CollectionsPage = () => {
+/** One section's collections: a gliding row on the home page, a grid on the full page. */
+const CollectionShelf = ({ all, label, children }) =>
+  all ? (
+    <div className="collections-grid">{children}</div>
+  ) : (
+    <ScrollRail label={label} className="collections-row" glide>
+      {Children.map(children, (card) => (
+        <li>{card}</li>
+      ))}
+    </ScrollRail>
+  );
+
+// `all` is the "View all collections" page: the same cards and controls, all at once.
+const CollectionsPage = ({ all = false }) => {
   const { isAdmin } = useAuth();
   const { jobs, checkSyncInProgress, startSynchronization } = useSync();
 
@@ -386,16 +400,34 @@ const CollectionsPage = () => {
           isMediaBarVisible ? " has-media-bar" : ""
         }`}
       >
-        <MediaBar onVisibilityChange={setIsMediaBarVisible} />
+        {!all && <MediaBar onVisibilityChange={setIsMediaBarVisible} />}
+
+        {all && (
+          <Link className="collections-back" to="/">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Home
+          </Link>
+        )}
 
         <header className="collections-heading">
           <div className="collections-heading-copy">
             <span className="collections-eyebrow">YOUR LIBRARY</span>
-            <p>All your content, organized your way.</p>
+            {all ? (
+              <h1>All collections</h1>
+            ) : (
+              <p>All your content, organized your way.</p>
+            )}
           </div>
+
+          {!all && collections.length + visiblePhotos.length > 0 && (
+            <Link className="collections-view-all" to="/collections">
+              <LayoutGrid size={15} aria-hidden="true" />
+              View all collections
+            </Link>
+          )}
         </header>
 
-        <ContinueWatching />
+        {!all && <ContinueWatching />}
 
         {loading && (
           <div className="collections-message" role="status">
@@ -466,9 +498,9 @@ const CollectionsPage = () => {
               </span>
             </div>
 
-            <div className="collections-grid">
+            <CollectionShelf all={all} label="movie collections">
               {filmCollections.map(renderCollectionCard)}
-            </div>
+            </CollectionShelf>
           </section>
         )}
 
@@ -511,7 +543,7 @@ const CollectionsPage = () => {
               </span>
             </div>
 
-            <div className="collections-grid">
+            <CollectionShelf all={all} label="photo collections">
               {visiblePhotos.map((collection) => (
                 <PhotoCollectionCard
                   key={collection.id}
@@ -528,7 +560,7 @@ const CollectionsPage = () => {
                   onDelete={isAdmin ? handleDeletePhotoCollection : undefined}
                 />
               ))}
-            </div>
+            </CollectionShelf>
           </section>
         )}
 
@@ -546,9 +578,9 @@ const CollectionsPage = () => {
               </span>
             </div>
 
-            <div className="collections-grid">
+            <CollectionShelf all={all} label="video collections">
               {videoCollections.map(renderCollectionCard)}
-            </div>
+            </CollectionShelf>
           </section>
         )}
       </main>

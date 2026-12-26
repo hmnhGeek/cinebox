@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCollectionVideos } from "../../service/collectionApi";
 import "./CollectionCover.css";
 
@@ -84,7 +84,7 @@ function Poster({ sources, pose, index, onExhausted }) {
         key={source}
         src={source}
         alt=""
-        loading="lazy"
+        loading="eager"
         draggable="false"
         onLoad={() => setLoaded(true)}
         onError={() => {
@@ -116,7 +116,7 @@ function Ambient({ sources }) {
       className={`collection-cover-ambient${loaded ? " is-loaded" : ""}`}
       src={source}
       alt=""
-      loading="lazy"
+      loading="eager"
       draggable="false"
       onLoad={() => setLoaded(true)}
       onError={() => {
@@ -148,10 +148,31 @@ function CollectionCover({
   const [cover, setCover] = useState({ videos: [], total: 0 });
   const [failedIds, setFailedIds] = useState(() => new Set());
 
-  // Load when mounted and again after a sync finishes, because a sync can
+  // A library can hold hundreds of collections, so nothing is asked of the server until a
+  // card is nearly in view: a few cards along its row, or a little below the screen in a grid.
+  const box = useRef(null);
+  const [near, setNear] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+
+  useEffect(() => {
+    if (near) return undefined;
+
+    const rail = box.current.closest(".scrollrail-track");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+      },
+      rail ? { root: rail, rootMargin: "0px 900px" } : { rootMargin: "400px" },
+    );
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [near]);
+
+  // Load when first nearly in view and again after a sync finishes, because a sync can
   // add or remove movies.
   useEffect(() => {
-    if (!collectionId || isSyncing) return undefined;
+    if (!collectionId || isSyncing || !near) return undefined;
 
     let cancelled = false;
 
@@ -180,7 +201,7 @@ function CollectionCover({
     return () => {
       cancelled = true;
     };
-  }, [collectionId, isSyncing]);
+  }, [collectionId, isSyncing, near]);
 
   const { total } = cover;
 
@@ -197,6 +218,7 @@ function CollectionCover({
   return (
     <>
       <div
+        ref={box}
         className={`collection-cover${hasMovies ? "" : " is-empty"}${
           landscape ? " is-landscape" : ""
         }`}
@@ -212,7 +234,7 @@ function CollectionCover({
             <div className="collection-cover-fan">
               {videos.map((video, index) => (
                 <Poster
-                  key={video.id}
+                      key={video.id}
                   index={index}
                   pose={poses[index]}
                   sources={sourcesFor(video, order)}
