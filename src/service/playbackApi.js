@@ -35,6 +35,12 @@ export async function getContinueWatching({ page = 0, size = 20 } = {}) {
   return handleResponse(response);
 }
 
+export async function getWatchedIds() {
+  const response = await fetch(`${PLAYBACK_API_URL}/watched`);
+
+  return handleResponse(response);
+}
+
 export async function getPlaybackProgress(mediaItemId) {
   const response = await fetch(
     `${PLAYBACK_API_URL}/media-items/${encodeURIComponent(mediaItemId)}/progress`,

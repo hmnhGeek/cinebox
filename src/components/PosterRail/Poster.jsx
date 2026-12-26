@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Film } from "lucide-react";
+import WatchedBadge from "../WatchedBadge/WatchedBadge";
 
 /** One poster with its title, linking to the film or video. */
 function Poster({ item, children }) {
@@ -23,6 +24,7 @@ function Poster({ item, children }) {
               onError={() => setBroken(true)}
             />
           )}
+          <WatchedBadge mediaItemId={item.id} />
         </span>
         <span className="posterrail-title">{item.title}</span>
         {item.meta && <span className="posterrail-meta">{item.meta}</span>}
