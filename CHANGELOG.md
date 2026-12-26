@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Playlists: a Playlists page in the header, "Add to playlist" in the menu on a film or video page, and each playlist shown as a grid of posters. Each account has its own. A playlist can have an optional description and is deleted from its card, after a confirmation. Titles can also be searched for and added from inside a playlist. A playlist holding both films and videos shows them in separate Films and Videos tabs, videos as wide cards. Titles in a playlist can be sorted by the order they were added, title or release year. Several titles can be selected on a collection page and added at once; Select is now there for every account, with editing still for administrators only.
 
 ### Changed
+- The Explore page scrolls at a controlled, gliding pace: the mouse wheel eases the page along, and each sideways swipe or arrow click moves one studio or actor.
 - Frames and Stills has its title, count and arrows on one line, and fades at the edge like the other rows.
 - Technical details moved off the film page into a dialog, opened from the ⋯ menu. The "Expand technical information by default" setting is gone, as there is nothing left to expand.
 
