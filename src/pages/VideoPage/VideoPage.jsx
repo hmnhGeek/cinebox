@@ -3,6 +3,9 @@ import { isPlainVideo } from "../../service/collectionTypes";
 import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
 import ThumbnailDialog from "../../components/ThumbnailDialog/ThumbnailDialog";
 import MoreVideos from "./MoreVideos";
+import SimilarFilms from "./SimilarFilms";
+import StudioTile from "./StudioTile";
+import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
 import { Check, Gem, Image, Pencil, Play } from "lucide-react";
 import {
@@ -940,37 +943,64 @@ function VideoPage() {
       )}
 
       <div className="movie-content">
+        <button
+          type="button"
+          className="back-to-collection"
+          onClick={handleBackToCollection}
+          aria-label={backLabel}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>{backLabel}</span>
+        </button>
+
         <section
           className={`movie-hero${plainVideo ? " movie-hero-video" : ""}`}
         >
-          <div className="hero-copy">
+          {plainVideo ? (
             <button
               type="button"
-              className="back-to-collection"
-              onClick={handleBackToCollection}
-              aria-label={backLabel}
+              className="hero-poster hero-poster-video"
+              onClick={handlePlay}
+              disabled={playbackProgressLoading}
+              aria-label={`Play ${metadata.title || "video"}`}
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="19"
-                height="19"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M19 12H5" />
-                <path d="m12 19-7-7 7-7" />
-              </svg>
-              <span>{backLabel}</span>
+              <img
+                src={thumbnailUrl}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+              <span className="hero-poster-play" aria-hidden="true">
+                <Play size={24} fill="currentColor" strokeWidth={0} />
+              </span>
             </button>
-
-            <div className="eyebrow">
-              <span className="eyebrow-dot" />
-              YOUR PERSONAL CINEMA
+          ) : (
+            <div className="hero-poster">
+              <img
+                src={posterUrl}
+                alt={`${metadata.title || "Movie"} poster`}
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
             </div>
+          )}
+
+          <div className="hero-copy">
 
             <h1 className="hero-title" title={metadata.title}>
               {metadata.title || "Untitled video"}
@@ -1107,39 +1137,11 @@ function VideoPage() {
             )}
           </div>
 
-          {plainVideo ? (
-            <button
-              type="button"
-              className="hero-poster hero-poster-video"
-              onClick={handlePlay}
-              disabled={playbackProgressLoading}
-              aria-label={`Play ${metadata.title || "video"}`}
-            >
-              <img
-                src={thumbnailUrl}
-                alt=""
-                onError={(event) => {
-                  event.currentTarget.style.visibility = "hidden";
-                }}
-              />
-              <span className="hero-poster-play" aria-hidden="true">
-                <Play size={24} fill="currentColor" strokeWidth={0} />
-              </span>
-            </button>
-          ) : (
-            <div className="hero-poster">
-              <img
-                src={posterUrl}
-                alt={`${metadata.title || "Movie"} poster`}
-                onError={(event) => {
-                  event.currentTarget.style.visibility = "hidden";
-                }}
-              />
-            </div>
-          )}
         </section>
 
         <section className="movie-details">
+          <div className="movie-columns">
+          <div className="movie-main">
           {metadata.plot && (
             <div className="detail-section synopsis-section">
               <h2>Synopsis</h2>
@@ -1151,17 +1153,20 @@ function VideoPage() {
             <div className="detail-section">
               <h2>{plainVideo ? "People" : "Cast"}</h2>
 
-              <div className="cast-grid">
+              <ScrollRail
+                label={plainVideo ? "People" : "Cast"}
+                className="cast-rail"
+              >
                 {actors.map((actor, index) => {
                   const actorName = getItemName(actor);
                   const hasId = typeof actor === "object" && Boolean(actor?.id);
                   const actorImageUrl = getActorProfileImageUrl(actor);
 
                   return (
+                    <li key={getItemKey(actor, index)}>
                     <button
                       type="button"
                       className={`cast-card cast-card-discoverable${hasId ? "" : " metadata-link-disabled"}`}
-                      key={getItemKey(actor, index)}
                       onClick={() => handleDiscover("actors", actor)}
                       disabled={!hasId}
                       aria-label={
@@ -1198,12 +1203,33 @@ function VideoPage() {
                         )}
                       </div>
                     </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ScrollRail>
             </div>
           )}
 
+          {allStudios.length > 0 && (
+            <div className="detail-section">
+              <h2>{allStudios.length > 1 ? "Studios" : "Studio"}</h2>
+
+              <ScrollRail label="Studios" className="studio-rail">
+                {allStudios.map((studio, index) => (
+                  <li key={getItemKey(studio, index)}>
+                    <StudioTile
+                      id={studio?.id}
+                      name={getItemName(studio)}
+                      onOpen={() => handleDiscover("studios", studio)}
+                    />
+                  </li>
+                ))}
+              </ScrollRail>
+            </div>
+          )}
+          </div>
+
+          <aside className="movie-aside">
           {(directors.length > 0 || writers.length > 0) && (
             <div className="detail-section">
               <h2>Credits</h2>
@@ -1244,9 +1270,21 @@ function VideoPage() {
 
           <div
             className="detail-section"
-            hidden={plainVideo && allStudios.length === 0}
+            hidden={
+              plainVideo ||
+              ![
+                metadata.originalTitle,
+                metadata.sortTitle,
+                metadata.premiered,
+                metadata.releaseDate,
+                metadata.country,
+                metadata.originalCountry,
+                metadata.language,
+                metadata.mpaa,
+              ].some(Boolean)
+            }
           >
-            <h2>{plainVideo ? "Studios" : "Movie details"}</h2>
+            <h2>Movie details</h2>
 
             <div className="details-grid">
               {[
@@ -1266,17 +1304,22 @@ function VideoPage() {
                     <strong>{value}</strong>
                   </div>
                 ))}
-
-              {allStudios.length > 0 && (
-                <div className="detail-item" key="Studio">
-                  <span>Studio</span>
-                  <strong className="metadata-link-list">
-                    {renderDiscoverableList(allStudios, "studios")}
-                  </strong>
-                </div>
-              )}
             </div>
           </div>
+
+
+          </aside>
+          </div>
+
+          {tags.length > 0 && (
+            <div className="detail-section">
+              <h2>Tags</h2>
+
+              <div className="tag-list">
+                {renderDiscoverableList(tags, "tags")}
+              </div>
+            </div>
+          )}
 
           {hasTechnicalInfoSection && (
             <div className="technical-info-section">
@@ -1420,16 +1463,6 @@ function VideoPage() {
             </div>
           )}
 
-          {tags.length > 0 && (
-            <div className="detail-section">
-              <h2>Tags</h2>
-
-              <div className="tag-list">
-                {renderDiscoverableList(tags, "tags")}
-              </div>
-            </div>
-          )}
-
           {plainVideo ? (
             <MoreVideos
               collectionId={collectionId}
@@ -1439,6 +1472,8 @@ function VideoPage() {
           ) : (
             <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
           )}
+
+          {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}
         </section>
       </div>
 
@@ -1485,4 +1520,10 @@ function VideoPage() {
   );
 }
 
-export default VideoPage;
+/* Moving from one film to another starts the page afresh. */
+function VideoPageForItem() {
+  const { mediaItemId } = useParams();
+  return <VideoPage key={mediaItemId} />;
+}
+
+export default VideoPageForItem;

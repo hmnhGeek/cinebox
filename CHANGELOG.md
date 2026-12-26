@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- A film's page ends with a row of similar films from your own collections, shown as posters.
+
+### Changed
+- The film and video details page is redesigned: picture beside the title, story and cast beside the facts, larger cast portraits in one scrolling row, studios shown as banner tiles under the cast, and gentle motion.
+
 ### Changed
 - Explore is the first tab in the header.
 - Dashboard has moved from the header into the account menu, above Settings. Only administrators see it.
