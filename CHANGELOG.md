@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 2.3.0 - 2026-12-26
+
 ### Added
 - Each section of collections on the home page is a sideways row that glides, with "View all collections" opening a page that shows them all. Collection cards load their artwork only as they come near view, so large libraries stay quick. On phones the link is a compact "View all".
 - A "Watched" marker on film and video cards, posters and the film page. The ⋯ menu marks a title watched or unwatched.
