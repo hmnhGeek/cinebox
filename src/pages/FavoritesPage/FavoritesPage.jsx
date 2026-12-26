@@ -15,6 +15,7 @@ import {
   usePhotoFavoritesVersion,
 } from "../../service/photoFavorites";
 import CollectionChips from "./CollectionChips";
+import WatchedBadge from "../../components/WatchedBadge/WatchedBadge";
 import "./FavoritesPage.css";
 
 const PAGE_SIZE = 60;
@@ -119,6 +120,7 @@ function FavoritePoster({ item, onOpen, onRemove }) {
           )}
 
           <span className="favorites-card-shade" aria-hidden="true" />
+          <WatchedBadge mediaItemId={item.mediaItemId} />
         </span>
 
         <span className="favorites-card-info">

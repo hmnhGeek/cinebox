@@ -9,12 +9,14 @@ import TechnicalInfoDialog from "./TechnicalInfoDialog";
 import AddToPlaylistDialog from "../../components/PlaylistDialogs/AddToPlaylistDialog";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Info, ListVideo, Pencil, Play } from "lucide-react";
+import { Check, Gem, Image, Info, ListVideo, Pencil, Play, EyeOff } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
   useFavoriteIds,
 } from "../../service/favoritesStore";
+import { noteWatched, setWatched } from "../../service/watchedStore";
+import WatchedBadge from "../../components/WatchedBadge/WatchedBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getVideoMetadata } from "../../service/collectionApi";
@@ -306,6 +308,7 @@ function VideoPage() {
     try {
       await markPlaybackCompleted(mediaItemId);
 
+      noteWatched(mediaItemId, true);
       setPlaybackCompleted(true);
       setInitialPlaybackTime(0);
       lastPlaybackTimeRef.current = 0;
@@ -315,28 +318,23 @@ function VideoPage() {
     }
   }, [mediaItemId]);
 
-  // Manually mark the current video as completed.
-  const handleMarkAsCompleted = useCallback(async () => {
-    if (!mediaItemId || markingCompleted || playbackCompleted) return;
+  // Marks the current title watched, or unwatched again.
+  const handleToggleWatched = useCallback(async () => {
+    if (!mediaItemId || markingCompleted) return;
 
+    const watched = !playbackCompleted;
     setMarkingCompleted(true);
     setPlayError("");
 
-    try {
-      await markPlaybackCompleted(mediaItemId);
-
-      setPlaybackCompleted(true);
+    if (await setWatched(mediaItemId, watched, videoMetadata?.title)) {
+      setPlaybackCompleted(watched);
       setInitialPlaybackTime(0);
-
       lastPlaybackTimeRef.current = 0;
       playbackDurationRef.current = 0;
-    } catch (err) {
-      console.error("Failed to mark video as completed:", err);
-      setPlayError("Couldn't mark this video as completed. Please try again.");
-    } finally {
-      setMarkingCompleted(false);
     }
-  }, [mediaItemId, markingCompleted, playbackCompleted]);
+
+    setMarkingCompleted(false);
+  }, [mediaItemId, markingCompleted, playbackCompleted, videoMetadata?.title]);
 
   const handlePlay = useCallback(() => {
     if (playbackProgressLoading) return;
@@ -997,6 +995,7 @@ function VideoPage() {
             </h1>
 
             <div className="hero-badges">
+              <WatchedBadge mediaItemId={mediaItemId} onPage />
               {technicalResolution && (
                 <span
                   className={`resolution-badge ${resolutionBadgeClass}`}
@@ -1067,18 +1066,15 @@ function VideoPage() {
                 label="More actions"
                 items={[
                   {
-                    key: "completed",
-                    label: playbackCompleted
-                      ? "Completed"
-                      : markingCompleted
-                        ? "Marking..."
-                        : "Mark as completed",
-                    icon: Check,
-                    onSelect: handleMarkAsCompleted,
-                    disabled:
-                      playbackProgressLoading ||
-                      markingCompleted ||
-                      playbackCompleted,
+                    key: "watched",
+                    label: markingCompleted
+                      ? "Saving..."
+                      : playbackCompleted
+                        ? "Mark as unwatched"
+                        : "Mark as watched",
+                    icon: playbackCompleted ? EyeOff : Check,
+                    onSelect: handleToggleWatched,
+                    disabled: playbackProgressLoading || markingCompleted,
                   },
                   {
                     key: "favourite",

@@ -6,6 +6,7 @@ import {
   useFavoriteIds,
 } from "../../service/favoritesStore";
 import PreviewBadge from "../PreviewBadge/PreviewBadge";
+import WatchedBadge from "../WatchedBadge/WatchedBadge";
 import "./VideoCard.css";
 
 function VideoCard({
@@ -82,6 +83,7 @@ function VideoCard({
         />
 
         <PreviewBadge collectionId={collectionId} mediaItemId={video.id} />
+        <WatchedBadge mediaItemId={video.id} />
 
         {selecting && (
           <span className="video-card__check" aria-hidden="true">
