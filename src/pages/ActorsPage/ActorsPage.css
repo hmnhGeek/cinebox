@@ -43,6 +43,49 @@
   min-width: 0;
 }
 
+.actors-back {
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  display: flex;
+  width: fit-content;
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a5a197;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.actors-back svg {
+  color: #c4a66a;
+  transition: transform 180ms ease;
+}
+
+.actors-back:hover {
+  color: #dec58e;
+}
+
+.actors-back:hover svg {
+  transform: translateX(-4px);
+}
+
+.actors-back:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actors-back,
+  .actors-back svg {
+    transition: none;
+  }
+}
+
 .actors-eyebrow {
   display: inline-block;
   margin-bottom: 11px;

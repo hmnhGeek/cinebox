@@ -10,7 +10,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ### Added
 - On Explore, artwork fades in, the slide in view zooms very slowly (not with reduced motion), and actors show the opening line of their biography.
-- An Explore page with full-width Studios and Actors sliders, and a page listing all studios. Explore takes the place of Actors in the header; the actors page is reached from its View All.
+- An Explore page with full-width Studios and Actors sliders, and a page listing all studios. It and the actors page have a Back button. Explore takes the place of Actors in the header; the actors page is reached from its View All.
 
 ### Fixed
 - A sync started on a collection card carries on, and still shows its progress, after a page refresh or a visit to another page.

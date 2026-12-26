@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useNavigationType } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import ExploreSlide from "../../components/ExploreSlide/ExploreSlide";
 import { useAuth } from "../../context/AuthContext";
 import exploreApi from "../../service/exploreApi";
@@ -80,6 +81,10 @@ function StudiosPage() {
   return (
     <main className="studios-page">
       <header className="studios-heading">
+        <button type="button" className="studios-back" onClick={() => navigate(-1)}>
+          <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
+          Back
+        </button>
         <span>CineBox Discovery</span>
         <h1>Studios</h1>
       </header>
