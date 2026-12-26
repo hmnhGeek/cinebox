@@ -218,8 +218,40 @@
     --rail-gap: 13px;
   }
 
+  /* The link sits beside the label and its sentence, centred on the two. */
   .collections-heading {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 16px;
+  }
+
+  .collections-heading-copy {
+    display: contents;
+  }
+
+  .collections-heading-copy > .collections-eyebrow {
+    margin: 0;
+  }
+
+  .collections-heading-copy > p {
+    grid-column: 1;
+    margin-top: 7px;
+  }
+
+  .collections-heading-copy > h1 {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+
+  .collections-view-all {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 0 13px;
+  }
+
+  .collections-view-all-more {
+    display: none;
   }
 }
 
@@ -711,8 +743,6 @@
 
 @media (max-width: 600px) {
   .collections-heading {
-    align-items: flex-start;
-    gap: 16px;
     margin-bottom: 27px;
   }
 

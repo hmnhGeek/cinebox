@@ -422,7 +422,9 @@ const CollectionsPage = ({ all = false }) => {
           {!all && collections.length + visiblePhotos.length > 0 && (
             <Link className="collections-view-all" to="/collections">
               <LayoutGrid size={15} aria-hidden="true" />
-              View all collections
+              <span>
+                View all<span className="collections-view-all-more"> collections</span>
+              </span>
             </Link>
           )}
         </header>
