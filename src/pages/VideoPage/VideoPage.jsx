@@ -249,13 +249,18 @@ function VideoPage() {
     : null;
   const playlistReturnTab = playlistFrom?.tab;
 
+  // Favourites remembers its own tab and collection filter.
+  const fromFavorites = location.state?.from?.type === "favorites";
+
   const backLabel = searchReturnPath
     ? "Back to Search Results"
     : discoveryReturnPath
       ? "Back to Discovery"
       : playlistReturnPath
         ? "Back to Playlist"
-        : "Back to Collection";
+        : fromFavorites
+          ? "Back to Favourites"
+          : "Back to Collection";
 
   const thumbnailUrl = videoMetadata?.thumbnailUrl
     ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}${thumbnailVersion ? `&v=${thumbnailVersion}` : ""}`
@@ -285,6 +290,11 @@ function VideoPage() {
       return;
     }
 
+    if (fromFavorites) {
+      navigate("/favorites");
+      return;
+    }
+
     navigate(`/collections/${encodeURIComponent(collectionId)}`);
   }, [
     navigate,
@@ -293,6 +303,7 @@ function VideoPage() {
     discoveryReturnPath,
     playlistReturnPath,
     playlistReturnTab,
+    fromFavorites,
   ]);
 
   const savePlaybackProgress = useCallback(

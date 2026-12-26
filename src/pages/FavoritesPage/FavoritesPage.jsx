@@ -230,7 +230,9 @@ function FavoriteList({ kind, collectionId, onRemoved }) {
   }
 
   function openItem(item) {
-    navigate(`/videos/${item.collectionId}/${item.mediaItemId}`);
+    navigate(`/videos/${item.collectionId}/${item.mediaItemId}`, {
+      state: { from: { type: "favorites" } },
+    });
   }
 
   return (

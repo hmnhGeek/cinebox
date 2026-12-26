@@ -85,6 +85,8 @@ export default function FavoritePhotos({ data, error, onRetry }) {
                 onOpen={() =>
                   navigate(
                     `/photos/${album.collectionId}${album.path ? `?path=${encodeURIComponent(album.path)}` : ""}`,
+                    // The album page then leads back here.
+                    { state: { from: { type: "favorites" } } },
                   )
                 }
               />

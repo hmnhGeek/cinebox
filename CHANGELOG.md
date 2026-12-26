@@ -28,7 +28,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - An Explore page with full-width Studios and Actors sliders, and a page listing all studios. It and the actors page have a Back button. Explore takes the place of Actors in the header; the actors page is reached from its View All.
 
 ### Fixed
-- A film or video opened from a playlist now goes back to that playlist, on the same tab, instead of to its collection.
+- A film or video opened from a playlist or from Favourites now goes back there, instead of to its collection. A playlist reopens on the same tab. A photo album opened from Favourites shows "Favourites" in its breadcrumb, without the collection name.
 - A sync started on a collection card carries on, and still shows its progress, after a page refresh or a visit to another page.
 
 ### Added
