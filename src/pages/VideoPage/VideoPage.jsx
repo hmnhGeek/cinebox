@@ -1321,6 +1321,18 @@ function VideoPage() {
             </div>
           )}
 
+          {plainVideo ? (
+            <MoreVideos
+              collectionId={collectionId}
+              videoId={mediaItemId}
+              folder={metadata.folder}
+            />
+          ) : (
+            <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
+          )}
+
+          {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}
+
           {hasTechnicalInfoSection && (
             <div className="technical-info-section">
               <button
@@ -1332,27 +1344,7 @@ function VideoPage() {
                 aria-expanded={technicalInfoExpanded}
                 aria-controls="technical-info-panel"
               >
-                <span className="technical-info-heading">
-                  <span className="technical-info-icon" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="4" width="18" height="13" rx="2" />
-                      <path d="M8 21h8m-4-4v4M7 9h4m-4 4h7" />
-                    </svg>
-                  </span>
-                  <span>
-                    <strong>Technical information</strong>
-                    <small>File and playback specifications</small>
-                  </span>
-                </span>
+                <span>Technical details</span>
 
                 <span
                   className={`technical-info-chevron${technicalInfoExpanded ? " is-expanded" : ""}`}
@@ -1360,8 +1352,8 @@ function VideoPage() {
                 >
                   <svg
                     viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
+                    width="14"
+                    height="14"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.7"
@@ -1462,18 +1454,6 @@ function VideoPage() {
               </div>
             </div>
           )}
-
-          {plainVideo ? (
-            <MoreVideos
-              collectionId={collectionId}
-              videoId={mediaItemId}
-              folder={metadata.folder}
-            />
-          ) : (
-            <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
-          )}
-
-          {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}
         </section>
       </div>
 

@@ -1103,95 +1103,43 @@
    ========================================= */
 
 .video-page .technical-info-section {
-  margin-top: 56px;
-  border: 1px solid var(--cb-border);
-  border-radius: 12px;
-  background: rgba(28, 27, 25, 0.55);
-  overflow: hidden;
+  margin-top: 44px;
 }
 
 .video-page .technical-info-toggle {
-  display: flex;
-  width: 100%;
-  min-height: 76px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 15px 19px;
-
+  gap: 6px;
+  min-height: 40px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--cb-text);
+  color: var(--cb-text-secondary);
   font-family: inherit;
-  text-align: left;
+  font-size: 13px;
   cursor: pointer;
-
-  transition: background 180ms ease;
+  transition: color 180ms ease;
 }
 
 .video-page .technical-info-toggle:hover {
-  background: rgba(196, 166, 106, 0.045);
+  color: var(--cb-gold-light);
 }
 
 .video-page .technical-info-toggle:focus-visible {
-  outline: 1px solid var(--cb-gold);
-  outline-offset: -3px;
-}
-
-.video-page .technical-info-heading {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  min-width: 0;
-}
-
-.video-page .technical-info-icon {
-  display: grid;
-  width: 37px;
-  height: 37px;
-  flex: 0 0 37px;
-  place-items: center;
-
-  border: 1px solid rgba(196, 166, 106, 0.2);
-  border-radius: 6px;
-  background: rgba(196, 166, 106, 0.07);
-  color: var(--cb-gold);
-}
-
-.video-page .technical-info-heading > span:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.video-page .technical-info-heading strong {
-  color: var(--cb-text);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-}
-
-.video-page .technical-info-heading small {
-  color: var(--cb-text-muted);
-  font-size: 12px;
-  line-height: 1.5;
+  outline: 2px solid var(--cb-gold);
+  outline-offset: 4px;
+  border-radius: 3px;
 }
 
 .video-page .technical-info-chevron {
   display: grid;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
   place-items: center;
-  color: var(--cb-text-muted);
-  transition:
-    transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1),
-    color 180ms ease;
+  color: var(--cb-gold);
+  transition: transform 280ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .video-page .technical-info-chevron.is-expanded {
   transform: rotate(180deg);
-  color: var(--cb-gold);
 }
 
 /*
@@ -1226,8 +1174,8 @@
 }
 
 .video-page .technical-info-content {
-  padding: 0 20px 21px;
-  border-top: 1px solid rgba(53, 51, 46, 0.75);
+  max-width: 820px;
+  border-top: 1px solid var(--cb-border);
 }
 
 .video-page .technical-info-group {
@@ -1383,19 +1331,6 @@
 }
 
 @media (max-width: 650px) {
-  .video-page .technical-info-section {
-    margin-top: 30px;
-  }
-
-  .video-page .technical-info-toggle {
-    min-height: 69px;
-    padding: 13px 14px;
-  }
-
-  .video-page .technical-info-content {
-    padding: 0 15px 18px;
-  }
-
   .video-page .technical-info-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 17px 13px;
