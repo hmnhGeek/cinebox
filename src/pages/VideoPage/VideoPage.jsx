@@ -239,11 +239,23 @@ function VideoPage() {
       ? location.state.returnTo
       : null;
 
+  const playlistFrom =
+    location.state?.from?.type === "playlist" &&
+    typeof location.state.from.playlistId === "string"
+      ? location.state.from
+      : null;
+  const playlistReturnPath = playlistFrom
+    ? `/playlists/${encodeURIComponent(playlistFrom.playlistId)}`
+    : null;
+  const playlistReturnTab = playlistFrom?.tab;
+
   const backLabel = searchReturnPath
     ? "Back to Search Results"
     : discoveryReturnPath
       ? "Back to Discovery"
-      : "Back to Collection";
+      : playlistReturnPath
+        ? "Back to Playlist"
+        : "Back to Collection";
 
   const thumbnailUrl = videoMetadata?.thumbnailUrl
     ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}${thumbnailVersion ? `&v=${thumbnailVersion}` : ""}`
@@ -268,8 +280,20 @@ function VideoPage() {
       return;
     }
 
+    if (playlistReturnPath) {
+      navigate(playlistReturnPath, { state: { tab: playlistReturnTab } });
+      return;
+    }
+
     navigate(`/collections/${encodeURIComponent(collectionId)}`);
-  }, [navigate, collectionId, searchReturnPath, discoveryReturnPath]);
+  }, [
+    navigate,
+    collectionId,
+    searchReturnPath,
+    discoveryReturnPath,
+    playlistReturnPath,
+    playlistReturnTab,
+  ]);
 
   const savePlaybackProgress = useCallback(
     async (progress = null) => {
