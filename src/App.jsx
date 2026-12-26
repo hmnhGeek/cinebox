@@ -23,6 +23,8 @@ import { ActorsFilterProvider } from "./context/ActorsFilterContext";
 import { Toaster } from "react-hot-toast";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import ActorsPage from "./pages/ActorsPage/ActorsPage";
+import ExplorePage from "./pages/ExplorePage/ExplorePage";
+import StudiosPage from "./pages/StudiosPage/StudiosPage";
 import FavoritesPage from "./pages/FavoritesPage/FavoritesPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
@@ -78,6 +80,8 @@ function CineBox() {
 
                 <Route path="/search" element={<SearchResultsPage />} />
 
+                <Route path="/explore" element={<ExplorePage />} />
+                <Route path="/studios" element={<StudiosPage />} />
                 <Route path="/actors" element={<ActorsPage />} />
 
                 <Route path="/favorites" element={<FavoritesPage />} />

@@ -1,0 +1,198 @@
+.explore-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #141413;
+  color: #f0eee8;
+}
+
+.explore-slide-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+img.explore-slide-art,
+.explore-slide-thumbnails img {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+img.explore-slide-art.is-loaded,
+.explore-slide-thumbnails img.is-loaded {
+  opacity: 1;
+}
+
+/* A very slow zoom on the slide being looked at. */
+.explore-slide.is-drifting .explore-slide-art {
+  animation: explore-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes explore-drift {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.explore-slide-thumbnails {
+  display: flex;
+  gap: 2px;
+}
+
+.explore-slide-thumbnails img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.65);
+}
+
+.explore-slide-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 11, 11, 0.82), rgba(11, 11, 11, 0.28) 42%, transparent 66%),
+    linear-gradient(0deg, #0b0b0b, transparent 36%),
+    linear-gradient(180deg, #0b0b0b, transparent 12%);
+}
+
+.explore-slide-copy {
+  position: absolute;
+  left: 4vw;
+  bottom: 13%;
+  max-width: min(620px, 88%);
+}
+
+.explore-slide-copy h3 {
+  margin: 0 0 14px;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(30px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.explore-slide-copy p {
+  margin: 0 0 22px;
+  color: #a5a197;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.explore-slide-copy .explore-slide-tagline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 520px;
+  margin-bottom: 14px;
+  color: #f0eee8;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.55;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.explore-slide-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 0 26px;
+  border: 1px solid #c4a66a;
+  border-radius: 2px;
+  background: rgba(11, 11, 11, 0.5);
+  backdrop-filter: blur(8px);
+  color: #dec58e;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.explore-slide-open:hover {
+  background: #c4a66a;
+  color: #17140e;
+}
+
+.explore-slide-open:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.explore-slide-plain {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, #2a2418, #0f0e0c 70%);
+}
+
+.explore-slide-plain .explore-slide-copy {
+  position: static;
+  padding: 0 20px;
+  max-width: 100%;
+}
+
+.explore-hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The line clamp above would otherwise bring the hidden name back into view. */
+.explore-slide-copy h3.explore-hidden-text {
+  display: block;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .explore-slide-shade {
+    background:
+      linear-gradient(0deg, #0b0b0b 4%, rgba(11, 11, 11, 0.55) 45%, transparent 75%);
+  }
+
+  .explore-slide-copy {
+    left: 18px;
+    bottom: 20px;
+  }
+
+  .explore-slide-copy p {
+    margin-bottom: 14px;
+  }
+
+  .explore-slide-copy .explore-slide-tagline {
+    font-size: 14px;
+  }
+
+  .explore-slide-open {
+    padding: 0 18px;
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-slide-open,
+  img.explore-slide-art,
+  .explore-slide-thumbnails img {
+    transition: none;
+  }
+
+  .explore-slide.is-drifting .explore-slide-art {
+    animation: none;
+  }
+}

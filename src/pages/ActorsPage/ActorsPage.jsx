@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
+  ArrowLeft,
   Image as ImageIcon,
   LoaderCircle,
   RefreshCw,
@@ -308,6 +309,11 @@ function ActorsPage() {
       <section className="actors-content">
         <div className="actors-page-heading">
           <div className="actors-heading-copy">
+            <button type="button" className="actors-back" onClick={() => navigate(-1)}>
+              <ArrowLeft size={19} strokeWidth={1.8} aria-hidden="true" />
+              Back
+            </button>
+
             <span className="actors-eyebrow">CINEBOX DISCOVERY</span>
 
             <h1>Actors</h1>

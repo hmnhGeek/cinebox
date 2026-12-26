@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Settings, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Avatar from "../Avatar/Avatar";
 import "./UserMenu.css";
 
 const PAGES = [
   { path: "/profile", label: "My profile", icon: UserRound },
+  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
   { path: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -63,7 +64,7 @@ export default function UserMenu() {
               <p className="user-menu-role">{isAdmin ? "Administrator" : "Member"}</p>
             </div>
           </div>
-          {PAGES.map(({ path, label, icon: Icon }) => (
+          {PAGES.filter((page) => isAdmin || !page.adminOnly).map(({ path, label, icon: Icon }) => (
             <button
               key={path}
               type="button"

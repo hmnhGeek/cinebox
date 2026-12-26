@@ -4,10 +4,10 @@ import {
   ArrowUpRight,
   Clapperboard,
   Images,
-  LayoutDashboard,
   LoaderCircle,
   Search,
   UsersRound,
+  Compass,
   Gem,
   X,
 } from "lucide-react";
@@ -106,8 +106,10 @@ function Header() {
   const trimmedQuery = query.trim();
   const canSearch = trimmedQuery.length >= 2;
 
-  const isActorsPage =
-    location.pathname === "/actors" || location.pathname.startsWith("/actors/");
+  // The all-studios and all-actors pages are part of Explore.
+  const isExplorePage = ["/explore", "/studios", "/actors"].includes(
+    location.pathname,
+  );
 
   // Photos arrive on their own, so they never hold up movies and actors.
   const photosAnswered = photos.query === trimmedQuery;
@@ -369,30 +371,16 @@ function Header() {
       </div>
 
       <nav className="header-navigation" aria-label="Primary navigation">
-        {isAdmin && (
-          <button
-            type="button"
-            className={`header-navigation-link ${location.pathname.startsWith("/dashboard") ? "is-active" : ""}`}
-            onClick={() => navigate("/dashboard")}
-            aria-label="Dashboard"
-            aria-current={location.pathname.startsWith("/dashboard") ? "page" : undefined}
-            title="Dashboard"
-          >
-            <LayoutDashboard size={17} aria-hidden="true" />
-            <span>Dashboard</span>
-          </button>
-        )}
-
         <button
           type="button"
-          className={`header-navigation-link ${isActorsPage ? "is-active" : ""}`}
-          onClick={() => navigate("/actors")}
-          aria-label="Browse actors"
-          aria-current={isActorsPage ? "page" : undefined}
-          title="Browse actors"
+          className={`header-navigation-link ${isExplorePage ? "is-active" : ""}`}
+          onClick={() => navigate("/explore")}
+          aria-label="Explore studios and actors"
+          aria-current={isExplorePage ? "page" : undefined}
+          title="Explore studios and actors"
         >
-          <UsersRound size={17} aria-hidden="true" />
-          <span>Actors</span>
+          <Compass size={17} aria-hidden="true" />
+          <span>Explore</span>
         </button>
 
         <button
