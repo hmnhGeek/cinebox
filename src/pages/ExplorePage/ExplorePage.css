@@ -1,0 +1,203 @@
+.explore-page {
+  min-height: calc(100vh - 70px);
+  padding-bottom: 60px;
+  background: #0b0b0b;
+  color: #f0eee8;
+}
+
+.explore-rail-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 44px 4vw 18px;
+}
+
+.explore-rail-heading span {
+  display: block;
+  margin-bottom: 8px;
+  color: #c4a66a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.explore-rail-heading h2 {
+  margin: 0;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 400;
+}
+
+.explore-rail-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: #a5a197;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.explore-rail-heading button:hover {
+  color: #dec58e;
+}
+
+.explore-rail-window {
+  position: relative;
+}
+
+.explore-rail-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.explore-rail-track::-webkit-scrollbar {
+  display: none;
+}
+
+.explore-rail-item {
+  flex: 0 0 100%;
+  height: clamp(380px, 40vw, 76vh);
+  scroll-snap-align: start;
+}
+
+.explore-rail-arrow {
+  position: absolute;
+  top: 34%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(222, 197, 142, 0.35);
+  border-radius: 50%;
+  background: rgba(11, 11, 11, 0.55);
+  color: #dec58e;
+  transform: translateY(-50%);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.explore-rail-arrow.is-previous {
+  left: 1.2vw;
+}
+
+.explore-rail-arrow.is-next {
+  right: 1.2vw;
+}
+
+.explore-rail-window:hover .explore-rail-arrow,
+.explore-rail-arrow:focus-visible {
+  opacity: 1;
+}
+
+.explore-rail-heading button:focus-visible,
+.explore-rail-arrow:focus-visible,
+.explore-state button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.explore-rail-marks {
+  display: flex;
+  gap: 8px;
+  padding: 14px 4vw 0;
+}
+
+.explore-rail-marks i {
+  width: 28px;
+  height: 2px;
+  background: #35332e;
+  transition: background 0.25s ease;
+}
+
+.explore-rail-marks i.is-current {
+  background: #c4a66a;
+}
+
+.explore-loading {
+  height: clamp(380px, 40vw, 76vh);
+  background: linear-gradient(100deg, #111110 30%, #1c1b19 50%, #111110 70%);
+  background-size: 220% 100%;
+  animation: explore-shimmer 1.6s linear infinite;
+}
+
+.explore-state {
+  padding: 110px 24px;
+  text-align: center;
+}
+
+.explore-state h2 {
+  margin: 0 0 10px;
+  font-weight: 400;
+}
+
+.explore-state p {
+  margin: 0 0 20px;
+  color: #a5a197;
+}
+
+.explore-state button {
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid #35332e;
+  border-radius: 4px;
+  background: transparent;
+  color: #dec58e;
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes explore-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .explore-rail-heading {
+    padding: 30px 18px 14px;
+  }
+
+  .explore-rail-item,
+  .explore-loading {
+    height: clamp(280px, 90vw, 420px);
+  }
+
+  .explore-rail-marks {
+    padding: 12px 18px 0;
+  }
+
+  .explore-rail-marks i {
+    width: 18px;
+  }
+}
+
+/* Touch screens swipe; arrows would only cover the picture. */
+@media (hover: none) {
+  .explore-rail-arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-rail-arrow,
+  .explore-rail-marks i {
+    transition: none;
+  }
+
+  .explore-loading {
+    animation: none;
+  }
+}

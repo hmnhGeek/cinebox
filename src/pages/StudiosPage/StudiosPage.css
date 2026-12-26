@@ -1,0 +1,97 @@
+.studios-page {
+  min-height: calc(100vh - 70px);
+  padding: 40px 42px 70px;
+  background: #141413;
+  color: #f0eee8;
+}
+
+.studios-heading,
+.studios-grid {
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+.studios-heading {
+  margin-bottom: 30px;
+}
+
+.studios-heading span {
+  display: block;
+  margin-bottom: 10px;
+  color: #c4a66a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.studios-heading h1 {
+  margin: 0;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+}
+
+.studios-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 20px;
+}
+
+.studios-card {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #302e29;
+  border-radius: 6px;
+}
+
+.studios-card .explore-slide-copy {
+  left: 24px;
+  bottom: 22px;
+}
+
+.studios-card .explore-slide-copy h3 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+
+.studios-card .explore-slide-copy p {
+  margin-bottom: 14px;
+}
+
+.studios-status {
+  padding: 40px 0;
+  color: #a5a197;
+  text-align: center;
+}
+
+.studios-status button {
+  min-height: 40px;
+  margin-left: 8px;
+  padding: 0 18px;
+  border: 1px solid #35332e;
+  border-radius: 4px;
+  background: transparent;
+  color: #dec58e;
+  font: inherit;
+  cursor: pointer;
+}
+
+.studios-status button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .studios-page {
+    padding: 26px 14px 50px;
+  }
+
+  .studios-card {
+    aspect-ratio: 4 / 3;
+  }
+
+  .studios-card .explore-slide-copy {
+    left: 16px;
+    bottom: 16px;
+  }
+}

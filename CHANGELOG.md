@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- An Explore page with full-width Studios and Actors sliders, and a page listing all studios. Explore takes the place of Actors in the header; the actors page is reached from its View All.
+
 ### Fixed
 - A sync started on a collection card carries on, and still shows its progress, after a page refresh or a visit to another page.
 
