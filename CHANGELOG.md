@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ### Changed
 - Explore is the first tab in the header.
+- Dashboard has moved from the header into the account menu, above Settings. Only administrators see it.
 
 ### Added
 - On Explore, artwork fades in, the slide in view zooms very slowly (not with reduced motion), and actors show the opening line of their biography.

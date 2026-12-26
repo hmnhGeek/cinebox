@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Clapperboard,
   Images,
-  LayoutDashboard,
   LoaderCircle,
   Search,
   UsersRound,
@@ -383,20 +382,6 @@ function Header() {
           <Compass size={17} aria-hidden="true" />
           <span>Explore</span>
         </button>
-
-        {isAdmin && (
-          <button
-            type="button"
-            className={`header-navigation-link ${location.pathname.startsWith("/dashboard") ? "is-active" : ""}`}
-            onClick={() => navigate("/dashboard")}
-            aria-label="Dashboard"
-            aria-current={location.pathname.startsWith("/dashboard") ? "page" : undefined}
-            title="Dashboard"
-          >
-            <LayoutDashboard size={17} aria-hidden="true" />
-            <span>Dashboard</span>
-          </button>
-        )}
 
         <button
           type="button"
