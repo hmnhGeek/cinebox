@@ -64,18 +64,21 @@ export const getPlaylistsHolding = (mediaItemId, options) =>
   );
 
 // Writes are queued: the database takes one at a time.
-export const createPlaylist = (name) =>
+export const createPlaylist = (name, description = "") =>
   queueWrite(async () =>
     withCovers(
-      await request(PLAYLISTS_URL, { method: "POST", body: { name } }),
+      await request(PLAYLISTS_URL, {
+        method: "POST",
+        body: { name, description },
+      }),
     ),
   );
 
-export const renamePlaylist = (playlistId, name) =>
+export const updatePlaylist = (playlistId, name, description) =>
   queueWrite(() =>
     request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}`, {
       method: "PUT",
-      body: { name },
+      body: { name, description },
     }),
   );
 

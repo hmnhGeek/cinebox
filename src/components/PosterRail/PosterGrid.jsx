@@ -2,10 +2,13 @@ import { X } from "lucide-react";
 import Poster from "./Poster";
 import "./PosterRail.css";
 
-/** A wrapping grid of posters, each with an optional remove button. */
-function PosterGrid({ label, items, removeLabel, onRemove }) {
+/** A wrapping grid of posters or landscape cards, each with an optional remove button. */
+function PosterGrid({ label, items, removeLabel, onRemove, landscape }) {
   return (
-    <ul className="postergrid" aria-label={label}>
+    <ul
+      className={`postergrid${landscape ? " is-landscape" : ""}`}
+      aria-label={label}
+    >
       {items.map((item) => (
         <Poster item={item} key={item.id}>
           {onRemove && (

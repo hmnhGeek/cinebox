@@ -3,35 +3,24 @@ import { ListVideo } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
 import "./PlaylistDialogs.css";
 
-/** Names a new playlist, or renames or deletes one (when onDelete is given). */
-function PlaylistNameDialog({ initialName = "", onSave, onDelete, onClose }) {
+/** Creates a playlist, or edits one (when editing is set). */
+function PlaylistNameDialog({
+  initialName = "",
+  initialDescription = "",
+  onSave,
+  editing = false,
+  onClose,
+}) {
   const [name, setName] = useState(initialName);
-  const [confirming, setConfirming] = useState(false);
-  const editing = Boolean(onDelete);
+  const [description, setDescription] = useState(initialDescription);
 
   return (
     <CineDialog
       icon={ListVideo}
       title={editing ? "Edit playlist" : "New playlist"}
-      note={editing ? "Deleting a playlist keeps every film and video." : undefined}
       submitLabel={editing ? "Save" : "Create"}
       submitDisabled={!name.trim()}
-      extra={
-        editing
-          ? {
-              label: confirming ? "Press again to delete" : "Delete playlist",
-              tone: confirming ? "danger-confirm" : "danger",
-              onClick: async () => {
-                if (!confirming) {
-                  setConfirming(true);
-                  return;
-                }
-                await onDelete();
-              },
-            }
-          : undefined
-      }
-      onSubmit={() => onSave(name.trim())}
+      onSubmit={() => onSave(name.trim(), description.trim())}
       onClose={onClose}
     >
       <label className="playlistdialog-field">
@@ -41,6 +30,16 @@ function PlaylistNameDialog({ initialName = "", onSave, onDelete, onClose }) {
           value={name}
           maxLength={80}
           onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+
+      <label className="playlistdialog-field">
+        <span>Description (optional)</span>
+        <textarea
+          value={description}
+          maxLength={300}
+          rows={3}
+          onChange={(event) => setDescription(event.target.value)}
         />
       </label>
     </CineDialog>

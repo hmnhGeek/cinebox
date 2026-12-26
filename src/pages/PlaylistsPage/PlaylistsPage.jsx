@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Film, ListVideo, Plus } from "lucide-react";
+import { Film, ListVideo, Plus, Trash2 } from "lucide-react";
+import CineDialog from "../../components/CineDialog/CineDialog";
 import PlaylistNameDialog from "../../components/PlaylistDialogs/PlaylistNameDialog";
-import { createPlaylist, getPlaylists } from "../../service/playlistApi";
+import {
+  createPlaylist,
+  deletePlaylist,
+  getPlaylists,
+} from "../../service/playlistApi";
 import "./PlaylistsPage.css";
 
 const countLabel = (count) => `${count} ${count === 1 ? "title" : "titles"}`;
@@ -41,6 +46,7 @@ export default function PlaylistsPage() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [naming, setNaming] = useState(false);
+  const [deleting, setDeleting] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,9 +63,17 @@ export default function PlaylistsPage() {
     return () => controller.abort();
   }, [attempt]);
 
-  async function create(name) {
-    const playlist = await createPlaylist(name);
+  async function create(name, description) {
+    const playlist = await createPlaylist(name, description);
     navigate(`/playlists/${playlist.id}`);
+  }
+
+  async function destroy() {
+    await deletePlaylist(deleting.id);
+    setPlaylists((current) =>
+      current.filter((playlist) => playlist.id !== deleting.id),
+    );
+    setDeleting(null);
   }
 
   return (
@@ -127,6 +141,15 @@ export default function PlaylistsPage() {
                     {countLabel(playlist.count)}
                   </span>
                 </Link>
+                <button
+                  type="button"
+                  className="playlists-delete"
+                  aria-label={`Delete playlist: ${playlist.name}`}
+                  title="Delete playlist"
+                  onClick={() => setDeleting(playlist)}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
               </li>
             ))}
           </ul>
@@ -135,6 +158,22 @@ export default function PlaylistsPage() {
 
       {naming && (
         <PlaylistNameDialog onSave={create} onClose={() => setNaming(false)} />
+      )}
+
+      {deleting && (
+        <CineDialog
+          icon={Trash2}
+          title="Delete playlist?"
+          note={deleting.name}
+          submitLabel="Delete"
+          busyLabel="Deleting..."
+          onSubmit={destroy}
+          onClose={() => setDeleting(null)}
+        >
+          <p className="playlists-confirm">
+            Every film and video in it stays in your library.
+          </p>
+        </CineDialog>
       )}
     </main>
   );

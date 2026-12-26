@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ListVideo, Plus } from "lucide-react";
+import { Check, ListVideo, Plus } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
 import {
   addToPlaylist,
@@ -10,8 +10,11 @@ import {
 } from "../../service/playlistApi";
 import "./PlaylistDialogs.css";
 
-/** Ticks the playlists a film or video is in. Each tick is saved as it is made. */
-function AddToPlaylistDialog({ mediaItemId, title, onClose }) {
+/** Each playlist has an Add button, for one title or several. A change is saved as it is made. */
+function AddToPlaylistDialog({ mediaItemIds, title, onClose }) {
+  const several = mediaItemIds.length > 1;
+  const mediaItemId = several ? null : mediaItemIds[0];
+  const [added, setAdded] = useState(false);
   const [playlists, setPlaylists] = useState(null);
   const [holding, setHolding] = useState(() => new Set());
   const [busy, setBusy] = useState(() => new Set());
@@ -25,7 +28,8 @@ function AddToPlaylistDialog({ mediaItemId, title, onClose }) {
 
     Promise.all([
       getPlaylists({ signal }),
-      getPlaylistsHolding(mediaItemId, { signal }),
+      // With several there is nothing to tick; adding what is there changes nothing.
+      mediaItemId ? getPlaylistsHolding(mediaItemId, { signal }) : [],
     ])
       .then(([all, ids]) => {
         setPlaylists(all);
@@ -61,7 +65,28 @@ function AddToPlaylistDialog({ mediaItemId, title, onClose }) {
     }
   }
 
-  // A new playlist is made to put this in it.
+  async function addAll(playlistId) {
+    for (const id of mediaItemIds) {
+      await addToPlaylist(playlistId, id);
+      setAdded(true);
+    }
+  }
+
+  async function addSeveral(playlistId) {
+    setError("");
+    flag(setBusy, playlistId, true);
+
+    try {
+      await addAll(playlistId);
+      flag(setHolding, playlistId, true);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      flag(setBusy, playlistId, false);
+    }
+  }
+
+  // A new playlist is made to put these in it.
   async function create() {
     if (!name.trim() || creating) return;
     setCreating(true);
@@ -69,10 +94,10 @@ function AddToPlaylistDialog({ mediaItemId, title, onClose }) {
 
     try {
       const playlist = await createPlaylist(name);
-      await addToPlaylist(playlist.id, mediaItemId);
       setPlaylists((current) => [playlist, ...(current ?? [])]);
-      flag(setHolding, playlist.id, true);
       setName("");
+      await addAll(playlist.id);
+      flag(setHolding, playlist.id, true);
     } catch (failure) {
       setError(failure.message);
     } finally {
@@ -87,8 +112,8 @@ function AddToPlaylistDialog({ mediaItemId, title, onClose }) {
       note={title}
       submitLabel="Done"
       cancellable={false}
-      onSubmit={onClose}
-      onClose={onClose}
+      onSubmit={() => onClose(added)}
+      onClose={() => onClose(added)}
     >
       <div className="playlistdialog-new">
         <input
@@ -133,15 +158,40 @@ function AddToPlaylistDialog({ mediaItemId, title, onClose }) {
         <ul className="playlistdialog-list">
           {playlists.map((playlist) => (
             <li key={playlist.id}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={holding.has(playlist.id)}
-                  disabled={busy.has(playlist.id)}
-                  onChange={(event) => toggle(playlist.id, event.target.checked)}
-                />
+              <div className="playlistdialog-row">
                 <span>{playlist.name}</span>
-              </label>
+                {/* With one title, pressing Added takes it out again. */}
+                <button
+                  type="button"
+                  className={holding.has(playlist.id) ? "is-added" : ""}
+                  disabled={
+                    busy.has(playlist.id) ||
+                    (several && holding.has(playlist.id))
+                  }
+                  title={
+                    !several && holding.has(playlist.id)
+                      ? "Remove from this playlist"
+                      : undefined
+                  }
+                  aria-label={`${holding.has(playlist.id) ? "Added to" : "Add to"} ${playlist.name}`}
+                  onClick={() =>
+                    several
+                      ? addSeveral(playlist.id)
+                      : toggle(playlist.id, !holding.has(playlist.id))
+                  }
+                >
+                  {holding.has(playlist.id) ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      Added
+                    </>
+                  ) : busy.has(playlist.id) ? (
+                    "Adding..."
+                  ) : (
+                    "Add"
+                  )}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

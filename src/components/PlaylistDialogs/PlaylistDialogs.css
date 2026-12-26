@@ -7,6 +7,8 @@
 }
 
 .playlistdialog-field input,
+.playlistdialog-field textarea,
+.playlistdialog-search,
 .playlistdialog-new input {
   width: 100%;
   min-width: 0;
@@ -21,7 +23,15 @@
   font-size: 16px;
 }
 
+.playlistdialog-field textarea {
+  padding: 10px 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .playlistdialog-field input:focus-visible,
+.playlistdialog-field textarea:focus-visible,
+.playlistdialog-search:focus-visible,
 .playlistdialog-new input:focus-visible {
   outline: 2px solid #d3b98b;
   outline-offset: 2px;
@@ -32,7 +42,8 @@
   gap: 10px;
 }
 
-.playlistdialog-new button {
+.playlistdialog-new button,
+.playlistdialog-row button {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -48,7 +59,28 @@
   cursor: pointer;
 }
 
-.playlistdialog-new button:hover:not(:disabled) {
+.playlistdialog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.playlistdialog-row button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 86px;
+  min-height: 36px;
+}
+
+.playlistdialog-new button:hover:not(:disabled),
+.playlistdialog-row button:hover:not(:disabled) {
   border-color: #c4a66a;
 }
 
@@ -58,31 +90,33 @@
   list-style: none;
 }
 
-.playlistdialog-list label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 7px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.playlistdialog-list label:hover {
-  background: #1c1b19;
-}
-
-.playlistdialog-list input {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-  accent-color: #c4a66a;
-}
-
-.playlistdialog-list span {
+.playlistdialog-row span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.playlistdialog-row .playlistdialog-title {
+  flex: 1;
+}
+
+.playlistdialog-title small {
+  display: block;
+  margin-top: 2px;
+  color: #a5a197;
+  font-size: 12px;
+}
+
+.playlistdialog-row img {
+  width: 72px;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: #1c1b19;
+  object-fit: cover;
+}
+
+.playlistdialog-row .is-added {
+  border-color: rgba(196, 166, 106, 0.45);
 }
 
 .playlistdialog-note,

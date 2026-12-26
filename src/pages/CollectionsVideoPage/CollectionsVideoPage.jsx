@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { Film, SquareCheck } from "lucide-react";
 import SelectionBar from "../../components/SelectionBar/SelectionBar";
+import AddToPlaylistDialog from "../../components/PlaylistDialogs/AddToPlaylistDialog";
 import VideoGrid from "../../components/videoGrid/VideoGrid";
 import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import {
@@ -617,10 +618,10 @@ const CollectionVideosPage = () => {
               </span>
             </div>
 
-            {isAdmin && videos.length > 0 && (
+            {videos.length > 0 && (
               <div className="collectionpage-actions">
                 {/* Films have their previews in the Tasks menu. */}
-                {!type.filmFeatures && (
+                {isAdmin && !type.filmFeatures && (
                   <button
                     type="button"
                     className="collectionpage-action"
@@ -694,12 +695,26 @@ const CollectionVideosPage = () => {
           <SelectionBar
             count={selected.size}
             filmFeatures={type.filmFeatures}
+            canEdit={isAdmin}
+            onPlaylist={() => setDetailsOpen("playlist")}
             onAdd={() => setDetailsOpen("add")}
             onRemove={() => setDetailsOpen("remove")}
             onSelectAll={() =>
               setPicking({ id, on: true, ids: new Map(videos.map((video) => [video.id, video])) })
             }
             onDone={() => setPicking({ id, on: false, ids: new Map() })}
+          />
+        )}
+
+        {detailsOpen === "playlist" && (
+          <AddToPlaylistDialog
+            mediaItemIds={[...selected.keys()]}
+            title={`${selected.size} selected`}
+            onClose={(added) => {
+              setDetailsOpen(null);
+              // Done with this selection once it has gone somewhere.
+              if (added) setPicking({ id, on: false, ids: new Map() });
+            }}
           />
         )}
 

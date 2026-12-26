@@ -152,10 +152,24 @@
   }
 }
 
+/* Videos have a wide picture and no poster. */
+.postergrid.is-landscape {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.postergrid.is-landscape .posterrail-art,
+.postergrid.is-landscape .posterrail-art img {
+  aspect-ratio: 16 / 9;
+}
+
 @media (max-width: 700px) {
   .postergrid {
     grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
     gap: 22px 14px;
+  }
+
+  .postergrid.is-landscape {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
 }
 

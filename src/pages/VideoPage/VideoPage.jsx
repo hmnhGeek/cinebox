@@ -1343,7 +1343,7 @@ function VideoPage() {
 
       {playlistOpen && (
         <AddToPlaylistDialog
-          mediaItemId={mediaItemId}
+          mediaItemIds={[mediaItemId]}
           title={metadata.title}
           onClose={() => setPlaylistOpen(false)}
         />
