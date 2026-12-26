@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import ExploreSlide from "../../components/ExploreSlide/ExploreSlide";
 import { useAuth } from "../../context/AuthContext";
 import exploreApi from "../../service/exploreApi";
+import { glideToSlide, onSidewaysGesture, useGlidingPage } from "./glide";
 import { recall, remember } from "../../service/browseMemory";
 import "./ExplorePage.css";
 
@@ -38,21 +39,45 @@ function Rail({ eyebrow, title, onViewAll, items, renderSlide, index, onIndex })
     if (element) element.scrollLeft = startAt.current * element.clientWidth;
   }, []);
 
-  const step = (direction) => {
-    const element = track.current;
-    const next = (index + direction + items.length) % items.length;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const endGlide = useRef(() => {});
+  // Where the row is heading, so quick clicks count from there.
+  const heading = useRef(null);
 
-    element.scrollTo({
-      left: next * element.clientWidth,
-      behavior: calm ? "auto" : "smooth",
-    });
+  const goTo = useCallback((slide) => {
+    endGlide.current();
+    heading.current = slide;
+    endGlide.current = glideToSlide(track.current, slide);
+  }, []);
+
+  /** A finger or pointer takes over. */
+  const release = () => {
+    endGlide.current();
+    heading.current = null;
   };
+
+  const step = (direction) => {
+    const from = heading.current ?? index;
+    goTo((from + direction + items.length) % items.length);
+  };
+
+  useEffect(
+    () =>
+      onSidewaysGesture(track.current, (direction) => {
+        const element = track.current;
+        const from = Math.round(element.scrollLeft / element.clientWidth);
+        // A swipe stops at the ends; only the arrows go round.
+        goTo(Math.max(0, Math.min(items.length - 1, from + direction)));
+      }),
+    [goTo, items.length],
+  );
+
+  useEffect(() => () => endGlide.current(), []);
 
   const handleScroll = () => {
     const element = track.current;
     const current = Math.round(element.scrollLeft / element.clientWidth);
     if (current !== index) onIndex(current);
+    if (current === heading.current) heading.current = null;
   };
 
   return (
@@ -60,7 +85,12 @@ function Rail({ eyebrow, title, onViewAll, items, renderSlide, index, onIndex })
       <RailHeading eyebrow={eyebrow} title={title} onViewAll={onViewAll} />
 
       <div className="explore-rail-window">
-        <div className="explore-rail-track" ref={track} onScroll={handleScroll}>
+        <div
+          className="explore-rail-track"
+          ref={track}
+          onScroll={handleScroll}
+          onPointerDown={release}
+        >
           {items.map((item, position) => (
             <div
               className="explore-rail-item"
@@ -119,6 +149,8 @@ function ExplorePage() {
   const [studioIndex, setStudioIndex] = useState(kept?.studioIndex ?? 0);
   const [actorIndex, setActorIndex] = useState(kept?.actorIndex ?? 0);
   const place = useRef(kept?.scrollY ?? 0);
+
+  useGlidingPage();
 
   useEffect(() => {
     if (kept) return undefined;

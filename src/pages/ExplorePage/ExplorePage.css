@@ -69,6 +69,8 @@
   flex: 0 0 100%;
   height: clamp(380px, 40vw, 76vh);
   scroll-snap-align: start;
+  /* A hard swipe moves one slide, not several. */
+  scroll-snap-stop: always;
 }
 
 .explore-rail-arrow {
