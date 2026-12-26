@@ -68,7 +68,7 @@ function Rail({ eyebrow, title, onViewAll, items, renderSlide, index, onIndex })
               role="group"
               aria-label={`${position + 1} of ${items.length}`}
             >
-              {renderSlide(item)}
+              {renderSlide(item, position === index)}
             </div>
           ))}
         </div>
@@ -197,9 +197,10 @@ function ExplorePage() {
               items={data.studios}
               index={studioIndex}
               onIndex={setStudioIndex}
-              renderSlide={(studio) => (
+              renderSlide={(studio, current) => (
                 <ExploreSlide
                   bare
+                  drift={current}
                   name={studio.name}
                   titleCount={studio.titleCount}
                   imageUrl={studio.bannerUrl}
@@ -222,8 +223,10 @@ function ExplorePage() {
               items={data.actors}
               index={actorIndex}
               onIndex={setActorIndex}
-              renderSlide={(actor) => (
+              renderSlide={(actor, current) => (
                 <ExploreSlide
+                  drift={current}
+                  tagline={actor.tagline}
                   name={actor.name}
                   titleCount={actor.titleCount}
                   imageUrl={actor.backdropUrl}

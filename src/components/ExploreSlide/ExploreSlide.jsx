@@ -13,12 +13,26 @@ function ExploreSlide({
   imageUrl,
   position,
   thumbnailUrls = [],
+  tagline,
   bare = false,
+  drift = false,
   onOpen,
 }) {
   const [failed, setFailed] = useState([]);
+  const [loaded, setLoaded] = useState([]);
   const usable = (url) => url && !failed.includes(url);
   const fail = (url) => () => setFailed((current) => [...current, url]);
+
+  // A picture fades in once it has arrived, including one already in the cache.
+  const arrive = (url) =>
+    setLoaded((current) => (current.includes(url) ? current : [...current, url]));
+  const fade = (url) => ({
+    className: loaded.includes(url) ? "is-loaded" : "",
+    onLoad: () => arrive(url),
+    ref: (image) => {
+      if (image?.complete && image.naturalWidth > 0) arrive(url);
+    },
+  });
 
   const picture = usable(imageUrl) ? imageUrl : null;
   const thumbnails = picture ? [] : thumbnailUrls.filter(usable);
@@ -26,10 +40,13 @@ function ExploreSlide({
   const titles = `${titleCount.toLocaleString()} ${titleCount === 1 ? "title" : "titles"}`;
 
   return (
-    <div className={`explore-slide ${plain ? "explore-slide-plain" : ""}`}>
+    <div
+      className={`explore-slide ${plain ? "explore-slide-plain" : ""} ${drift ? "is-drifting" : ""}`}
+    >
       {picture && (
         <img
-          className="explore-slide-art"
+          {...fade(picture)}
+          className={`explore-slide-art ${loaded.includes(picture) ? "is-loaded" : ""}`}
           src={picture}
           alt=""
           loading="lazy"
@@ -44,7 +61,7 @@ function ExploreSlide({
       {thumbnails.length > 0 && (
         <div className="explore-slide-art explore-slide-thumbnails">
           {thumbnails.map((url) => (
-            <img key={url} src={url} alt="" loading="lazy" onError={fail(url)} />
+            <img key={url} {...fade(url)} src={url} alt="" loading="lazy" onError={fail(url)} />
           ))}
         </div>
       )}
@@ -53,6 +70,7 @@ function ExploreSlide({
 
       <div className="explore-slide-copy">
         <h3 className={bare && picture ? "explore-hidden-text" : ""}>{name}</h3>
+        {tagline && <p className="explore-slide-tagline">{tagline}</p>}
         <p>{titles}</p>
         <button
           type="button"
