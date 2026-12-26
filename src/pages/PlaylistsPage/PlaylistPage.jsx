@@ -4,6 +4,7 @@ import { ArrowLeft, ListVideo, Pencil, Plus } from "lucide-react";
 import AddTitlesDialog from "../../components/PlaylistDialogs/AddTitlesDialog";
 import PosterGrid from "../../components/PosterRail/PosterGrid";
 import PlaylistNameDialog from "../../components/PlaylistDialogs/PlaylistNameDialog";
+import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import cineToast from "../../components/CineToast/CineToast";
 import {
   getPlaylist,
@@ -12,6 +13,41 @@ import {
 } from "../../service/playlistApi";
 import "./PlaylistsPage.css";
 
+// Sorting changes only what is shown; the playlist keeps the order titles were added in.
+const SORT_OPTIONS = [
+  { key: "added-asc", group: "Order added", label: "First added" },
+  { key: "added-desc", group: "Order added", label: "Last added" },
+  { key: "title-asc", group: "Title", label: "A to Z" },
+  { key: "title-desc", group: "Title", label: "Z to A" },
+  { key: "year-desc", group: "Release year", label: "Newest first" },
+  { key: "year-asc", group: "Release year", label: "Oldest first" },
+];
+const SORT_STORAGE_KEY = "cinebox.playlistSort";
+
+/** Items arrive in the order they were added. A title without a year goes last. */
+function sorted(items, key) {
+  const [by, direction] = key.split("-");
+  const sign = direction === "asc" ? 1 : -1;
+
+  if (by === "added") return sign === 1 ? items : [...items].reverse();
+
+  return [...items].sort((first, second) => {
+    if (by === "year") {
+      if (!first.meta || !second.meta) {
+        return Number(!first.meta) - Number(!second.meta);
+      }
+      if (first.meta !== second.meta) return sign * (first.meta - second.meta);
+    }
+
+    const titles = first.title.localeCompare(second.title, undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+    // Titles of one year stay A to Z.
+    return by === "title" ? sign * titles : titles;
+  });
+}
+
 function Playlist({ playlistId }) {
   const [playlist, setPlaylist] = useState(null);
   const [error, setError] = useState("");
@@ -19,6 +55,9 @@ function Playlist({ playlistId }) {
   const [adding, setAdding] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [chosenTab, setChosenTab] = useState("films");
+  const [chosenSort, setChosenSort] = useState(
+    () => window.localStorage.getItem(SORT_STORAGE_KEY) || "added-asc",
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -34,6 +73,11 @@ function Playlist({ playlistId }) {
 
     return () => controller.abort();
   }, [playlistId, attempt]);
+
+  function chooseSort(key) {
+    setChosenSort(key);
+    window.localStorage.setItem(SORT_STORAGE_KEY, key);
+  }
 
   async function save(name, description) {
     await updatePlaylist(playlistId, name, description);
@@ -73,6 +117,15 @@ function Playlist({ playlistId }) {
   // Tabs only when there is something to switch between.
   const tabbed = films.length > 0 && videos.length > 0;
   const tab = tabbed ? chosenTab : videos.length > 0 ? "videos" : "films";
+  const current = tab === "videos" ? videos : films;
+  // Videos carry no release year.
+  const sortOptions = current.some((item) => item.meta)
+    ? SORT_OPTIONS
+    : SORT_OPTIONS.filter((option) => option.group !== "Release year");
+  const sortKey = sortOptions.some((option) => option.key === chosenSort)
+    ? chosenSort
+    : "added-asc";
+  const sortable = current.length > 1;
 
   return (
     <main className="app playlists-page">
@@ -154,33 +207,48 @@ function Playlist({ playlistId }) {
               </div>
             ) : (
               <>
-                {tabbed && (
-                  <div
-                    className="playlists-tabs"
-                    role="tablist"
-                    aria-label="Kinds of title"
-                  >
-                    {[
-                      ["films", "Films", films.length],
-                      ["videos", "Videos", videos.length],
-                    ].map(([key, label, count]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === key}
-                        className={`playlists-tab${tab === key ? " is-active" : ""}`}
-                        onClick={() => setChosenTab(key)}
+                {(tabbed || sortable) && (
+                  <div className="playlists-toolbar">
+                    {tabbed && (
+                      <div
+                        className="playlists-tabs"
+                        role="tablist"
+                        aria-label="Kinds of title"
                       >
-                        {label}
-                        <span>{count}</span>
-                      </button>
-                    ))}
+                        {[
+                          ["films", "Films", films.length],
+                          ["videos", "Videos", videos.length],
+                        ].map(([key, label, count]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === key}
+                            className={`playlists-tab${tab === key ? " is-active" : ""}`}
+                            onClick={() => setChosenTab(key)}
+                          >
+                            {label}
+                            <span>{count}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {sortable && (
+                      <div className="playlists-sort">
+                        <span id="playlist-sort-label">Sort by</span>
+                        <SortDropdown
+                          options={sortOptions}
+                          value={sortKey}
+                          onChange={chooseSort}
+                          labelId="playlist-sort-label"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
                 <PosterGrid
                   label={playlist.name}
-                  items={tab === "videos" ? videos : films}
+                  items={sorted(current, sortKey)}
                   landscape={tab === "videos"}
                   removeLabel="Remove from playlist"
                   onRemove={remove}
