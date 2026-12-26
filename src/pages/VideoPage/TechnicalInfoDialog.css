@@ -1,0 +1,51 @@
+.techdialog-group h3 {
+  margin: 0 0 8px;
+  color: #c4a66a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+}
+
+.techdialog-group dl {
+  margin: 0;
+}
+
+.techdialog-group dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #292722;
+  font-size: 13.5px;
+}
+
+.techdialog-group dl > div:last-child {
+  border-bottom: 0;
+}
+
+.techdialog-group dt {
+  color: #a5a197;
+}
+
+.techdialog-group dd {
+  min-width: 0;
+  margin: 0;
+  color: #f0eee8;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.techdialog-note,
+.techdialog-error {
+  margin: 0;
+  color: #a5a197;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.techdialog-error {
+  color: #d9847c;
+}

@@ -3,8 +3,12 @@ import { isPlainVideo } from "../../service/collectionTypes";
 import VideoDetailsDialog from "../../components/VideoDetailsDialog/VideoDetailsDialog";
 import ThumbnailDialog from "../../components/ThumbnailDialog/ThumbnailDialog";
 import MoreVideos from "./MoreVideos";
+import SimilarFilms from "./SimilarFilms";
+import StudioTile from "./StudioTile";
+import TechnicalInfoDialog from "./TechnicalInfoDialog";
+import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Pencil, Play } from "lucide-react";
+import { Check, Gem, Image, Info, Pencil, Play } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -175,12 +179,11 @@ function VideoPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { settings, loading: settingsLoading } = useSettings();
+  const { settings } = useSettings();
 
   const pageRef = useRef(null);
   const lastPlaybackTimeRef = useRef(0);
   const playbackDurationRef = useRef(0);
-  const technicalInfoPreferenceAppliedRef = useRef(false);
   const autoPlayHandledRef = useRef(null);
 
   const [videoMetadata, setVideoMetadata] = useState(null);
@@ -205,13 +208,11 @@ function VideoPage() {
   const [technicalInfo, setTechnicalInfo] = useState(null);
   const [technicalInfoLoading, setTechnicalInfoLoading] = useState(false);
   const [technicalInfoError, setTechnicalInfoError] = useState("");
-  const [technicalInfoExpanded, setTechnicalInfoExpanded] = useState(false);
+  const [technicalInfoOpen, setTechnicalInfoOpen] = useState(false);
   const [technicalInfoRequesting, setTechnicalInfoRequesting] = useState(false);
 
   const defaultMuted = settings?.playback?.defaultMuted ?? true;
 
-  const expandTechnicalInfoByDefault =
-    settings?.library?.expandTechnicalInfo ?? false;
 
   const discoveryReturnPath =
     location.state?.from?.type === "discovery" &&
@@ -502,9 +503,7 @@ function VideoPage() {
     async function loadTechnicalInfo() {
       setTechnicalInfo(null);
       setTechnicalInfoError("");
-      setTechnicalInfoExpanded(false);
       setTechnicalInfoLoading(true);
-      technicalInfoPreferenceAppliedRef.current = false;
 
       if (!mediaItemId) {
         setTechnicalInfoLoading(false);
@@ -533,14 +532,6 @@ function VideoPage() {
     };
   }, [mediaItemId]);
 
-  useEffect(() => {
-    if (settingsLoading || technicalInfoPreferenceAppliedRef.current) {
-      return;
-    }
-
-    setTechnicalInfoExpanded(expandTechnicalInfoByDefault);
-    technicalInfoPreferenceAppliedRef.current = true;
-  }, [settingsLoading, expandTechnicalInfoByDefault, mediaItemId]);
 
   // Poll while the backend is extracting technical information.
   useEffect(() => {
@@ -940,37 +931,64 @@ function VideoPage() {
       )}
 
       <div className="movie-content">
+        <button
+          type="button"
+          className="back-to-collection"
+          onClick={handleBackToCollection}
+          aria-label={backLabel}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>{backLabel}</span>
+        </button>
+
         <section
           className={`movie-hero${plainVideo ? " movie-hero-video" : ""}`}
         >
-          <div className="hero-copy">
+          {plainVideo ? (
             <button
               type="button"
-              className="back-to-collection"
-              onClick={handleBackToCollection}
-              aria-label={backLabel}
+              className="hero-poster hero-poster-video"
+              onClick={handlePlay}
+              disabled={playbackProgressLoading}
+              aria-label={`Play ${metadata.title || "video"}`}
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="19"
-                height="19"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M19 12H5" />
-                <path d="m12 19-7-7 7-7" />
-              </svg>
-              <span>{backLabel}</span>
+              <img
+                src={thumbnailUrl}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
+              <span className="hero-poster-play" aria-hidden="true">
+                <Play size={24} fill="currentColor" strokeWidth={0} />
+              </span>
             </button>
-
-            <div className="eyebrow">
-              <span className="eyebrow-dot" />
-              YOUR PERSONAL CINEMA
+          ) : (
+            <div className="hero-poster">
+              <img
+                src={posterUrl}
+                alt={`${metadata.title || "Movie"} poster`}
+                onError={(event) => {
+                  event.currentTarget.style.visibility = "hidden";
+                }}
+              />
             </div>
+          )}
+
+          <div className="hero-copy">
 
             <h1 className="hero-title" title={metadata.title}>
               {metadata.title || "Untitled video"}
@@ -1070,6 +1088,16 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
+                  ...(hasTechnicalInfoSection
+                    ? [
+                        {
+                          key: "technical",
+                          label: "Technical details",
+                          icon: Info,
+                          onSelect: () => setTechnicalInfoOpen(true),
+                        },
+                      ]
+                    : []),
                   ...(isAdmin && plainVideo
                     ? [
                         {
@@ -1107,39 +1135,11 @@ function VideoPage() {
             )}
           </div>
 
-          {plainVideo ? (
-            <button
-              type="button"
-              className="hero-poster hero-poster-video"
-              onClick={handlePlay}
-              disabled={playbackProgressLoading}
-              aria-label={`Play ${metadata.title || "video"}`}
-            >
-              <img
-                src={thumbnailUrl}
-                alt=""
-                onError={(event) => {
-                  event.currentTarget.style.visibility = "hidden";
-                }}
-              />
-              <span className="hero-poster-play" aria-hidden="true">
-                <Play size={24} fill="currentColor" strokeWidth={0} />
-              </span>
-            </button>
-          ) : (
-            <div className="hero-poster">
-              <img
-                src={posterUrl}
-                alt={`${metadata.title || "Movie"} poster`}
-                onError={(event) => {
-                  event.currentTarget.style.visibility = "hidden";
-                }}
-              />
-            </div>
-          )}
         </section>
 
         <section className="movie-details">
+          <div className="movie-columns">
+          <div className="movie-main">
           {metadata.plot && (
             <div className="detail-section synopsis-section">
               <h2>Synopsis</h2>
@@ -1151,17 +1151,20 @@ function VideoPage() {
             <div className="detail-section">
               <h2>{plainVideo ? "People" : "Cast"}</h2>
 
-              <div className="cast-grid">
+              <ScrollRail
+                label={plainVideo ? "People" : "Cast"}
+                className="cast-rail"
+              >
                 {actors.map((actor, index) => {
                   const actorName = getItemName(actor);
                   const hasId = typeof actor === "object" && Boolean(actor?.id);
                   const actorImageUrl = getActorProfileImageUrl(actor);
 
                   return (
+                    <li key={getItemKey(actor, index)}>
                     <button
                       type="button"
                       className={`cast-card cast-card-discoverable${hasId ? "" : " metadata-link-disabled"}`}
-                      key={getItemKey(actor, index)}
                       onClick={() => handleDiscover("actors", actor)}
                       disabled={!hasId}
                       aria-label={
@@ -1198,12 +1201,33 @@ function VideoPage() {
                         )}
                       </div>
                     </button>
+                    </li>
                   );
                 })}
-              </div>
+              </ScrollRail>
             </div>
           )}
 
+          {allStudios.length > 0 && (
+            <div className="detail-section">
+              <h2>{allStudios.length > 1 ? "Studios" : "Studio"}</h2>
+
+              <ScrollRail label="Studios" className="studio-rail">
+                {allStudios.map((studio, index) => (
+                  <li key={getItemKey(studio, index)}>
+                    <StudioTile
+                      id={studio?.id}
+                      name={getItemName(studio)}
+                      onOpen={() => handleDiscover("studios", studio)}
+                    />
+                  </li>
+                ))}
+              </ScrollRail>
+            </div>
+          )}
+          </div>
+
+          <aside className="movie-aside">
           {(directors.length > 0 || writers.length > 0) && (
             <div className="detail-section">
               <h2>Credits</h2>
@@ -1244,9 +1268,21 @@ function VideoPage() {
 
           <div
             className="detail-section"
-            hidden={plainVideo && allStudios.length === 0}
+            hidden={
+              plainVideo ||
+              ![
+                metadata.originalTitle,
+                metadata.sortTitle,
+                metadata.premiered,
+                metadata.releaseDate,
+                metadata.country,
+                metadata.originalCountry,
+                metadata.language,
+                metadata.mpaa,
+              ].some(Boolean)
+            }
           >
-            <h2>{plainVideo ? "Studios" : "Movie details"}</h2>
+            <h2>Movie details</h2>
 
             <div className="details-grid">
               {[
@@ -1266,159 +1302,12 @@ function VideoPage() {
                     <strong>{value}</strong>
                   </div>
                 ))}
-
-              {allStudios.length > 0 && (
-                <div className="detail-item" key="Studio">
-                  <span>Studio</span>
-                  <strong className="metadata-link-list">
-                    {renderDiscoverableList(allStudios, "studios")}
-                  </strong>
-                </div>
-              )}
             </div>
           </div>
 
-          {hasTechnicalInfoSection && (
-            <div className="technical-info-section">
-              <button
-                type="button"
-                className="technical-info-toggle"
-                onClick={() =>
-                  setTechnicalInfoExpanded((expanded) => !expanded)
-                }
-                aria-expanded={technicalInfoExpanded}
-                aria-controls="technical-info-panel"
-              >
-                <span className="technical-info-heading">
-                  <span className="technical-info-icon" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="4" width="18" height="13" rx="2" />
-                      <path d="M8 21h8m-4-4v4M7 9h4m-4 4h7" />
-                    </svg>
-                  </span>
-                  <span>
-                    <strong>Technical information</strong>
-                    <small>File and playback specifications</small>
-                  </span>
-                </span>
 
-                <span
-                  className={`technical-info-chevron${technicalInfoExpanded ? " is-expanded" : ""}`}
-                  aria-hidden="true"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </button>
-
-              <div
-                id="technical-info-panel"
-                className={`technical-info-collapse${technicalInfoExpanded ? " is-expanded" : ""}`}
-                aria-hidden={!technicalInfoExpanded}
-                inert={!technicalInfoExpanded}
-              >
-                <div className="technical-info-collapse-inner">
-                  <div className="technical-info-content">
-                    {technicalInfoError && (
-                      <p className="technical-info-error" role="alert">
-                        {technicalInfoError}
-                      </p>
-                    )}
-
-                    {isTechnicalInfoActive && (
-                      <div className="technical-info-message">
-                        <span className="technical-info-spinner" />
-                        Analysing your media file...
-                      </div>
-                    )}
-
-                    {isTechnicalInfoCompleted && (
-                      <>
-                        {technicalVideoItems.length > 0 && (
-                          <div className="technical-info-group">
-                            <h3>VIDEO</h3>
-                            <div className="technical-info-grid">
-                              {technicalVideoItems.map(([label, value]) => (
-                                <div
-                                  className="technical-info-item"
-                                  key={label}
-                                >
-                                  <span>{label}</span>
-                                  <strong>{value}</strong>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {technicalAudioItems.length > 0 && (
-                          <div className="technical-info-group">
-                            <h3>AUDIO</h3>
-                            <div className="technical-info-grid">
-                              {technicalAudioItems.map(([label, value]) => (
-                                <div
-                                  className="technical-info-item"
-                                  key={label}
-                                >
-                                  <span>{label}</span>
-                                  <strong>{value}</strong>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {technicalVideoItems.length === 0 &&
-                          technicalAudioItems.length === 0 && (
-                            <p className="technical-info-empty">
-                              No technical details are available for this file.
-                            </p>
-                          )}
-                      </>
-                    )}
-
-                    {isTechnicalInfoFailed && (
-                      <div className="technical-info-failed">
-                        <p>
-                          {technicalInfo?.error ||
-                            "Technical analysis couldn't be completed."}
-                        </p>
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            className="technical-info-action technical-info-retry"
-                            onClick={handleAnalyzeTechnicalInfo}
-                            disabled={technicalInfoRequesting}
-                          >
-                            Try again
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          </aside>
+          </div>
 
           {tags.length > 0 && (
             <div className="detail-section">
@@ -1439,8 +1328,32 @@ function VideoPage() {
           ) : (
             <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
           )}
+
+          {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}
         </section>
       </div>
+
+      {technicalInfoOpen && (
+        <TechnicalInfoDialog
+          videoItems={technicalVideoItems}
+          audioItems={technicalAudioItems}
+          active={isTechnicalInfoActive}
+          completed={isTechnicalInfoCompleted}
+          failure={
+            isTechnicalInfoFailed
+              ? technicalInfo?.error ||
+                "Technical analysis couldn't be completed."
+              : null
+          }
+          error={technicalInfoError}
+          onRetry={
+            isAdmin && isTechnicalInfoFailed
+              ? handleAnalyzeTechnicalInfo
+              : undefined
+          }
+          onClose={() => setTechnicalInfoOpen(false)}
+        />
+      )}
 
       {videoDialog === "details" && (
         <VideoDetailsDialog
@@ -1485,4 +1398,10 @@ function VideoPage() {
   );
 }
 
-export default VideoPage;
+/* Moving from one film to another starts the page afresh. */
+function VideoPageForItem() {
+  const { mediaItemId } = useParams();
+  return <VideoPage key={mediaItemId} />;
+}
+
+export default VideoPageForItem;

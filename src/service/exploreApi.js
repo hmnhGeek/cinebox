@@ -48,6 +48,18 @@ const exploreApi = {
     };
   },
 
+  /** A few film stills, for a studio with no artwork of its own. */
+  async getStudioStills(studioId, { signal } = {}) {
+    const data = await get(
+      `/api/v1/discovery/studios/${encodeURIComponent(studioId)}/videos?size=3`,
+      signal,
+    );
+
+    return data.content
+      .map((video) => address(video.thumbnailUrl))
+      .filter(Boolean);
+  },
+
   async getStudios(page, { signal } = {}) {
     const data = await get(
       `/api/v1/discovery/studios?page=${page}&size=24`,

@@ -183,8 +183,6 @@ function SettingsPage() {
   const showOnlyActorsWithProfile =
     settings?.discovery?.actors?.showOnlyWithProfile ?? false;
 
-  const expandTechnicalInfo = settings?.library?.expandTechnicalInfo ?? false;
-
   const showMediaBar = settings?.home?.showMediaBar ?? true;
 
   const autoCreatePreviews = settings?.previews?.autoCreateAfterSync ?? false;
@@ -254,21 +252,6 @@ function SettingsPage() {
                   "discovery.actors.showOnlyWithProfile",
                   value,
                 )
-              }
-            />
-          </SettingsSection>
-
-          <SettingsSection
-            title="Library"
-            description="Customise the information presented on movie pages."
-          >
-            <SettingRow
-              title="Expand technical information by default"
-              description="Automatically open the technical specifications section when viewing a movie."
-              checked={expandTechnicalInfo}
-              disabled={savingKeys.has("library.expandTechnicalInfo")}
-              onChange={(value) =>
-                handleSettingChange("library.expandTechnicalInfo", value)
               }
             />
           </SettingsSection>
