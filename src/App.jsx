@@ -26,6 +26,8 @@ import ActorsPage from "./pages/ActorsPage/ActorsPage";
 import ExplorePage from "./pages/ExplorePage/ExplorePage";
 import StudiosPage from "./pages/StudiosPage/StudiosPage";
 import FavoritesPage from "./pages/FavoritesPage/FavoritesPage";
+import PlaylistsPage from "./pages/PlaylistsPage/PlaylistsPage";
+import PlaylistPage from "./pages/PlaylistsPage/PlaylistPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
 /* Screens only an administrator has; a member who types the address goes home. */
@@ -85,6 +87,9 @@ function CineBox() {
                 <Route path="/actors" element={<ActorsPage />} />
 
                 <Route path="/favorites" element={<FavoritesPage />} />
+
+                <Route path="/playlists" element={<PlaylistsPage />} />
+                <Route path="/playlists/:playlistId" element={<PlaylistPage />} />
 
                 <Route path="/dashboard" element={<AdminOnly><DashboardPage /></AdminOnly>} />
                 <Route

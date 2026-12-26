@@ -6,9 +6,10 @@ import MoreVideos from "./MoreVideos";
 import SimilarFilms from "./SimilarFilms";
 import StudioTile from "./StudioTile";
 import TechnicalInfoDialog from "./TechnicalInfoDialog";
+import AddToPlaylistDialog from "../../components/PlaylistDialogs/AddToPlaylistDialog";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Info, Pencil, Play } from "lucide-react";
+import { Check, Gem, Image, Info, ListVideo, Pencil, Play } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -209,6 +210,7 @@ function VideoPage() {
   const [technicalInfoLoading, setTechnicalInfoLoading] = useState(false);
   const [technicalInfoError, setTechnicalInfoError] = useState("");
   const [technicalInfoOpen, setTechnicalInfoOpen] = useState(false);
+  const [playlistOpen, setPlaylistOpen] = useState(false);
   const [technicalInfoRequesting, setTechnicalInfoRequesting] = useState(false);
 
   const defaultMuted = settings?.playback?.defaultMuted ?? true;
@@ -1088,6 +1090,12 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
+                  {
+                    key: "playlist",
+                    label: "Add to playlist",
+                    icon: ListVideo,
+                    onSelect: () => setPlaylistOpen(true),
+                  },
                   ...(hasTechnicalInfoSection
                     ? [
                         {
@@ -1332,6 +1340,14 @@ function VideoPage() {
           {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}
         </section>
       </div>
+
+      {playlistOpen && (
+        <AddToPlaylistDialog
+          mediaItemIds={[mediaItemId]}
+          title={metadata.title}
+          onClose={() => setPlaylistOpen(false)}
+        />
+      )}
 
       {technicalInfoOpen && (
         <TechnicalInfoDialog

@@ -96,3 +96,85 @@
     transform: none;
   }
 }
+
+/* The same posters, wrapping. */
+.postergrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 30px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.postergrid > li {
+  position: relative;
+  min-width: 0;
+}
+
+.postergrid-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(240, 238, 232, 0.2);
+  border-radius: 7px;
+  background: rgba(20, 20, 19, 0.75);
+  backdrop-filter: blur(8px);
+  color: #f0eee8;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.postergrid > li:hover .postergrid-remove,
+.postergrid-remove:focus-visible {
+  opacity: 1;
+}
+
+.postergrid-remove:hover {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+.postergrid-remove:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .postergrid-remove {
+    opacity: 1;
+  }
+}
+
+/* Videos have a wide picture and no poster. */
+.postergrid.is-landscape {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.postergrid.is-landscape .posterrail-art,
+.postergrid.is-landscape .posterrail-art img {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 700px) {
+  .postergrid {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 22px 14px;
+  }
+
+  .postergrid.is-landscape {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postergrid-remove {
+    transition: none;
+  }
+}
