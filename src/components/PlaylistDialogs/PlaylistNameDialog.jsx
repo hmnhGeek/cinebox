@@ -37,7 +37,7 @@ function PlaylistNameDialog({
         <span>Description (optional)</span>
         <textarea
           value={description}
-          maxLength={300}
+          maxLength={500}
           rows={3}
           onChange={(event) => setDescription(event.target.value)}
         />
