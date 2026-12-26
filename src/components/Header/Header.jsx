@@ -372,6 +372,18 @@ function Header() {
       </div>
 
       <nav className="header-navigation" aria-label="Primary navigation">
+        <button
+          type="button"
+          className={`header-navigation-link ${isExplorePage ? "is-active" : ""}`}
+          onClick={() => navigate("/explore")}
+          aria-label="Explore studios and actors"
+          aria-current={isExplorePage ? "page" : undefined}
+          title="Explore studios and actors"
+        >
+          <Compass size={17} aria-hidden="true" />
+          <span>Explore</span>
+        </button>
+
         {isAdmin && (
           <button
             type="button"
@@ -385,18 +397,6 @@ function Header() {
             <span>Dashboard</span>
           </button>
         )}
-
-        <button
-          type="button"
-          className={`header-navigation-link ${isExplorePage ? "is-active" : ""}`}
-          onClick={() => navigate("/explore")}
-          aria-label="Explore studios and actors"
-          aria-current={isExplorePage ? "page" : undefined}
-          title="Explore studios and actors"
-        >
-          <Compass size={17} aria-hidden="true" />
-          <span>Explore</span>
-        </button>
 
         <button
           type="button"

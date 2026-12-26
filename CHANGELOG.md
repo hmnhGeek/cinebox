@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- Explore is the first tab in the header.
+
 ### Added
 - On Explore, artwork fades in, the slide in view zooms very slowly (not with reduced motion), and actors show the opening line of their biography.
 - An Explore page with full-width Studios and Actors sliders, and a page listing all studios. Explore takes the place of Actors in the header; the actors page is reached from its View All.
