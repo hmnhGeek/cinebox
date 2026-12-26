@@ -9,6 +9,7 @@ CineBox is a personal, self-hosted movie and photo library with a cinematic blac
 ## Features
 
 - Browse collections as poster fans, with movie grids, previews and a media bar.
+- An Explore page with full-width studio and actor sliders, and a page listing all studios.
 - Search by title, tags, genres, studios, actors and directors.
 - A built-in video player with continue watching and remembered positions.
 - Technical information per movie (codecs, resolution, audio).
