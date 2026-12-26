@@ -5,9 +5,10 @@ import ThumbnailDialog from "../../components/ThumbnailDialog/ThumbnailDialog";
 import MoreVideos from "./MoreVideos";
 import SimilarFilms from "./SimilarFilms";
 import StudioTile from "./StudioTile";
+import TechnicalInfoDialog from "./TechnicalInfoDialog";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Pencil, Play } from "lucide-react";
+import { Check, Gem, Image, Info, Pencil, Play } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -178,12 +179,11 @@ function VideoPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { settings, loading: settingsLoading } = useSettings();
+  const { settings } = useSettings();
 
   const pageRef = useRef(null);
   const lastPlaybackTimeRef = useRef(0);
   const playbackDurationRef = useRef(0);
-  const technicalInfoPreferenceAppliedRef = useRef(false);
   const autoPlayHandledRef = useRef(null);
 
   const [videoMetadata, setVideoMetadata] = useState(null);
@@ -208,13 +208,11 @@ function VideoPage() {
   const [technicalInfo, setTechnicalInfo] = useState(null);
   const [technicalInfoLoading, setTechnicalInfoLoading] = useState(false);
   const [technicalInfoError, setTechnicalInfoError] = useState("");
-  const [technicalInfoExpanded, setTechnicalInfoExpanded] = useState(false);
+  const [technicalInfoOpen, setTechnicalInfoOpen] = useState(false);
   const [technicalInfoRequesting, setTechnicalInfoRequesting] = useState(false);
 
   const defaultMuted = settings?.playback?.defaultMuted ?? true;
 
-  const expandTechnicalInfoByDefault =
-    settings?.library?.expandTechnicalInfo ?? false;
 
   const discoveryReturnPath =
     location.state?.from?.type === "discovery" &&
@@ -505,9 +503,7 @@ function VideoPage() {
     async function loadTechnicalInfo() {
       setTechnicalInfo(null);
       setTechnicalInfoError("");
-      setTechnicalInfoExpanded(false);
       setTechnicalInfoLoading(true);
-      technicalInfoPreferenceAppliedRef.current = false;
 
       if (!mediaItemId) {
         setTechnicalInfoLoading(false);
@@ -536,14 +532,6 @@ function VideoPage() {
     };
   }, [mediaItemId]);
 
-  useEffect(() => {
-    if (settingsLoading || technicalInfoPreferenceAppliedRef.current) {
-      return;
-    }
-
-    setTechnicalInfoExpanded(expandTechnicalInfoByDefault);
-    technicalInfoPreferenceAppliedRef.current = true;
-  }, [settingsLoading, expandTechnicalInfoByDefault, mediaItemId]);
 
   // Poll while the backend is extracting technical information.
   useEffect(() => {
@@ -1100,6 +1088,16 @@ function VideoPage() {
                     onSelect: () =>
                       toggleFavorite(mediaItemId, metadata.title),
                   },
+                  ...(hasTechnicalInfoSection
+                    ? [
+                        {
+                          key: "technical",
+                          label: "Technical details",
+                          icon: Info,
+                          onSelect: () => setTechnicalInfoOpen(true),
+                        },
+                      ]
+                    : []),
                   ...(isAdmin && plainVideo
                     ? [
                         {
@@ -1332,130 +1330,30 @@ function VideoPage() {
           )}
 
           {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}
-
-          {hasTechnicalInfoSection && (
-            <div className="technical-info-section">
-              <button
-                type="button"
-                className="technical-info-toggle"
-                onClick={() =>
-                  setTechnicalInfoExpanded((expanded) => !expanded)
-                }
-                aria-expanded={technicalInfoExpanded}
-                aria-controls="technical-info-panel"
-              >
-                <span>Technical details</span>
-
-                <span
-                  className={`technical-info-chevron${technicalInfoExpanded ? " is-expanded" : ""}`}
-                  aria-hidden="true"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </span>
-              </button>
-
-              <div
-                id="technical-info-panel"
-                className={`technical-info-collapse${technicalInfoExpanded ? " is-expanded" : ""}`}
-                aria-hidden={!technicalInfoExpanded}
-                inert={!technicalInfoExpanded}
-              >
-                <div className="technical-info-collapse-inner">
-                  <div className="technical-info-content">
-                    {technicalInfoError && (
-                      <p className="technical-info-error" role="alert">
-                        {technicalInfoError}
-                      </p>
-                    )}
-
-                    {isTechnicalInfoActive && (
-                      <div className="technical-info-message">
-                        <span className="technical-info-spinner" />
-                        Analysing your media file...
-                      </div>
-                    )}
-
-                    {isTechnicalInfoCompleted && (
-                      <>
-                        {technicalVideoItems.length > 0 && (
-                          <div className="technical-info-group">
-                            <h3>VIDEO</h3>
-                            <div className="technical-info-grid">
-                              {technicalVideoItems.map(([label, value]) => (
-                                <div
-                                  className="technical-info-item"
-                                  key={label}
-                                >
-                                  <span>{label}</span>
-                                  <strong>{value}</strong>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {technicalAudioItems.length > 0 && (
-                          <div className="technical-info-group">
-                            <h3>AUDIO</h3>
-                            <div className="technical-info-grid">
-                              {technicalAudioItems.map(([label, value]) => (
-                                <div
-                                  className="technical-info-item"
-                                  key={label}
-                                >
-                                  <span>{label}</span>
-                                  <strong>{value}</strong>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {technicalVideoItems.length === 0 &&
-                          technicalAudioItems.length === 0 && (
-                            <p className="technical-info-empty">
-                              No technical details are available for this file.
-                            </p>
-                          )}
-                      </>
-                    )}
-
-                    {isTechnicalInfoFailed && (
-                      <div className="technical-info-failed">
-                        <p>
-                          {technicalInfo?.error ||
-                            "Technical analysis couldn't be completed."}
-                        </p>
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            className="technical-info-action technical-info-retry"
-                            onClick={handleAnalyzeTechnicalInfo}
-                            disabled={technicalInfoRequesting}
-                          >
-                            Try again
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </section>
       </div>
+
+      {technicalInfoOpen && (
+        <TechnicalInfoDialog
+          videoItems={technicalVideoItems}
+          audioItems={technicalAudioItems}
+          active={isTechnicalInfoActive}
+          completed={isTechnicalInfoCompleted}
+          failure={
+            isTechnicalInfoFailed
+              ? technicalInfo?.error ||
+                "Technical analysis couldn't be completed."
+              : null
+          }
+          error={technicalInfoError}
+          onRetry={
+            isAdmin && isTechnicalInfoFailed
+              ? handleAnalyzeTechnicalInfo
+              : undefined
+          }
+          onClose={() => setTechnicalInfoOpen(false)}
+        />
+      )}
 
       {videoDialog === "details" && (
         <VideoDetailsDialog

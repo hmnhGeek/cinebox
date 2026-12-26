@@ -16,6 +16,7 @@ function MovieGallery({ collectionId, mediaItemId }) {
   const [hasNext, setHasNext] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [failedImages, setFailedImages] = useState(() => new Set());
+  const [edges, setEdges] = useState({ start: true, end: true });
 
   const trackRef = useRef(null);
   const loadingMoreRef = useRef(false);
@@ -126,9 +127,37 @@ function MovieGallery({ collectionId, mediaItemId }) {
     return () => controller.abort();
   }, [collectionId, mediaItemId, loadGallery]);
 
+  // Which side of the strip has more pictures, so that side can fade out.
+  const measureEdges = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    // Snapping rests a few pixels in, past the track's padding.
+    const start = track.scrollLeft <= 4;
+    const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+
+    setEdges((current) =>
+      current.start === start && current.end === end
+        ? current
+        : { start, end },
+    );
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+
+    measureEdges();
+    const observer = new ResizeObserver(measureEdges);
+    observer.observe(track);
+
+    return () => observer.disconnect();
+  }, [images, loading, failedImages, measureEdges]);
+
   // Fetch another page as the user approaches the end of the thumbnail strip.
   const handleTrackScroll = useCallback(() => {
     const track = trackRef.current;
+    measureEdges();
 
     if (!track || !hasNext || loadingMoreRef.current) return;
 
@@ -137,7 +166,7 @@ function MovieGallery({ collectionId, mediaItemId }) {
     if (remaining < track.clientWidth * 1.5) {
       loadMore();
     }
-  }, [hasNext, loadMore]);
+  }, [hasNext, loadMore, measureEdges]);
 
   const closeLightbox = useCallback(() => {
     setSelectedIndex(-1);
@@ -353,23 +382,17 @@ function MovieGallery({ collectionId, mediaItemId }) {
   return (
     <>
       <div className="detail-section movie-gallery-section">
-        <h2>Frames and Stills</h2>
-
         <section className="movie-gallery" aria-label="Movie gallery">
           <div className="movie-gallery-heading">
-            <div className="movie-gallery-count">
-              {loading ? (
-                "Loading images..."
-              ) : (
-                <>
-                  <span className="count-number">
-                    {images.length}
-                    {hasNext ? "+" : ""}
-                  </span>
-                  {images.length === 1 ? "Frame" : "Frames"}
-                </>
+            <h2>
+              Frames and Stills
+              {!loading && images.length > 0 && (
+                <span className="movie-gallery-count">
+                  {images.length}
+                  {hasNext ? "+" : ""}
+                </span>
               )}
-            </div>
+            </h2>
 
             {images.length > 1 && (
               <div className="movie-gallery-controls">
@@ -430,7 +453,7 @@ function MovieGallery({ collectionId, mediaItemId }) {
           ) : (
             <div
               ref={trackRef}
-              className="movie-gallery-track"
+              className={`movie-gallery-track${edges.start ? " at-start" : ""}${edges.end ? " at-end" : ""}`}
               onScroll={handleTrackScroll}
               aria-busy={loading || loadingMore}
             >

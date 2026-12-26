@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- Frames and Stills has its title, count and arrows on one line, and fades at the edge like the other rows.
+- Technical details moved off the film page into a dialog, opened from the ⋯ menu. The "Expand technical information by default" setting is gone, as there is nothing left to expand.
+
 ### Added
 - A film's page ends with a row of similar films from your own collections, shown as posters.
 
