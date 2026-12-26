@@ -1,0 +1,219 @@
+.playlists-page {
+  min-height: calc(100vh - 70px);
+  background: #141413;
+  color: #f0eee8;
+}
+
+.playlists-content {
+  width: 100%;
+  max-width: 1800px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 43px 42px 70px;
+}
+
+.playlists-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 32px;
+}
+
+.playlists-heading > div {
+  min-width: 0;
+}
+
+.playlists-heading h1 {
+  margin: 0;
+  font-size: clamp(29px, 3vw, 39px);
+  font-weight: 600;
+  letter-spacing: -1.25px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.playlists-heading p {
+  margin: 11px 0 0;
+  color: #a5a197;
+  font-size: 13px;
+}
+
+.playlists-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  background: transparent;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.playlists-button:hover {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+.playlists-button:focus-visible,
+.playlists-back:focus-visible,
+.playlists-card:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 3px;
+}
+
+.playlists-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin: -14px 0 18px;
+  color: #a5a197;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.playlists-back:hover {
+  color: #dec58e;
+}
+
+.playlists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 30px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.playlists-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.playlists-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 0%, #2b2820, #1c1b19 70%);
+  box-shadow: inset 0 0 0 1px rgba(240, 238, 232, 0.08);
+  transition: box-shadow 320ms ease;
+}
+
+.playlists-card:hover .playlists-cover {
+  box-shadow:
+    0 0 0 1px rgba(196, 166, 106, 0.55),
+    0 16px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* One poster sits in the middle; a second and third fan out behind it. */
+.playlists-cover img {
+  position: absolute;
+  top: 10%;
+  left: 29%;
+  width: 42%;
+  aspect-ratio: 2 / 3;
+  border-radius: 7px;
+  object-fit: cover;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  transition: transform 420ms cubic-bezier(0.22, 0.75, 0.25, 1);
+}
+
+.playlists-cover img:nth-child(1) {
+  z-index: 2;
+}
+
+.playlists-cover img:nth-child(2) {
+  transform: translateX(-52%) rotate(-7deg) scale(0.9);
+}
+
+.playlists-cover img:nth-child(3) {
+  transform: translateX(52%) rotate(7deg) scale(0.9);
+}
+
+.playlists-card:hover img:nth-child(2) {
+  transform: translateX(-60%) rotate(-10deg) scale(0.9);
+}
+
+.playlists-card:hover img:nth-child(3) {
+  transform: translateX(60%) rotate(10deg) scale(0.9);
+}
+
+.playlists-empty-cover {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: #716044;
+}
+
+.playlists-name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.playlists-count {
+  margin-top: 4px;
+  color: #a5a197;
+  font-size: 12px;
+}
+
+.playlists-skeleton {
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #1c1b19;
+}
+
+.playlists-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 70px 20px;
+  color: #a5a197;
+  font-size: 13px;
+  text-align: center;
+}
+
+.playlists-state h2 {
+  margin: 0;
+  color: #f0eee8;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.playlists-state p {
+  max-width: 420px;
+  margin: 0;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .playlists-content {
+    padding: 28px 18px 60px;
+  }
+
+  .playlists-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 22px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playlists-cover,
+  .playlists-cover img {
+    transition: none;
+  }
+}

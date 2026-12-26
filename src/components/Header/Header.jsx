@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  ListVideo,
   ArrowUpRight,
   Clapperboard,
   Images,
@@ -393,6 +394,18 @@ function Header() {
         >
           <Gem size={17} aria-hidden="true" />
           <span>Favourites</span>
+        </button>
+
+        <button
+          type="button"
+          className={`header-navigation-link ${location.pathname.startsWith("/playlists") ? "is-active" : ""}`}
+          onClick={() => navigate("/playlists")}
+          aria-label="Playlists"
+          aria-current={location.pathname.startsWith("/playlists") ? "page" : undefined}
+          title="Playlists"
+        >
+          <ListVideo size={17} aria-hidden="true" />
+          <span>Playlists</span>
         </button>
       </nav>
 
