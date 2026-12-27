@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- Playlists are shown as slanted strips of their films, in an order you can set: choose up to four posters or gallery pictures and drag them into place. Star a playlist to keep it in a sideways row at the top.
+
 ### Fixed
 - The story's title no longer cuts off accents or the tails of letters such as g, p and y.
 

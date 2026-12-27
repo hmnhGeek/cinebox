@@ -95,6 +95,22 @@ export const saveStory = (playlistId, { title, tagline, story, mood }) =>
     }),
   );
 
+export const setPlaylistStar = (playlistId, starred) =>
+  queueWrite(() =>
+    request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}/star`, {
+      method: starred ? "PUT" : "DELETE",
+    }),
+  );
+
+/** The card's pictures in order, each a title's poster or gallery picture; none lets CineBox pick. */
+export const setPlaylistCover = (playlistId, picks) =>
+  queueWrite(() =>
+    request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}/cover`, {
+      method: "PUT",
+      body: { picks },
+    }),
+  );
+
 export const deletePlaylist = (playlistId) =>
   queueWrite(() =>
     request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}`, {
