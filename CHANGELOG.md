@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- "Add film" on the Dashboard, for administrators: choose a video file, pick a movie collection and the film on TMDB, and CineBox moves it into that collection with its poster and details. No AI assistant or AI key is needed, and the TMDB key setting now shows whether or not the assistant is on. The file can be browsed for on the CineBox computer, or its path typed.
+
 ## 2.3.0 - 2026-12-26
 
 ### Added

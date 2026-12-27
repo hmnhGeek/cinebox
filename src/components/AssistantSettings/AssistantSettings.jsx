@@ -188,7 +188,8 @@ function AssistantSettings() {
         </div>
       )}
 
-      {config.enabled && <TmdbSettings />}
+      {/* Also used by "Add film", which needs no assistant. */}
+      <TmdbSettings />
     </>
   );
 }

@@ -8,7 +8,7 @@ import {
 import "./AssistantSettings.css";
 
 /**
- * TMDB API key, used when Knox imports a movie from this computer.
+ * TMDB API key, used to add a film: with "Add film" or by asking Knox.
  * The key is write-only: the server only reports a masked hint.
  */
 function TmdbSettings() {
@@ -84,8 +84,8 @@ function TmdbSettings() {
       <div className="settings-row-content">
         <h3>TMDB API key</h3>
         <p>
-          Lets Knox import a movie from this computer: tell it where the
-          file is and which collection to use. It moves the file (it is not
+          Lets you add a film from this computer, with "Add film" on the
+          Dashboard or by asking Knox. CineBox moves the file (it is not
           copied), then fetches the details, poster and cast from TMDB and
           writes the NFO file. Get a free key in your TMDB account settings
           under API.
