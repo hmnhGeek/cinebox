@@ -4,8 +4,7 @@ import "./ExploreSlide.css";
 
 /*
  * One studio or actor. It shows a wide picture, or else up to three movie
- * thumbnails, or else just the name. Over a banner the name sits on a small
- * plate, so a studio is always known whatever its picture says.
+ * thumbnails, or else just the name. The name is shown over all of them.
  */
 function ExploreSlide({
   name,
@@ -14,7 +13,6 @@ function ExploreSlide({
   position,
   thumbnailUrls = [],
   tagline,
-  bare = false,
   drift = false,
   onOpen,
 }) {
@@ -69,9 +67,7 @@ function ExploreSlide({
       {!plain && <div className="explore-slide-shade" />}
 
       <div className="explore-slide-copy">
-        <h3 className={bare && picture ? "explore-nameplate" : ""}>
-          {bare && picture ? <span>{name}</span> : name}
-        </h3>
+        <h3>{name}</h3>
         {tagline && <p className="explore-slide-tagline">{tagline}</p>}
         <p>{titles}</p>
         <button
