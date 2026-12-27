@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 2.4.0 - 2026-12-27
+
 ### Changed
 - A studio's name is shown over its banner too, on Explore and on the Studios page.
 - Playlists are shown as slanted strips of their films, in an order you can set: choose up to four posters or gallery pictures and drag them into place. Star a playlist to keep it in a sideways row at the top.
