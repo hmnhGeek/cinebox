@@ -1,42 +1,81 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Film, ListVideo, Plus, Trash2 } from "lucide-react";
+import { Film, Image, ListVideo, Play, Plus, Star, Trash2 } from "lucide-react";
+import ActionMenu from "../../components/ActionMenu/ActionMenu";
+import PlaylistCoverDialog from "../../components/PlaylistDialogs/PlaylistCoverDialog";
 import CineDialog from "../../components/CineDialog/CineDialog";
 import PlaylistNameDialog from "../../components/PlaylistDialogs/PlaylistNameDialog";
+import ScrollRail from "../../components/ScrollRail/ScrollRail";
+import cineToast from "../../components/CineToast/CineToast";
 import {
   createPlaylist,
   deletePlaylist,
   getPlaylists,
+  setPlaylistStar,
 } from "../../service/playlistApi";
 import "./PlaylistsPage.css";
 
 const countLabel = (count) => `${count} ${count === 1 ? "title" : "titles"}`;
 
-/* The first posters of a playlist, fanned like a hand of cards. */
-function Cover({ posterUrls }) {
+const hide = (event) => {
+  event.currentTarget.style.visibility = "hidden";
+};
+
+/* A playlist's films cut as slanted strips; the cover leads. */
+function PlaylistCard({ playlist, onStar, onCover, onDelete }) {
   return (
-    <span className="playlists-cover">
-      {posterUrls.length === 0 ? (
-        <span className="playlists-empty-cover" aria-hidden="true">
-          <Film size={30} strokeWidth={1.3} />
+    <li className="playlists-item">
+      <Link className="playlists-card" to={`/playlists/${playlist.id}`}>
+        <span className="playlists-slices">
+          {playlist.posterUrls.length === 0 && (
+            <Film size={34} strokeWidth={1.2} aria-hidden="true" />
+          )}
+          {playlist.posterUrls.map((url) => (
+            <span key={url} className="playlists-slice">
+              <img src={url} alt="" loading="lazy" draggable="false" onError={hide} />
+            </span>
+          ))}
         </span>
-      ) : (
-        posterUrls
-          .slice(0, 3)
-          .map((url) => (
-            <img
-              key={url}
-              src={url}
-              alt=""
-              loading="lazy"
-              draggable="false"
-              onError={(event) => {
-                event.currentTarget.style.visibility = "hidden";
-              }}
-            />
-          ))
-      )}
-    </span>
+        <span className="playlists-caption">
+          <span className="playlists-name">{playlist.name}</span>
+          <span className="playlists-count">
+            <Play size={9} fill="currentColor" aria-hidden="true" />
+            {countLabel(playlist.count)}
+            {playlist.hasStory && " · story"}
+          </span>
+        </span>
+      </Link>
+      <span className="playlists-menu">
+        <ActionMenu
+          label={`Actions for ${playlist.name}`}
+          items={[
+            {
+              key: "cover",
+              label: "Choose pictures",
+              icon: Image,
+              disabled: playlist.count === 0,
+              onSelect: () => onCover(playlist),
+            },
+            {
+              key: "delete",
+              label: "Delete playlist",
+              icon: Trash2,
+              onSelect: () => onDelete(playlist),
+            },
+          ]}
+        />
+      </span>
+      <button
+        type="button"
+        className="playlists-star"
+        aria-pressed={playlist.starred}
+        aria-label={`Star ${playlist.name}`}
+        title={playlist.starred ? "Remove star" : "Star"}
+        onClick={() => onStar(playlist)}
+      >
+        <Star size={15} aria-hidden="true" />
+      </button>
+    </li>
   );
 }
 
@@ -47,6 +86,7 @@ export default function PlaylistsPage() {
   const [attempt, setAttempt] = useState(0);
   const [naming, setNaming] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [covering, setCovering] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,6 +107,23 @@ export default function PlaylistsPage() {
     const playlist = await createPlaylist(name, description);
     navigate(`/playlists/${playlist.id}`);
   }
+
+  async function star(playlist) {
+    const starred = !playlist.starred;
+    setPlaylists((current) =>
+      current.map((entry) => (entry.id === playlist.id ? { ...entry, starred } : entry)),
+    );
+    try {
+      await setPlaylistStar(playlist.id, starred);
+    } catch (failure) {
+      cineToast.error(failure.message, { title: "Could not change the star" });
+    }
+    // The server decides the order of the starred row.
+    setAttempt((value) => value + 1);
+  }
+
+  const starred = playlists?.filter((playlist) => playlist.starred) ?? [];
+  const others = playlists?.filter((playlist) => !playlist.starred) ?? [];
 
   async function destroy() {
     await deletePlaylist(deleting.id);
@@ -130,34 +187,51 @@ export default function PlaylistsPage() {
           </div>
         )}
 
-        {!error && playlists?.length > 0 && (
-          <ul className="playlists-grid">
-            {playlists.map((playlist) => (
-              <li key={playlist.id}>
-                <Link className="playlists-card" to={`/playlists/${playlist.id}`}>
-                  <Cover posterUrls={playlist.posterUrls} />
-                  <span className="playlists-name">{playlist.name}</span>
-                  <span className="playlists-count">
-                    {countLabel(playlist.count)}
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  className="playlists-delete"
-                  aria-label={`Delete playlist: ${playlist.name}`}
-                  title="Delete playlist"
-                  onClick={() => setDeleting(playlist)}
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+        {!error && starred.length > 0 && (
+          <section className="playlists-section" aria-labelledby="playlists-starred-heading">
+            <h2 id="playlists-starred-heading">Starred</h2>
+            <ScrollRail label="Starred playlists" className="playlists-rail" glide>
+              {starred.map((playlist) => (
+                <PlaylistCard
+                  key={playlist.id}
+                  playlist={playlist}
+                  onStar={star}
+                  onCover={setCovering}
+                  onDelete={setDeleting}
+                />
+              ))}
+            </ScrollRail>
+          </section>
+        )}
+
+        {!error && others.length > 0 && (
+          <section className="playlists-section" aria-label="Playlists">
+            {starred.length > 0 && <h2>All other playlists</h2>}
+            <ul className="playlists-grid">
+              {others.map((playlist) => (
+                <PlaylistCard
+                  key={playlist.id}
+                  playlist={playlist}
+                  onStar={star}
+                  onCover={setCovering}
+                  onDelete={setDeleting}
+                />
+              ))}
+            </ul>
+          </section>
         )}
       </div>
 
       {naming && (
         <PlaylistNameDialog onSave={create} onClose={() => setNaming(false)} />
+      )}
+
+      {covering && (
+        <PlaylistCoverDialog
+          playlist={covering}
+          onSaved={() => setAttempt((value) => value + 1)}
+          onClose={() => setCovering(null)}
+        />
       )}
 
       {deleting && (

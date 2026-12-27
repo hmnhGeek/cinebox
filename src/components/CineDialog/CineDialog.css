@@ -175,6 +175,18 @@
   color: #dec58e;
 }
 
+/* A real second choice: an outlined button that turns gold on hover. */
+.cinedialog-actions .cinedialog-extra-secondary {
+  padding: 0 17px;
+  border-color: #39362f;
+  background: #171715;
+}
+
+.cinedialog-actions .cinedialog-extra-secondary:hover:not(:disabled) {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
 /* Removing something: red, and filled while it asks to be pressed again. */
 .cinedialog-actions .cinedialog-extra-danger,
 .cinedialog-actions .cinedialog-extra-danger-confirm {
