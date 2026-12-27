@@ -5,6 +5,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Chapters stored in a video file show as marks on the seek bar, with the current chapter's name, and as a list in the player and on the video's page.
+- Bookmark a moment from the player (the list button or the B key). Bookmarks are private to each account, can carry a note of up to 100 characters, and play from that point. A video can have up to 40.
 - Rate a film in half stars on its page, for yourself only. Press the same rating again to clear it.
 - "My diary" in the account menu lists the films you have watched by month, with your rating and a note. A film played to the end is added automatically; "Add to diary" on its page adds any other day. The day is picked from CineBox's own calendar. Chips jump to a year, and older entries load 50 at a time.
 
