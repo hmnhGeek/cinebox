@@ -350,7 +350,10 @@
 
 .storyreader-card h2 {
   max-width: 100%;
-  margin: 18px 0 0;
+  /* The gradient paints only inside the box, so the padding covers accents and the tails of
+     letters; the margins take the same space back. */
+  margin: calc(18px - 0.12em) 0 -0.2em;
+  padding: 0.12em 0 0.2em;
   font: 400 clamp(32px, 6vw, 70px) / 1.12 "Palatino Linotype", Palatino, Georgia, serif;
   overflow-wrap: anywhere;
   background: linear-gradient(100deg, #f6e7c3 10%, #dec58e 42%, var(--storyreader-c) 90%);
@@ -402,7 +405,8 @@
 }
 
 .storyreader-heading h3 {
-  margin: 0;
+  margin: -0.12em 0 -0.2em;
+  padding: 0.12em 0 0.2em;
   background: linear-gradient(100deg, #a8863f, #fff1c9 50%, #c4a66a);
   -webkit-background-clip: text;
   background-clip: text;
