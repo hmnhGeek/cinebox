@@ -1,7 +1,7 @@
 /** Which pictures the story reader shows, and where. All of it is drawn afresh for each reading. */
 
 // The most of each shape: landscapes across the column, portraits beside the words.
-const MOST = 12;
+export const MOST = 12;
 // A long paragraph is read in passages of about this many characters, so pictures can sit in it.
 const PASSAGE = 280;
 

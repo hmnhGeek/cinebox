@@ -5,8 +5,21 @@ import { STORY_MOODS } from "./storyMoods";
 import "./StoryDialog.css";
 
 const LIMIT = 5000;
-/** Writes, changes or removes a playlist's story. onSave("", null) removes it. */
-function StoryDialog({ playlistName, initialStory, initialMood, onSave, onClose }) {
+const TITLE_LIMIT = 100;
+const TAGLINE_LIMIT = 300;
+
+/** Writes, changes or removes a playlist's story. Saving an empty story removes it. */
+function StoryDialog({
+  playlistName,
+  initialTitle,
+  initialTagline,
+  initialStory,
+  initialMood,
+  onSave,
+  onClose,
+}) {
+  const [title, setTitle] = useState(initialTitle);
+  const [tagline, setTagline] = useState(initialTagline);
   const [story, setStory] = useState(initialStory);
   const [mood, setMood] = useState(initialMood ?? "mystery");
   const [removing, setRemoving] = useState(false);
@@ -24,19 +37,59 @@ function StoryDialog({ playlistName, initialStory, initialMood, onSave, onClose 
       title={initialStory ? "Edit the story" : "Write a story"}
       note={`Read full screen from ${playlistName}. Press Enter for a new paragraph.`}
       submitLabel="Save"
-      submitDisabled={!story.trim()}
-      onSubmit={() => onSave(story.trim(), mood)}
+      submitDisabled={!title.trim() || !story.trim()}
+      onSubmit={() =>
+        onSave({ title: title.trim(), tagline: tagline.trim(), story: story.trim(), mood })
+      }
       onClose={onClose}
       extra={
         initialStory
           ? {
               label: removing ? "Press again to remove" : "Remove story",
               tone: removing ? "danger-confirm" : "danger",
-              onClick: () => (removing ? onSave("", null) : setRemoving(true)),
+              onClick: () =>
+                removing
+                  ? onSave({ title: "", tagline: "", story: "", mood: null })
+                  : setRemoving(true),
             }
           : undefined
       }
     >
+      <div className="storydialog-field">
+        <label htmlFor="storydialog-title">Story title</label>
+        <input
+          id="storydialog-title"
+          type="text"
+          value={title}
+          maxLength={TITLE_LIMIT}
+          placeholder="Give your story its own name"
+          required
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      </div>
+
+      <div className="storydialog-field">
+        <div className="storydialog-head">
+          <label htmlFor="storydialog-tagline">Tagline (optional)</label>
+          <span
+            id="storydialog-tagline-count"
+            className={tagline.length >= TAGLINE_LIMIT ? "is-full" : ""}
+          >
+            {tagline.length} / {TAGLINE_LIMIT}
+          </span>
+        </div>
+        <textarea
+          id="storydialog-tagline"
+          aria-describedby="storydialog-tagline-count"
+          rows={3}
+          value={tagline}
+          maxLength={TAGLINE_LIMIT}
+          placeholder="One line to draw the reader in"
+          // One flowing line on the page, however it is typed here.
+          onChange={(event) => setTagline(event.target.value.replace(/\n/g, " "))}
+        />
+      </div>
+
       <div className="storydialog-field">
         <div className="storydialog-head">
           <label htmlFor="storydialog-story">Story</label>

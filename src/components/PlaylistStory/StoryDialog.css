@@ -25,6 +25,7 @@
   color: #dec58e;
 }
 
+.storydialog-field input[type="text"],
 .storydialog-field textarea {
   width: 100%;
   min-width: 0;
@@ -38,11 +39,15 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 1.6;
-  resize: vertical;
   outline: none;
   color-scheme: dark;
 }
 
+.storydialog-field textarea {
+  resize: vertical;
+}
+
+.storydialog-field input[type="text"]:focus,
 .storydialog-field textarea:focus {
   border-color: #c4a66a;
   box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);

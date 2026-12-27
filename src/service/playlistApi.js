@@ -87,11 +87,11 @@ export const updatePlaylist = (playlistId, name, description) =>
   );
 
 /** A blank story removes it. */
-export const saveStory = (playlistId, story, mood) =>
+export const saveStory = (playlistId, { title, tagline, story, mood }) =>
   queueWrite(() =>
     request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}/story`, {
       method: "PUT",
-      body: { story, mood },
+      body: { title, tagline, story, mood },
     }),
   );
 

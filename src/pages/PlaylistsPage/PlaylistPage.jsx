@@ -95,9 +95,15 @@ function Playlist({ playlistId }) {
     setEditing(false);
   }
 
-  async function tell(story, mood) {
-    await saveStory(playlistId, story, mood);
-    setPlaylist((current) => ({ ...current, story: story || null, storyMood: mood }));
+  async function tell({ title, tagline, story, mood }) {
+    await saveStory(playlistId, { title, tagline, story, mood });
+    setPlaylist((current) => ({
+      ...current,
+      storyTitle: (story && title) || null,
+      storyTagline: (story && tagline) || null,
+      story: story || null,
+      storyMood: mood,
+    }));
     setWriting(false);
   }
 
@@ -320,6 +326,8 @@ function Playlist({ playlistId }) {
       {writing && (
         <StoryDialog
           playlistName={playlist.name}
+          initialTitle={playlist.storyTitle ?? ""}
+          initialTagline={playlist.storyTagline ?? ""}
           initialStory={playlist.story ?? ""}
           initialMood={playlist.storyMood}
           onSave={tell}

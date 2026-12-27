@@ -379,6 +379,98 @@
   animation-delay: 1.3s;
 }
 
+/* The tagline: a generous serif italic in warm gold. */
+.storyreader-tagline {
+  max-width: 700px;
+  margin: 16px 0 0;
+  background: linear-gradient(100deg, #d9bd7c, #fff1c9 45%, #e2cca4 70%, #c4a66a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: italic 400 clamp(18px, 2.2vw, 23px) / 1.65 "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The title and tagline at the head of the page. */
+.storyreader-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.storyreader-heading h3 {
+  margin: 0;
+  background: linear-gradient(100deg, #a8863f, #fff1c9 50%, #c4a66a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 400 clamp(26px, 4vw, 40px) / 1.2 "Palatino Linotype", Palatino, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+/* The tagline, set like an epigraph: gold rules with a jewel on each, and large quote marks. */
+.storyreader-epigraph {
+  position: relative;
+  margin-top: 26px;
+  padding: 30px 46px;
+  border-block: 1px solid;
+  border-image: linear-gradient(90deg, transparent, #dec58e, transparent) 1;
+}
+
+.storyreader-epigraph::before,
+.storyreader-epigraph::after {
+  position: absolute;
+  color: #c4a66a;
+  font: 400 60px / 1 "Palatino Linotype", Palatino, Georgia, serif;
+  opacity: 0.75;
+}
+
+.storyreader-epigraph::before {
+  content: "\201C";
+  top: 12px;
+  left: 4px;
+}
+
+.storyreader-epigraph::after {
+  content: "\201D";
+  right: 4px;
+  bottom: -12px;
+}
+
+.storyreader-epigraph .storyreader-tagline {
+  display: block;
+  position: relative;
+  margin: 0 auto;
+}
+
+/* The jewels, centred on the upper and lower rules. */
+.storyreader-epigraph .storyreader-tagline::before,
+.storyreader-epigraph .storyreader-tagline::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #fff1c9, #a8863f);
+  box-shadow: 0 0 10px rgba(222, 197, 142, 0.6);
+  rotate: 45deg;
+}
+
+.storyreader-epigraph .storyreader-tagline::before {
+  top: -35px;
+}
+
+.storyreader-epigraph .storyreader-tagline::after {
+  bottom: -35px;
+}
+
+.storyreader-heading .storyreader-flourish {
+  margin-top: 18px;
+}
+
 .storyreader.is-reading .storyreader-card {
   visibility: hidden;
   opacity: 0;
@@ -481,15 +573,11 @@
 .storyreader-column {
   position: relative;
   max-width: 732px;
-  margin: 30vh auto 32vh;
+  margin: 128px auto 32vh;
   padding: 60px 60px 52px;
   border-radius: 14px;
   background: rgba(17, 16, 14, 0.86);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
-}
-
-.storyreader-column.has-opening {
-  margin-top: 128px;
 }
 
 .storyreader-column p {
@@ -692,6 +780,10 @@
 }
 
 @media (max-width: 600px) {
+  .storyreader-epigraph {
+    padding-inline: 26px;
+  }
+
   .storyreader-column {
     margin-inline: 8px;
     padding: 44px 22px 36px;

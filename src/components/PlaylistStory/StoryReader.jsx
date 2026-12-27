@@ -4,7 +4,7 @@ import { Music, X } from "lucide-react";
 import { getGalleryImages, resolveGalleryImageUrl } from "../../service/galleryApi";
 import { getBackdropUrl } from "../../service/playlistApi";
 import { STORY_MOODS } from "./storyMoods";
-import { arrangePictures, shuffled, toPassages } from "./storyPictures";
+import { arrangePictures, MOST, shuffled, toPassages } from "./storyPictures";
 import { playChime, startMusic, stopChime, stopMusic } from "./storyAudio";
 import "./StoryReader.css";
 
@@ -14,6 +14,10 @@ const PER_REEL = 6;
 // How many films are asked for gallery pictures, and how many each may give.
 const GALLERIES = 12;
 const PER_GALLERY = 8;
+// Gallery pictures are loaded a few at a time, only until there are enough of each shape.
+const BATCH = 8;
+// The longest the title card holds the book closed for pictures that are slow to arrive.
+const PATIENCE = 10000;
 // How long the story takes to fade into the playlist; the same as in the stylesheet.
 const FAREWELL = 1500;
 const SMALLEST = 16;
@@ -30,50 +34,66 @@ const reels = (posters) =>
     return [...six, ...six];
   });
 
-/** A picture's address once it is known to load, with whether it is landscape; null otherwise. */
-const measured = (picture) =>
-  new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () =>
-      resolve({ ...picture, wide: image.naturalWidth > image.naturalHeight });
-    image.onerror = () => resolve(null);
-    image.src = picture.src;
-  });
+/**
+ * A picture once it is loaded and decoded, so it can be painted at once, with whether it is
+ * landscape; null when it cannot be loaded.
+ */
+async function measured(picture) {
+  const image = new Image();
+  image.src = picture.src;
+  try {
+    await image.decode();
+  } catch {
+    return null;
+  }
+  // The element is kept with the picture so that the browser does not drop it before it is shown.
+  return { ...picture, image, wide: image.naturalWidth > image.naturalHeight };
+}
 
 /**
- * Pictures from the films' galleries, and one landscape picture to open the story with: from a
- * gallery when one is landscape, otherwise a film's backdrop or a video's thumbnail.
+ * Loaded pictures from the films' galleries, up to about `need` of each shape, and one landscape
+ * picture to open the story with: from a gallery when one is landscape, otherwise a film's
+ * backdrop or a video's thumbnail.
  */
-async function scenes(items, signal) {
+async function scenes(items, need, signal) {
   const films = shuffled(items.filter((item) => !item.video)).slice(0, GALLERIES);
-  const found = await Promise.all(
-    films.map(async (item) => {
-      const scene = (src) => measured({ src, title: item.title, scene: true });
-      let shots = [];
-      try {
-        const page = await getGalleryImages(item.collectionId, item.mediaItemId, 0, 20, signal);
-        shots = shuffled(page.images)
-          .slice(0, PER_GALLERY)
-          .map((image) => scene(resolveGalleryImageUrl(image.url)));
-      } catch {
-        // No gallery to show.
-      }
-      const backdrop = scene(getBackdropUrl(item.mediaItemId));
-      return { gallery: await Promise.all(shots), backdrop: await backdrop };
-    }),
-  );
+  const scene = (item, src) => ({ src, title: item.title, scene: true });
+  const [listed, backdrops] = await Promise.all([
+    Promise.all(
+      films.map(async (item) => {
+        try {
+          const page = await getGalleryImages(item.collectionId, item.mediaItemId, 0, 20, signal);
+          return shuffled(page.images)
+            .slice(0, PER_GALLERY)
+            .map((image) => scene(item, resolveGalleryImageUrl(image.url)));
+        } catch {
+          return [];
+        }
+      }),
+    ),
+    Promise.all(
+      films.map((item) => measured(scene(item, getBackdropUrl(item.mediaItemId)))),
+    ),
+  ]);
 
-  const stills = found.flatMap((film) => film.gallery).filter(Boolean);
+  const candidates = shuffled(listed.flat());
+  const stills = [];
+  const enough = () =>
+    stills.filter((picture) => picture.wide).length >= need &&
+    stills.filter((picture) => !picture.wide).length >= need;
+  for (let at = 0; at < candidates.length && !signal.aborted && !enough(); at += BATCH) {
+    const loaded = await Promise.all(candidates.slice(at, at + BATCH).map(measured));
+    stills.push(...loaded.filter(Boolean));
+  }
+
   const thumbnails = items
     .filter((item) => item.video)
     .map((item) => ({ src: item.posterUrl, title: item.title, scene: true, wide: true }));
   const landscape = stills.filter((picture) => picture.wide);
-  const others = [...found.map((film) => film.backdrop), ...thumbnails].filter(
-    (picture) => picture?.wide,
-  );
+  const others = [...backdrops, ...thumbnails].filter((picture) => picture?.wide);
   const [opening] = shuffled(landscape.length ? landscape : others);
 
-  const notOpening = (picture) => picture && picture.src !== opening?.src;
+  const notOpening = (picture) => picture.src !== opening?.src;
   return { opening, stills: stills.filter(notOpening), others: others.filter(notOpening) };
 }
 
@@ -110,7 +130,10 @@ function Plate({ picture, onLoad }) {
  * in which only the part being read is lit, over a slow wall of the playlist's posters.
  */
 function StoryReader({ playlist, onClose }) {
-  const [reading, setReading] = useState(false);
+  // The book opens once the reader has asked for it and its pictures are loaded.
+  const [asked, setAsked] = useState(false);
+  const [ready, setReady] = useState(false);
+  const reading = asked && ready;
   const [music, setMusic] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // For this reading only; the writer's choice is changed under "Edit story".
@@ -153,19 +176,32 @@ function StoryReader({ playlist, onClose }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    scenes(items, controller.signal).then(({ opening, stills, others }) => {
+    const patience = window.setTimeout(() => setReady(true), PATIENCE);
+    const need = Math.min(paragraphs.length, MOST) + 1;
+    scenes(items, need, controller.signal).then(async ({ opening, stills, others }) => {
       if (controller.signal.aborted) return;
       // Gallery pictures come first. Backdrops make up landscapes and posters portraits only
       // where the galleries have too few of that shape.
       const fallback = [...others, ...posters.filter((picture) => !picture.wide)].filter(
         (picture) => picture.src !== opening?.src,
       );
-      setPictures({
-        opening: opening && { ...opening, shape: "still" },
-        placed: arrangePictures(paragraphs.length, stills, fallback),
-      });
+      const placed = arrangePictures(paragraphs.length, stills, fallback);
+      // Posters and thumbnails chosen for the book have not been loaded yet.
+      await Promise.all(
+        [...placed.values()]
+          .flatMap((place) => [place.beside, place.after])
+          .filter((picture) => picture && !picture.image)
+          .concat(opening && !opening.image ? [opening] : [])
+          .map(measured),
+      );
+      if (controller.signal.aborted) return;
+      setPictures({ opening: opening && { ...opening, shape: "still" }, placed });
+      setReady(true);
     });
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(patience);
+      controller.abort();
+    };
   }, [items, paragraphs, posters]);
 
   useEffect(() => {
@@ -216,15 +252,25 @@ function StoryReader({ playlist, onClose }) {
     return () => window.removeEventListener("resize", light);
   }, [reading, placed, size]);
 
+  // Once the column is visible it can take the arrow keys.
+  useEffect(() => {
+    if (!reading) return undefined;
+    const timer = window.setTimeout(
+      () => scrollRef.current?.focus({ preventScroll: true }),
+      80,
+    );
+    return () => window.clearTimeout(timer);
+  }, [reading]);
+
+  // Music starts with the click itself; browsers do not allow it to start later on its own.
   function start(withMusic) {
+    if (asked) return;
     stopChime();
-    setReading(true);
+    setAsked(true);
     if (withMusic) {
       startMusic(mood);
       setMusic(true);
     }
-    // Once the column is visible it can take the arrow keys.
-    window.setTimeout(() => scrollRef.current?.focus({ preventScroll: true }), 80);
   }
 
   // The farewell ends here; closing any other way meanwhile cancels the wait.
@@ -280,6 +326,8 @@ function StoryReader({ playlist, onClose }) {
       first?.focus();
     }
   }
+
+  const heading = playlist.storyTitle || playlist.name;
 
   return createPortal(
     <div
@@ -354,18 +402,18 @@ function StoryReader({ playlist, onClose }) {
       </div>
 
       <div className="storyreader-card">
-        <span className="storyreader-kicker">A playlist story</span>
-        <h2>{playlist.name}</h2>
+        <span className="storyreader-kicker">A story from this playlist</span>
+        <h2>{heading}</h2>
         <span className="storyreader-rule" />
         <span className="storyreader-meta">{minutes} min read</span>
-        <div className="storyreader-actions">
+        <div className="storyreader-actions" aria-busy={asked && !ready}>
           <button
             type="button"
             ref={startRef}
             className="storyreader-button is-primary"
             onClick={() => start(true)}
           >
-            Read with music
+            {asked && !ready ? "Opening the book…" : "Read with music"}
           </button>
           <button type="button" className="storyreader-button" onClick={() => start(false)}>
             Read in silence
@@ -380,7 +428,7 @@ function StoryReader({ playlist, onClose }) {
         onScroll={light}
       >
         <article
-          className={`storyreader-column${opening ? " has-opening" : ""}`}
+          className="storyreader-column"
           style={{ "--storyreader-size": `${size}px` }}
         >
           {/* The gilded edge of the page. */}
@@ -392,6 +440,22 @@ function StoryReader({ playlist, onClose }) {
               </svg>
             ))}
           </span>
+          <header className="storyreader-heading">
+            <h3>{heading}</h3>
+            {playlist.storyTagline ? (
+              <div className="storyreader-epigraph">
+                <span className="storyreader-tagline">{playlist.storyTagline}</span>
+              </div>
+            ) : (
+              <div className="storyreader-flourish" aria-hidden="true">
+                <span />
+                <i />
+                <i />
+                <i />
+                <span />
+              </div>
+            )}
+          </header>
           <Plate picture={opening} onLoad={light} />
           {paragraphs.map((text, i) => (
             <div key={i} className="storyreader-passage">
