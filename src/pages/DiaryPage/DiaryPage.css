@@ -1,0 +1,329 @@
+.diary-page {
+  min-height: calc(100vh - 70px);
+  background: #141413;
+  color: #f0eee8;
+}
+
+.diary-content {
+  width: 100%;
+  max-width: 900px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 43px 42px 70px;
+}
+
+.diary-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 38px;
+}
+
+.diary-eyebrow {
+  display: inline-block;
+  margin-bottom: 11px;
+  color: #c4a66a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.diary-heading h1 {
+  margin: 0;
+  font-size: clamp(29px, 3vw, 39px);
+  font-weight: 600;
+  letter-spacing: -1.25px;
+  line-height: 1.15;
+}
+
+.diary-heading p {
+  margin: 11px 0 0;
+  color: #a5a197;
+  font-size: 13px;
+}
+
+.diary-heading .diary-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.diary-total strong {
+  color: #dec58e;
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+/* As on Favourites. One line, scrolling sideways once there are many years. */
+.diary-years {
+  display: flex;
+  gap: 8px;
+  margin: -12px 0 30px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.diary-year {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  color: #a5a197;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid #35332e;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.diary-year span {
+  color: #77736a;
+  font-size: 11px;
+}
+
+.diary-year:hover,
+.diary-year.is-active {
+  color: #dec58e;
+  border-color: #c4a66a;
+}
+
+.diary-year.is-active {
+  background: rgba(196, 166, 106, 0.12);
+}
+
+.diary-year:focus-visible {
+  outline: 1px solid #dec58e;
+  outline-offset: 2px;
+}
+
+@media (hover: none) {
+  .diary-year {
+    min-height: 40px;
+  }
+}
+
+.diary-month h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+  color: #c4a66a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* A gold rule that fades away after the month. */
+.diary-month h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196, 166, 106, 0.4), transparent);
+}
+
+.diary-month ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 34px;
+  padding: 0;
+  list-style: none;
+}
+
+.diary-month li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 18px 16px 8px;
+  background: linear-gradient(100deg, #1e1d1a, #181816 60%);
+  border: 1px solid #302e29;
+  border-radius: 14px;
+  /* Rows far off screen are not drawn, so a long diary stays light. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 130px;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.diary-month li:hover,
+.diary-month li:focus-within {
+  border-color: rgba(196, 166, 106, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  transform: translateY(-1px);
+}
+
+.diary-date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 54px;
+  color: #8f8a7e;
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.diary-date strong {
+  color: #dec58e;
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.diary-month li img {
+  display: block;
+  width: 64px;
+  height: 96px;
+  object-fit: cover;
+  background: #1c1b19;
+  border-radius: 7px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.diary-entry {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.diary-title {
+  color: #f0eee8;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  text-decoration: none;
+}
+
+.diary-title:hover {
+  color: #dec58e;
+}
+
+.diary-entry p {
+  margin: 3px 0 0;
+  padding-left: 12px;
+  color: #cfcabf;
+  font-size: 0.86rem;
+  font-style: italic;
+  line-height: 1.6;
+  white-space: pre-line;
+  border-left: 2px solid rgba(196, 166, 106, 0.45);
+}
+
+.diary-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.diary-actions button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #a5a197;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.diary-actions button:hover {
+  color: #dec58e;
+  background: #23221f;
+}
+
+.diary-state {
+  padding: 40px 0;
+  color: #a5a197;
+  text-align: center;
+}
+
+.diary-state svg {
+  color: #c4a66a;
+}
+
+.diary-state h2 {
+  color: #f0eee8;
+  font-size: 1.05rem;
+}
+
+.diary-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  color: #e2cca4;
+  font: inherit;
+  font-size: 0.85rem;
+  background: rgba(196, 166, 106, 0.1);
+  border: 1px solid rgba(211, 185, 139, 0.28);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.diary-button:hover {
+  background: rgba(196, 166, 106, 0.2);
+}
+
+.diary-confirm {
+  margin: 0;
+  color: #a5a197;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 600px) {
+  .diary-content {
+    padding: 28px 18px 56px;
+  }
+
+  .diary-month li {
+    gap: 12px;
+    padding: 13px 10px 13px 4px;
+  }
+
+  .diary-date {
+    width: 40px;
+  }
+
+  .diary-date strong {
+    font-size: 23px;
+  }
+
+  .diary-month li img {
+    width: 48px;
+    height: 72px;
+  }
+
+  .diary-actions {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diary-month li {
+    transition: none;
+  }
+
+  .diary-month li:hover,
+  .diary-month li:focus-within {
+    transform: none;
+  }
+}

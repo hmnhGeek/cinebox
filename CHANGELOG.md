@@ -5,6 +5,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ## Unreleased
 
 ### Added
+- Rate a film in half stars on its page, for yourself only. Press the same rating again to clear it.
+- "My diary" in the account menu lists the films you have watched by month, with your rating and a note. A film played to the end is added automatically; "Add to diary" on its page adds any other day. The day is picked from CineBox's own calendar. Chips jump to a year, and older entries load 50 at a time.
+
+### Added
 - "Add film" on the Dashboard, for administrators: choose a video file, pick a movie collection and the film on TMDB, and CineBox moves it into that collection with its poster and details. No AI assistant or AI key is needed, and the TMDB key setting now shows whether or not the assistant is on. The file can be browsed for on the CineBox computer, or its path typed.
 
 ## 2.3.0 - 2026-12-26

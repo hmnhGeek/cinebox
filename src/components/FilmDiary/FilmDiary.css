@@ -1,0 +1,98 @@
+.filmdiary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+/* The rating sits in its own quiet, gold-edged pill. */
+.filmdiary-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1px 14px 1px 16px;
+  background: linear-gradient(135deg, rgba(196, 166, 106, 0.12), rgba(196, 166, 106, 0.03));
+  border: 1px solid rgba(211, 185, 139, 0.24);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.filmdiary-label {
+  color: #c4a66a;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.filmdiary-last {
+  color: #b9b4a8;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.filmdiary-last:hover {
+  color: #dec58e;
+  text-decoration: underline;
+}
+
+/* The film page centres its facts at this width. */
+@media (max-width: 700px) {
+  .filmdiary {
+    justify-content: center;
+  }
+}
+
+.filmdiary-field label {
+  display: block;
+  margin: 0 0 9px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.filmdiary-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.filmdiary-note-head span {
+  color: #8f8a7e;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.filmdiary-note-head span.is-full {
+  color: #dec58e;
+  font-weight: 600;
+}
+
+.filmdiary-field input,
+.filmdiary-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  color: #f0eee8;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  color-scheme: dark;
+}
+
+.filmdiary-field textarea {
+  resize: vertical;
+}
+
+.filmdiary-field input:focus,
+.filmdiary-field textarea:focus {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}

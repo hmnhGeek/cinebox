@@ -9,7 +9,7 @@ import TechnicalInfoDialog from "./TechnicalInfoDialog";
 import AddToPlaylistDialog from "../../components/PlaylistDialogs/AddToPlaylistDialog";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Info, ListVideo, Pencil, Play, EyeOff } from "lucide-react";
+import { Check, Gem, Image, Info, ListVideo, NotebookPen, Pencil, Play, EyeOff } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -17,6 +17,7 @@ import {
 } from "../../service/favoritesStore";
 import { noteWatched, setWatched } from "../../service/watchedStore";
 import WatchedBadge from "../../components/WatchedBadge/WatchedBadge";
+import FilmDiary from "../../components/FilmDiary/FilmDiary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getVideoMetadata } from "../../service/collectionApi";
@@ -213,6 +214,7 @@ function VideoPage() {
   const [technicalInfoError, setTechnicalInfoError] = useState("");
   const [technicalInfoOpen, setTechnicalInfoOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
+  const [diaryOpen, setDiaryOpen] = useState(false);
   const [technicalInfoRequesting, setTechnicalInfoRequesting] = useState(false);
 
   const defaultMuted = settings?.playback?.defaultMuted ?? true;
@@ -251,6 +253,7 @@ function VideoPage() {
 
   // Favourites remembers its own tab and collection filter.
   const fromFavorites = location.state?.from?.type === "favorites";
+  const fromDiary = location.state?.from?.type === "diary";
 
   const backLabel = searchReturnPath
     ? "Back to Search Results"
@@ -258,7 +261,9 @@ function VideoPage() {
       ? "Back to Discovery"
       : playlistReturnPath
         ? "Back to Playlist"
-        : fromFavorites
+        : fromDiary
+          ? "Back to Diary"
+          : fromFavorites
           ? "Back to Favourites"
           : "Back to Collection";
 
@@ -290,6 +295,11 @@ function VideoPage() {
       return;
     }
 
+    if (fromDiary) {
+      navigate("/diary");
+      return;
+    }
+
     if (fromFavorites) {
       navigate("/favorites");
       return;
@@ -304,6 +314,7 @@ function VideoPage() {
     playlistReturnPath,
     playlistReturnTab,
     fromFavorites,
+    fromDiary,
   ]);
 
   const savePlaybackProgress = useCallback(
@@ -337,10 +348,18 @@ function VideoPage() {
     [mediaItemId],
   );
 
-  const handlePlaybackEnded = useCallback(async () => {
+  const handlePlaybackEnded = useCallback(async (ended) => {
     if (!mediaItemId) return;
 
     try {
+      // Saved as reaching the end, which is what puts a film in the diary.
+      const length = Math.floor(ended?.durationSeconds ?? 0);
+      if (length > 0) {
+        await updatePlaybackProgress(mediaItemId, {
+          positionSeconds: length,
+          durationSeconds: length,
+        });
+      }
       await markPlaybackCompleted(mediaItemId);
 
       noteWatched(mediaItemId, true);
@@ -1072,6 +1091,16 @@ function VideoPage() {
               <p className="hero-outline">{metadata.outline}</p>
             )}
 
+            {!plainVideo && (
+              <FilmDiary
+                mediaItemId={mediaItemId}
+                title={metadata.title}
+                refresh={playbackCompleted}
+                adding={diaryOpen}
+                onAddingClose={() => setDiaryOpen(false)}
+              />
+            )}
+
             <div className="hero-actions">
               <button
                 type="button"
@@ -1127,6 +1156,16 @@ function VideoPage() {
                     icon: ListVideo,
                     onSelect: () => setPlaylistOpen(true),
                   },
+                  ...(plainVideo
+                    ? []
+                    : [
+                        {
+                          key: "diary",
+                          label: "Add to diary",
+                          icon: NotebookPen,
+                          onSelect: () => setDiaryOpen(true),
+                        },
+                      ]),
                   ...(hasTechnicalInfoSection
                     ? [
                         {
