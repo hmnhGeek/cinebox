@@ -101,7 +101,6 @@ function StudiosPage() {
         {studios.map((studio) => (
           <div className="studios-card" key={studio.id}>
             <ExploreSlide
-              bare
               name={studio.name}
               titleCount={studio.titleCount}
               imageUrl={studio.bannerUrl}

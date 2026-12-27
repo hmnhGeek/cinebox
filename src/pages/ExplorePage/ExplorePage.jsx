@@ -231,7 +231,6 @@ function ExplorePage() {
               onIndex={setStudioIndex}
               renderSlide={(studio, current) => (
                 <ExploreSlide
-                  bare
                   drift={current}
                   name={studio.name}
                   titleCount={studio.titleCount}

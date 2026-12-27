@@ -154,12 +154,6 @@ img.explore-slide-art.is-loaded,
   white-space: nowrap;
 }
 
-/* The line clamp above would otherwise bring the hidden name back into view. */
-.explore-slide-copy h3.explore-hidden-text {
-  display: block;
-  margin: 0;
-}
-
 @media (max-width: 700px) {
   .explore-slide-shade {
     background:

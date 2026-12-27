@@ -4,8 +4,7 @@ import "./ExploreSlide.css";
 
 /*
  * One studio or actor. It shows a wide picture, or else up to three movie
- * thumbnails, or else just the name. A banner stands alone: the name is then
- * only for screen readers, as on the studio's own page.
+ * thumbnails, or else just the name. The name is shown over all of them.
  */
 function ExploreSlide({
   name,
@@ -14,7 +13,6 @@ function ExploreSlide({
   position,
   thumbnailUrls = [],
   tagline,
-  bare = false,
   drift = false,
   onOpen,
 }) {
@@ -69,7 +67,7 @@ function ExploreSlide({
       {!plain && <div className="explore-slide-shade" />}
 
       <div className="explore-slide-copy">
-        <h3 className={bare && picture ? "explore-hidden-text" : ""}>{name}</h3>
+        <h3>{name}</h3>
         {tagline && <p className="explore-slide-tagline">{tagline}</p>}
         <p>{titles}</p>
         <button
