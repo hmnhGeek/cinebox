@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpen, Feather, ListVideo, Pencil, Plus } from "lucide-react";
+import ActionMenu from "../../components/ActionMenu/ActionMenu";
 import AddTitlesDialog from "../../components/PlaylistDialogs/AddTitlesDialog";
 import PosterGrid from "../../components/PosterRail/PosterGrid";
 import PlaylistNameDialog from "../../components/PlaylistDialogs/PlaylistNameDialog";
@@ -208,40 +209,46 @@ function Playlist({ playlistId }) {
                     : "Turn your playlist into a memorable premium story."}
                 </p>
                 <div className="playlists-hero-actions">
-                  {playlist.story && (
-                    <button
-                      type="button"
-                      className="playlists-button"
-                      onClick={() => setReading(true)}
-                    >
-                      <BookOpen size={15} aria-hidden="true" />
-                      Read the story
-                    </button>
-                  )}
                   <button
                     type="button"
-                    className="playlists-button"
-                    onClick={() => setWriting(true)}
+                    className="playlists-story-button"
+                    onClick={() => (playlist.story ? setReading(true) : setWriting(true))}
                   >
-                    <Feather size={15} aria-hidden="true" />
-                    {playlist.story ? "Edit story" : "Write a story"}
+                    {playlist.story ? (
+                      <BookOpen size={18} strokeWidth={1.6} aria-hidden="true" />
+                    ) : (
+                      <Feather size={18} strokeWidth={1.6} aria-hidden="true" />
+                    )}
+                    {playlist.story ? "Read the story" : "Write a story"}
                   </button>
-                  <button
-                    type="button"
-                    className="playlists-button"
-                    onClick={() => setAdding(true)}
-                  >
-                    <Plus size={15} aria-hidden="true" />
-                    Add titles
-                  </button>
-                  <button
-                    type="button"
-                    className="playlists-button"
-                    onClick={() => setEditing(true)}
-                  >
-                    <Pencil size={15} aria-hidden="true" />
-                    Edit
-                  </button>
+                  <ActionMenu
+                    label="Playlist actions"
+                    items={[
+                      // With no story yet, writing one is the highlighted button instead.
+                      ...(playlist.story
+                        ? [
+                            {
+                              key: "story",
+                              label: "Edit story",
+                              icon: Feather,
+                              onSelect: () => setWriting(true),
+                            },
+                          ]
+                        : []),
+                      {
+                        key: "add",
+                        label: "Add titles",
+                        icon: Plus,
+                        onSelect: () => setAdding(true),
+                      },
+                      {
+                        key: "edit",
+                        label: "Edit playlist",
+                        icon: Pencil,
+                        onSelect: () => setEditing(true),
+                      },
+                    ]}
+                  />
                 </div>
               </div>
             </header>

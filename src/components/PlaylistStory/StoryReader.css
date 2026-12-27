@@ -248,6 +248,89 @@
   background: linear-gradient(90deg, var(--storyreader-a), #dec58e, var(--storyreader-b));
 }
 
+/* A gold edge with a slow travelling lustre, a hairline inside it and a flourish in each corner. */
+.storyreader-border {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.storyreader-border::before,
+.storyreader-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+
+.storyreader-border::before {
+  padding: 2px;
+  background: linear-gradient(
+      115deg,
+      #6f5725 0%,
+      #c4a66a 18%,
+      #fff1c9 27%,
+      #a8863f 38%,
+      #6f5725 52%,
+      #d9bd7c 68%,
+      #fff1c9 76%,
+      #9b7b37 88%,
+      #6f5725 100%
+    )
+    0 0 / 300% 300%;
+  /* Only the padding is painted, which leaves a rounded ring. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: storyreader-lustre 9s linear infinite alternate;
+}
+
+.storyreader-border::after {
+  inset: 6px;
+  border: 1px solid rgba(196, 166, 106, 0.35);
+  border-radius: 9px;
+  box-shadow: inset 0 0 40px rgba(196, 166, 106, 0.09);
+}
+
+.storyreader-border svg {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: #dec58e;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(222, 197, 142, 0.55));
+}
+
+.storyreader-border .is-gem {
+  fill: #dec58e;
+  stroke: none;
+}
+
+.storyreader-border .is-tl {
+  top: 2px;
+  left: 2px;
+}
+
+.storyreader-border .is-tr {
+  top: 2px;
+  right: 2px;
+  transform: scaleX(-1);
+}
+
+.storyreader-border .is-bl {
+  bottom: 2px;
+  left: 2px;
+  transform: scaleY(-1);
+}
+
+.storyreader-border .is-br {
+  right: 2px;
+  bottom: 2px;
+  transform: scale(-1);
+}
+
 /* The title card. */
 .storyreader-card {
   position: absolute;
@@ -370,14 +453,43 @@
   transition: opacity 1.2s 0.4s;
 }
 
+/* Leaving: the page sinks back and dissolves first, then the whole reader lifts off the playlist. */
+.storyreader.is-leaving {
+  pointer-events: none;
+  animation: storyreader-out 900ms cubic-bezier(0.45, 0, 0.25, 1) 600ms both;
+}
+
+.storyreader.is-leaving .storyreader-scroll,
+.storyreader.is-leaving .storyreader-top,
+.storyreader.is-leaving .storyreader-progress {
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+
+.storyreader.is-leaving .storyreader-column {
+  translate: 0 -28px;
+  transition: translate 1200ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes storyreader-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The story's page: a dark leaf over the wall, inside its gilded edge. */
 .storyreader-column {
-  max-width: 660px;
-  margin: 0 auto;
-  padding: 34vh 24px 0;
+  position: relative;
+  max-width: 732px;
+  margin: 30vh auto 32vh;
+  padding: 60px 60px 52px;
+  border-radius: 14px;
+  background: rgba(17, 16, 14, 0.86);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
 }
 
 .storyreader-column.has-opening {
-  padding-top: 128px;
+  margin-top: 128px;
 }
 
 .storyreader-column p {
@@ -392,7 +504,7 @@
   opacity: 1;
 }
 
-.storyreader-column > div:first-child p::first-letter {
+.storyreader-passage:first-of-type p::first-letter {
   float: left;
   margin: 0.1em 0.12em 0 0;
   color: var(--storyreader-c);
@@ -415,7 +527,7 @@
   transform: none;
 }
 
-.storyreader-column > div {
+.storyreader-passage {
   display: flow-root;
 }
 
@@ -487,29 +599,54 @@
   border-radius: 14px;
 }
 
-/* What did not fit beside the words, gathered after them. */
-.storyreader-column > .storyreader-finale {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  clear: both;
-  padding: 26px 0 30px;
-}
-
-.storyreader-plate.is-tile {
-  width: calc((100% - 36px) / 3);
-}
-
-.storyreader-plate.is-tile img {
-  aspect-ratio: 4 / 5;
-}
-
 .storyreader-end {
   clear: both;
-  padding: 24px 0 44vh;
+  padding: 24px 0 0;
   text-align: center;
+}
+
+/* Two gold lines meeting in three diamonds. */
+.storyreader-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.storyreader-flourish span {
+  width: min(170px, 28%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dec58e);
+}
+
+.storyreader-flourish span:last-child {
+  transform: scaleX(-1);
+}
+
+.storyreader-flourish i {
+  width: 6px;
+  height: 6px;
+  background: #c4a66a;
+  box-shadow: 0 0 10px rgba(222, 197, 142, 0.6);
+  rotate: 45deg;
+}
+
+.storyreader-flourish i:nth-of-type(2) {
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, #fff1c9, #a8863f);
+}
+
+/* Set apart from the story's paragraphs, which dim until they are read. */
+.storyreader-column .storyreader-fin {
+  margin: 18px 0 30px;
+  background: linear-gradient(100deg, #a8863f, #fff1c9 50%, #a8863f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: italic 30px / 1.4 "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.12em;
+  opacity: 1;
 }
 
 @keyframes storyreader-in {
@@ -523,6 +660,12 @@
     opacity: 0;
     filter: blur(7px);
     transform: translateY(10px);
+  }
+}
+
+@keyframes storyreader-lustre {
+  to {
+    background-position: 100% 100%;
   }
 }
 
@@ -549,8 +692,14 @@
 }
 
 @media (max-width: 600px) {
-  .storyreader-plate.is-tile {
-    width: calc((100% - 18px) / 2);
+  .storyreader-column {
+    margin-inline: 8px;
+    padding: 44px 22px 36px;
+  }
+
+  .storyreader-border svg {
+    width: 34px;
+    height: 34px;
   }
 
   .storyreader-plate.is-left,
@@ -563,7 +712,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .storyreader,
-  .storyreader * {
+  .storyreader *,
+  .storyreader-border::before {
     animation: none !important;
     transition: none !important;
   }

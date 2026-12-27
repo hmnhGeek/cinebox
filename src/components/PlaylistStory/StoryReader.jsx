@@ -4,7 +4,7 @@ import { Music, X } from "lucide-react";
 import { getGalleryImages, resolveGalleryImageUrl } from "../../service/galleryApi";
 import { getBackdropUrl } from "../../service/playlistApi";
 import { STORY_MOODS } from "./storyMoods";
-import { arrangePictures, shuffled } from "./storyPictures";
+import { arrangePictures, shuffled, toPassages } from "./storyPictures";
 import { playChime, startMusic, stopChime, stopMusic } from "./storyAudio";
 import "./StoryReader.css";
 
@@ -14,6 +14,8 @@ const PER_REEL = 6;
 // How many films are asked for gallery pictures, and how many each may give.
 const GALLERIES = 12;
 const PER_GALLERY = 8;
+// How long the story takes to fade into the playlist; the same as in the stylesheet.
+const FAREWELL = 1500;
 const SMALLEST = 16;
 const LARGEST = 28;
 const SIZE_KEY = "cinebox.storyTextSize";
@@ -71,7 +73,8 @@ async function scenes(items, signal) {
   );
   const [opening] = shuffled(landscape.length ? landscape : others);
 
-  return { opening, stills: stills.filter((picture) => picture.src !== opening?.src) };
+  const notOpening = (picture) => picture && picture.src !== opening?.src;
+  return { opening, stills: stills.filter(notOpening), others: others.filter(notOpening) };
 }
 
 function Plate({ picture, onLoad }) {
@@ -109,11 +112,12 @@ function Plate({ picture, onLoad }) {
 function StoryReader({ playlist, onClose }) {
   const [reading, setReading] = useState(false);
   const [music, setMusic] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   // For this reading only; the writer's choice is changed under "Edit story".
   const [mood, setMood] = useState(playlist.storyMood);
-  const [{ placed: pictures, finale }, setPictures] = useState(() => ({
+  const [{ opening, placed }, setPictures] = useState(() => ({
+    opening: null,
     placed: new Map(),
-    finale: [],
   }));
   const [size, setSize] = useState(() => {
     const kept = Number(window.localStorage.getItem(SIZE_KEY));
@@ -127,7 +131,7 @@ function StoryReader({ playlist, onClose }) {
 
   // The story as it was when the reader opened; nothing edits it while it is open.
   const [{ paragraphs, posters, wall, items, minutes }] = useState(() => {
-    const text = playlist.story.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+    const text = toPassages(playlist.story);
     const art = playlist.items.map((item) => ({
       src: item.posterUrl,
       title: item.title,
@@ -149,14 +153,17 @@ function StoryReader({ playlist, onClose }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    scenes(items, controller.signal).then(({ opening, stills }) => {
+    scenes(items, controller.signal).then(({ opening, stills, others }) => {
       if (controller.signal.aborted) return;
-      // Gallery pictures when there are any; posters only when there are none. The opening
-      // picture is not repeated below.
-      const fallback = posters.filter((picture) => picture.src !== opening?.src);
-      const arranged = arrangePictures(paragraphs.length, stills.length ? stills : fallback);
-      if (opening) arranged.placed.set(0, { ...opening, shape: "still" });
-      setPictures(arranged);
+      // Gallery pictures come first. Backdrops make up landscapes and posters portraits only
+      // where the galleries have too few of that shape.
+      const fallback = [...others, ...posters.filter((picture) => !picture.wide)].filter(
+        (picture) => picture.src !== opening?.src,
+      );
+      setPictures({
+        opening: opening && { ...opening, shape: "still" },
+        placed: arrangePictures(paragraphs.length, stills, fallback),
+      });
     });
     return () => controller.abort();
   }, [items, paragraphs, posters]);
@@ -207,7 +214,7 @@ function StoryReader({ playlist, onClose }) {
     light();
     window.addEventListener("resize", light);
     return () => window.removeEventListener("resize", light);
-  }, [reading, pictures, finale, size]);
+  }, [reading, placed, size]);
 
   function start(withMusic) {
     stopChime();
@@ -218,6 +225,23 @@ function StoryReader({ playlist, onClose }) {
     }
     // Once the column is visible it can take the arrow keys.
     window.setTimeout(() => scrollRef.current?.focus({ preventScroll: true }), 80);
+  }
+
+  // The farewell ends here; closing any other way meanwhile cancels the wait.
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = window.setTimeout(() => closeRef.current(), FAREWELL);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
+
+  /** From the last page to the playlist: the music and the story fade away together. */
+  function leave() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+    stopMusic();
+    setLeaving(true);
   }
 
   function toggleMusic() {
@@ -260,7 +284,7 @@ function StoryReader({ playlist, onClose }) {
   return createPortal(
     <div
       ref={dialogRef}
-      className={`storyreader${reading ? " is-reading" : ""}`}
+      className={`storyreader${reading ? " is-reading" : ""}${leaving ? " is-leaving" : ""}`}
       data-mood={mood}
       role="dialog"
       aria-modal="true"
@@ -356,30 +380,37 @@ function StoryReader({ playlist, onClose }) {
         onScroll={light}
       >
         <article
-          className={`storyreader-column${pictures.has(0) ? " has-opening" : ""}`}
+          className={`storyreader-column${opening ? " has-opening" : ""}`}
           style={{ "--storyreader-size": `${size}px` }}
         >
+          {/* The gilded edge of the page. */}
+          <span className="storyreader-border" aria-hidden="true">
+            {["tl", "tr", "bl", "br"].map((corner) => (
+              <svg key={corner} className={`is-${corner}`} viewBox="0 0 48 48">
+                <path d="M2 46V12C2 6 6 2 12 2h34M9 34V16c0-4 3-7 7-7h18M9 34c6 0 8-6 3-7M34 9c0 6-6 8-7 3" />
+                <path className="is-gem" d="m17 12 5 5-5 5-5-5z" />
+              </svg>
+            ))}
+          </span>
+          <Plate picture={opening} onLoad={light} />
           {paragraphs.map((text, i) => (
-            <div key={i}>
-              <Plate picture={pictures.get(i)} onLoad={light} />
+            <div key={i} className="storyreader-passage">
+              <Plate picture={placed.get(i)?.beside} onLoad={light} />
               <p data-passage="">{text}</p>
+              <Plate picture={placed.get(i)?.after} onLoad={light} />
             </div>
           ))}
-          {finale.length > 0 && (
-            <div className="storyreader-finale">
-              {finale.map((picture) => (
-                <Plate
-                  key={picture.src}
-                  picture={{ ...picture, shape: "tile" }}
-                  onLoad={light}
-                />
-              ))}
-            </div>
-          )}
           <div className="storyreader-end">
-            <span className="storyreader-rule" />
-            <button type="button" className="storyreader-button is-primary" onClick={onClose}>
-              Back to the playlist
+            <div className="storyreader-flourish" aria-hidden="true">
+              <span />
+              <i />
+              <i />
+              <i />
+              <span />
+            </div>
+            <p className="storyreader-fin">The End</p>
+            <button type="button" className="storyreader-button is-primary" onClick={leave}>
+              Let the films begin
             </button>
           </div>
         </article>
