@@ -1,0 +1,163 @@
+.scenes-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenes-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: var(--cb-surface, #1c1b19);
+  border: 1px solid var(--cb-border, #302e29);
+  border-radius: 10px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.scenes-item:hover,
+.scenes-item:focus-within {
+  background: var(--cb-surface-hover, #23221f);
+  border-color: var(--cb-border-hover, #716044);
+}
+
+.scenes-play {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: var(--cb-text, #f0eee8);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scenes-time {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  color: var(--cb-gold-light, #dec58e);
+  background: var(--cb-gold-soft, rgba(196, 166, 106, 0.12));
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenes-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A note is the person's own words, so it gets more room than a chapter name. */
+.scenes-list--bookmarks {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+
+.scenes-list--bookmarks .scenes-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.scenes-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 4px;
+  color: var(--cb-text-muted, #77736a);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.scenes-action + .scenes-action {
+  margin-right: 6px;
+  margin-left: -4px;
+}
+
+.scenes-action:hover,
+.scenes-action:focus-visible {
+  color: var(--cb-gold-light, #dec58e);
+  background: var(--cb-gold-soft, rgba(196, 166, 106, 0.12));
+}
+
+.scenes-play:focus-visible,
+.scenes-action:focus-visible,
+.scenes-more:focus-visible {
+  outline: 1px solid var(--cb-gold, #c4a66a);
+  outline-offset: 1px;
+}
+
+.scenes-more {
+  margin-top: 14px;
+  padding: 0;
+  color: var(--cb-gold, #c4a66a);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The dialogs, which are drawn outside the page. */
+.scenes-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 8px;
+  color: #f0eee8;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.scenes-note-head span {
+  color: #8f8a7e;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenes-note {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  color: #f0eee8;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.scenes-note:focus {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}
+
+.scenes-confirm {
+  margin: 0;
+  color: #a5a197;
+  font-size: 0.86rem;
+}

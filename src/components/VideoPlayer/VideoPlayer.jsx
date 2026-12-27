@@ -1,21 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./VideoPlayer.css";
-import { Settings } from "lucide-react";
+import { BookmarkPlus, ListVideo, Settings } from "lucide-react";
+import { chapterAt, formatTime } from "../Scenes/sceneTime";
 
 const PROGRESS_SAVE_INTERVAL = 10000;
-
-const formatTime = (seconds) => {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-
-  const total = Math.floor(seconds);
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const secs = total % 60;
-
-  return hours > 0
-    ? `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
-    : `${minutes}:${String(secs).padStart(2, "0")}`;
-};
 
 const Icon = ({ name, size = 22 }) => {
   const paths = {
@@ -88,6 +76,9 @@ export default function VideoPlayer({
   onEnded,
   lastPlaybackTimeRef,
   playbackDurationRef,
+  chapters = [],
+  bookmarks = [],
+  onAddBookmark,
 }) {
   const wrapperRef = useRef(null);
   const videoRef = useRef(null);
@@ -110,9 +101,18 @@ export default function VideoPlayer({
   const [fullscreen, setFullscreen] = useState(false);
   const [playbackError, setPlaybackError] = useState("");
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [scenesOpen, setScenesOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const noticeTimerRef = useRef(null);
+  // Read by the hide timer: the controls stay while the list is being read.
+  const scenesOpenRef = useRef(false);
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedProgress = duration > 0 ? (buffered / duration) * 100 : 0;
+
+  useEffect(() => {
+    scenesOpenRef.current = scenesOpen;
+  }, [scenesOpen]);
 
   const showControls = useCallback(() => {
     setControlsVisible(true);
@@ -120,6 +120,7 @@ export default function VideoPlayer({
 
     if (videoRef.current && !videoRef.current.paused) {
       hideTimerRef.current = setTimeout(() => {
+        if (scenesOpenRef.current) return;
         setControlsVisible(false);
         setSettingsOpen(false);
       }, 3000);
@@ -167,6 +168,30 @@ export default function VideoPlayer({
     },
     [lastPlaybackTimeRef],
   );
+
+  const seekTo = useCallback(
+    (seconds) => {
+      const video = videoRef.current;
+      if (video) seekBy(seconds - video.currentTime);
+    },
+    [seekBy],
+  );
+
+  const bookmarkNow = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video || !onAddBookmark) return;
+
+    const seconds = Math.floor(video.currentTime);
+    let message = `Bookmarked ${formatTime(seconds)}`;
+    try {
+      await onAddBookmark(seconds);
+    } catch (failure) {
+      message = failure.message;
+    }
+    setNotice(message);
+    clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setNotice(""), 2500);
+  }, [onAddBookmark]);
 
   const lockLandscape = useCallback(async () => {
     try {
@@ -276,8 +301,14 @@ export default function VideoPlayer({
           toggleFullscreen();
           break;
 
+        case "b":
+          if (!event.repeat) bookmarkNow();
+          showControls();
+          break;
+
         case "escape":
           setSettingsOpen(false);
+          setScenesOpen(false);
           break;
 
         default:
@@ -292,6 +323,7 @@ export default function VideoPlayer({
       handleVolumeChange,
       toggleMute,
       toggleFullscreen,
+      bookmarkNow,
     ],
   );
 
@@ -318,6 +350,8 @@ export default function VideoPlayer({
     setPlaybackError("");
     setControlsVisible(true);
     setSettingsOpen(false);
+    setScenesOpen(false);
+    setNotice("");
     setSpeed(1);
 
     const publishProgress = (position = video.currentTime) => {
@@ -559,12 +593,36 @@ export default function VideoPlayer({
   }, [handleKeyDown]);
 
   useEffect(() => {
-    return () => clearTimeout(hideTimerRef.current);
+    return () => {
+      clearTimeout(hideTimerRef.current);
+      clearTimeout(noticeTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
     setIsTouchDevice(window.matchMedia("(pointer: coarse)").matches);
   }, []);
+
+  const currentChapter = chapterAt(chapters, currentTime);
+  const hasScenes = chapters.length > 0 || bookmarks.length > 0;
+  const positionOf = (seconds) => `${Math.min(100, (seconds / duration) * 100)}%`;
+
+  const sceneButton = (key, seconds, name, current) => (
+    <button
+      type="button"
+      key={key}
+      className={current ? "is-current" : ""}
+      aria-current={current ? "true" : undefined}
+      onClick={() => {
+        seekTo(seconds);
+        setScenesOpen(false);
+        showControls();
+      }}
+    >
+      <span className="cine-player__scenes-time">{formatTime(seconds)}</span>
+      <span className="cine-player__scenes-name">{name}</span>
+    </button>
+  );
 
   return (
     <div
@@ -578,7 +636,7 @@ export default function VideoPlayer({
       aria-label={`Video player: ${title}`}
       onMouseMove={showControls}
       onMouseLeave={() => {
-        if (playing && !settingsOpen) {
+        if (playing && !settingsOpen && !scenesOpen) {
           clearTimeout(hideTimerRef.current);
 
           hideTimerRef.current = setTimeout(() => {
@@ -587,6 +645,11 @@ export default function VideoPlayer({
         }
       }}
       onClick={(event) => {
+        if (scenesOpen) {
+          setScenesOpen(false);
+          showControls();
+          return;
+        }
         if (isTouchDevice) return;
         if (
           event.target === wrapperRef.current ||
@@ -639,6 +702,52 @@ export default function VideoPlayer({
         </div>
       )}
 
+      {notice && (
+        <div className="cine-player__notice" role="status">
+          {notice}
+        </div>
+      )}
+
+      {scenesOpen && (
+        <div
+          className="cine-player__scenes"
+          role="group"
+          aria-label="Chapters and bookmarks"
+          onClick={(event) => event.stopPropagation()}
+        >
+          {onAddBookmark && (
+            <button
+              type="button"
+              className="cine-player__bookmark-add"
+              onClick={() => {
+                bookmarkNow();
+                showControls();
+              }}
+            >
+              <BookmarkPlus size={16} aria-hidden="true" />
+              Bookmark {formatTime(currentTime)}
+            </button>
+          )}
+          {bookmarks.length > 0 && (
+            <span className="cine-player__scenes-heading">Bookmarks</span>
+          )}
+          {bookmarks.map((item) =>
+            sceneButton(item.id, item.positionSeconds, item.note || "Bookmarked scene"),
+          )}
+          {chapters.length > 0 && (
+            <span className="cine-player__scenes-heading">Chapters</span>
+          )}
+          {chapters.map((chapter, index) =>
+            sceneButton(
+              chapter.startSeconds,
+              chapter.startSeconds,
+              chapter.title,
+              index === currentChapter,
+            ),
+          )}
+        </div>
+      )}
+
       <div className="cine-player__bottom">
         <div className="cine-player__timeline">
           <span className="cine-player__time">{formatTime(currentTime)}</span>
@@ -653,7 +762,32 @@ export default function VideoPlayer({
                 className="cine-player__played"
                 style={{ width: `${progress}%` }}
               />
+              {duration > 0 &&
+                chapters.map(
+                  (chapter) =>
+                    chapter.startSeconds > 0 &&
+                    chapter.startSeconds < duration && (
+                      <span
+                        key={chapter.startSeconds}
+                        className="cine-player__chapter-tick"
+                        style={{ left: positionOf(chapter.startSeconds) }}
+                      />
+                    ),
+                )}
             </div>
+
+            {duration > 0 &&
+              bookmarks.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="cine-player__marker"
+                  style={{ left: positionOf(item.positionSeconds) }}
+                  onClick={() => seekTo(item.positionSeconds)}
+                  aria-label={`Go to bookmark at ${formatTime(item.positionSeconds)}`}
+                  title={`${formatTime(item.positionSeconds)} ${item.note || "Bookmarked scene"}`}
+                />
+              ))}
 
             <input
               className="cine-player__seek"
@@ -737,9 +871,32 @@ export default function VideoPlayer({
               }}
               aria-label="Volume"
             />
+
+            {currentChapter >= 0 && (
+              <span className="cine-player__chapter-name">
+                {chapters[currentChapter].title}
+              </span>
+            )}
           </div>
 
           <div className="cine-player__toolbar-right">
+            {(hasScenes || onAddBookmark) && (
+              <button
+                type="button"
+                className={`cine-player__icon-button ${scenesOpen ? "is-active" : ""}`}
+                onClick={() => {
+                  setScenesOpen((value) => !value);
+                  setSettingsOpen(false);
+                  showControls();
+                }}
+                aria-label="Chapters and bookmarks"
+                aria-expanded={scenesOpen}
+                title="Chapters and bookmarks (B to bookmark)"
+              >
+                <ListVideo size={22} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            )}
+
             <div className="cine-player__settings-wrap">
               <button
                 type="button"
@@ -748,6 +905,7 @@ export default function VideoPlayer({
                 }`}
                 onClick={() => {
                   setSettingsOpen((value) => !value);
+                  setScenesOpen(false);
                   showControls();
                 }}
                 aria-label="Playback settings"

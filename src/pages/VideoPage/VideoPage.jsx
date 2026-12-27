@@ -17,6 +17,8 @@ import {
 } from "../../service/favoritesStore";
 import { noteWatched, setWatched } from "../../service/watchedStore";
 import WatchedBadge from "../../components/WatchedBadge/WatchedBadge";
+import FilmScenes from "../../components/Scenes/FilmScenes";
+import useScenes from "../../components/Scenes/useScenes";
 import FilmDiary from "../../components/FilmDiary/FilmDiary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -390,8 +392,28 @@ function VideoPage() {
     setMarkingCompleted(false);
   }, [mediaItemId, markingCompleted, playbackCompleted, videoMetadata?.title]);
 
+  const scenes = useScenes(mediaItemId);
+  // Set when a chapter or bookmark was chosen, in place of the resume position.
+  const [sceneStart, setSceneStart] = useState(null);
+  const startAtScene =
+    sceneStart?.id === mediaItemId ? sceneStart.seconds : null;
+
+  const playFrom = useCallback(
+    (seconds) => {
+      if (playbackProgressLoading) return;
+
+      setPlayError("");
+      lastPlaybackTimeRef.current = seconds;
+      setSceneStart({ id: mediaItemId, seconds });
+      setIsPlayerOpen(true);
+    },
+    [mediaItemId, playbackProgressLoading],
+  );
+
   const handlePlay = useCallback(() => {
     if (playbackProgressLoading) return;
+
+    setSceneStart(null);
 
     setPlayError("");
     setIsPlayerOpen(true);
@@ -410,6 +432,7 @@ function VideoPage() {
 
     const timer = setTimeout(() => {
       setPlayError("");
+      setSceneStart(null);
       setIsPlayerOpen(true);
 
       // Clear the flag so a refresh or Back does not restart playback.
@@ -969,7 +992,10 @@ function VideoPage() {
             title={metadata.title || "Untitled video"}
             autoPlay
             initialMuted={defaultMuted}
-            initialPlaybackTime={initialPlaybackTime}
+            initialPlaybackTime={startAtScene ?? initialPlaybackTime}
+            chapters={scenes.chapters}
+            bookmarks={scenes.bookmarks}
+            onAddBookmark={scenes.add}
             onProgress={savePlaybackProgress}
             onPause={savePlaybackProgress}
             onEnded={handlePlaybackEnded}
@@ -1396,6 +1422,8 @@ function VideoPage() {
               </div>
             </div>
           )}
+
+          <FilmScenes key={mediaItemId} scenes={scenes} onPlay={playFrom} />
 
           {plainVideo ? (
             <MoreVideos
