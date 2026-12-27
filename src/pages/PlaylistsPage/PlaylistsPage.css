@@ -430,3 +430,106 @@
     transition: none;
   }
 }
+
+/* The story's own button: a gilded edge and a slow passing sheen, with no glow around it. */
+.playlists-story-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  height: 52px;
+  padding: 0 30px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background:
+    linear-gradient(160deg, #2b2417, #17140e 70%) padding-box,
+    linear-gradient(115deg, #7d632b, #fff1c9 28%, #a8863f 50%, #e2cca4 78%, #7d632b)
+      border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 241, 201, 0.14),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  color: #f1dfb2;
+  font: 600 16px / 1 "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.playlists-story-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 241, 201, 0.16) 50%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  animation: playlists-sheen 6s ease-in-out infinite;
+}
+
+.playlists-story-button:hover {
+  color: #fff1c9;
+  transform: translateY(-1px);
+}
+
+.playlists-story-button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 3px;
+}
+
+@keyframes playlists-sheen {
+  0%,
+  55% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playlists-story-button {
+    transition: none;
+  }
+
+  .playlists-story-button::after {
+    animation: none;
+  }
+}
+
+/* The buttons, under an invitation to the story or to writing one. */
+.playlists-hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.playlists-hero .playlists-hero-story {
+  margin: 0;
+  color: #dec58e;
+  font: italic 14px / 1.5 "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.01em;
+}
+
+/* Once the buttons drop under the title, they and the line start from the left. */
+@media (max-width: 700px) {
+  .playlists-hero-side {
+    align-items: stretch;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .playlists-story-button {
+    flex: 1;
+  }
+}

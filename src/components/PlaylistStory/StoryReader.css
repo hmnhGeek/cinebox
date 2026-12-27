@@ -1,0 +1,816 @@
+.storyreader {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  overflow: hidden;
+  background: #141413;
+  color: #f0eee8;
+  animation: storyreader-in 500ms ease both;
+  /* Jewel tones that follow the mood. */
+  --storyreader-a: #1d7480;
+  --storyreader-b: #46328f;
+  --storyreader-c: #8fd3d0;
+}
+
+.storyreader[data-mood="golden"] {
+  --storyreader-a: #b4651a;
+  --storyreader-b: #8a1f45;
+  --storyreader-c: #f0a58f;
+}
+
+.storyreader[data-mood="scifi"] {
+  --storyreader-a: #1f4fc4;
+  --storyreader-b: #5b21a8;
+  --storyreader-c: #7fd4f5;
+}
+
+.storyreader[data-mood="adventure"] {
+  --storyreader-a: #0f7a5a;
+  --storyreader-b: #a4501c;
+  --storyreader-c: #8fe0b8;
+}
+
+.storyreader[data-mood="nostalgia"] {
+  --storyreader-a: #7a2f66;
+  --storyreader-b: #9a7424;
+  --storyreader-c: #e4b6d6;
+}
+
+.storyreader button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.storyreader button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.storyreader button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+/* The playlist's own posters, drifting slowly. */
+.storyreader-wall {
+  position: absolute;
+  inset: -18% -8%;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  transform: rotate(-7deg);
+  filter: saturate(1.25);
+}
+
+.storyreader-reel {
+  display: flex;
+  flex: 0 0 max(130px, 15vw);
+  flex-direction: column;
+  animation: storyreader-reel 110s linear infinite;
+}
+
+.storyreader-reel:nth-child(even) {
+  animation-direction: reverse;
+  animation-duration: 140s;
+}
+
+.storyreader-reel img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: #1c1b19;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.66);
+  object-fit: cover;
+}
+
+.storyreader-dim,
+.storyreader-veil,
+.storyreader-fade {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1.4s;
+}
+
+.storyreader-dim {
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(10, 10, 9, 0.84) 0%,
+    rgba(10, 10, 9, 0.58) 42%,
+    rgba(10, 10, 9, 0.3) 100%
+  );
+}
+
+.storyreader-veil {
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(20, 20, 19, 0.2) 0,
+    rgba(20, 20, 19, 0.9) calc(50% - 390px),
+    rgba(20, 20, 19, 0.92) calc(50% + 390px),
+    rgba(20, 20, 19, 0.2) 100%
+  );
+}
+
+.storyreader-fade {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 11, 11, 0.8) 0,
+    rgba(11, 11, 11, 0) 18%,
+    rgba(11, 11, 11, 0) 76%,
+    rgba(11, 11, 11, 0.9) 100%
+  );
+}
+
+.storyreader.is-reading .storyreader-veil {
+  opacity: 1;
+}
+
+.storyreader.is-reading .storyreader-dim {
+  opacity: 0.4;
+}
+
+/* Two slow pools of colour, laid over the artwork and under the words. */
+.storyreader-glow {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(42% 52% at 8% 22%, var(--storyreader-a), transparent 70%),
+    radial-gradient(44% 56% at 94% 78%, var(--storyreader-b), transparent 70%),
+    radial-gradient(36% 30% at 62% 0%, var(--storyreader-b), transparent 72%),
+    radial-gradient(40% 32% at 34% 104%, var(--storyreader-a), transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: storyreader-glow 18s ease-in-out infinite alternate;
+}
+
+.storyreader-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--storyreader-a), #c4a66a, var(--storyreader-c));
+  box-shadow: 0 0 14px var(--storyreader-a);
+}
+
+.storyreader-top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  transform: translateX(-50%);
+}
+
+.storyreader-tools,
+.storyreader-moods {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #34312a;
+  border-radius: 999px;
+  background: rgba(17, 17, 16, 0.9);
+  white-space: nowrap;
+}
+
+/* On a narrow screen the moods scroll sideways instead of covering the story. */
+.storyreader-moods {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.storyreader-moods button {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #a5a197;
+  font-size: 12px;
+}
+
+.storyreader-moods button:hover {
+  color: #dec58e;
+}
+
+.storyreader-moods button[aria-pressed="true"] {
+  background: #252117;
+  color: #c4a66a;
+}
+
+.storyreader-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #a5a197;
+  font-size: 13px;
+}
+
+.storyreader-tools button:hover:not(:disabled) {
+  color: #dec58e;
+}
+
+.storyreader-tools button[aria-pressed="true"] {
+  background: #252117;
+  color: #c4a66a;
+}
+
+.storyreader-kicker {
+  color: #c4a66a;
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+
+.storyreader-rule {
+  display: block;
+  width: 46px;
+  height: 1px;
+  margin: 18px auto;
+  background: linear-gradient(90deg, var(--storyreader-a), #dec58e, var(--storyreader-b));
+}
+
+/* A gold edge with a slow travelling lustre, a hairline inside it and a flourish in each corner. */
+.storyreader-border {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.storyreader-border::before,
+.storyreader-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+
+.storyreader-border::before {
+  padding: 2px;
+  background: linear-gradient(
+      115deg,
+      #6f5725 0%,
+      #c4a66a 18%,
+      #fff1c9 27%,
+      #a8863f 38%,
+      #6f5725 52%,
+      #d9bd7c 68%,
+      #fff1c9 76%,
+      #9b7b37 88%,
+      #6f5725 100%
+    )
+    0 0 / 300% 300%;
+  /* Only the padding is painted, which leaves a rounded ring. */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: storyreader-lustre 9s linear infinite alternate;
+}
+
+.storyreader-border::after {
+  inset: 6px;
+  border: 1px solid rgba(196, 166, 106, 0.35);
+  border-radius: 9px;
+  box-shadow: inset 0 0 40px rgba(196, 166, 106, 0.09);
+}
+
+.storyreader-border svg {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: #dec58e;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(222, 197, 142, 0.55));
+}
+
+.storyreader-border .is-gem {
+  fill: #dec58e;
+  stroke: none;
+}
+
+.storyreader-border .is-tl {
+  top: 2px;
+  left: 2px;
+}
+
+.storyreader-border .is-tr {
+  top: 2px;
+  right: 2px;
+  transform: scaleX(-1);
+}
+
+.storyreader-border .is-bl {
+  bottom: 2px;
+  left: 2px;
+  transform: scaleY(-1);
+}
+
+.storyreader-border .is-br {
+  right: 2px;
+  bottom: 2px;
+  transform: scale(-1);
+}
+
+/* The title card. */
+.storyreader-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 70px 30px 30px;
+  overflow-y: auto;
+  text-align: center;
+  transition:
+    opacity 0.9s,
+    transform 0.9s,
+    visibility 0.9s;
+}
+
+.storyreader-card h2 {
+  max-width: 100%;
+  margin: 18px 0 0;
+  font: 400 clamp(32px, 6vw, 70px) / 1.12 "Palatino Linotype", Palatino, Georgia, serif;
+  overflow-wrap: anywhere;
+  background: linear-gradient(100deg, #f6e7c3 10%, #dec58e 42%, var(--storyreader-c) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.storyreader-card > * {
+  animation: storyreader-rise 1.4s ease both;
+}
+
+.storyreader-card > :nth-child(2) {
+  animation-delay: 0.4s;
+}
+
+.storyreader-card > :nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+.storyreader-card > :nth-child(4) {
+  animation-delay: 1.1s;
+}
+
+.storyreader-card > :nth-child(5) {
+  animation-delay: 1.3s;
+}
+
+/* The tagline: a generous serif italic in warm gold. */
+.storyreader-tagline {
+  max-width: 700px;
+  margin: 16px 0 0;
+  background: linear-gradient(100deg, #d9bd7c, #fff1c9 45%, #e2cca4 70%, #c4a66a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: italic 400 clamp(18px, 2.2vw, 23px) / 1.65 "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The title and tagline at the head of the page. */
+.storyreader-heading {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.storyreader-heading h3 {
+  margin: 0;
+  background: linear-gradient(100deg, #a8863f, #fff1c9 50%, #c4a66a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 400 clamp(26px, 4vw, 40px) / 1.2 "Palatino Linotype", Palatino, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+/* The tagline, set like an epigraph: gold rules with a jewel on each, and large quote marks. */
+.storyreader-epigraph {
+  position: relative;
+  margin-top: 26px;
+  padding: 30px 46px;
+  border-block: 1px solid;
+  border-image: linear-gradient(90deg, transparent, #dec58e, transparent) 1;
+}
+
+.storyreader-epigraph::before,
+.storyreader-epigraph::after {
+  position: absolute;
+  color: #c4a66a;
+  font: 400 60px / 1 "Palatino Linotype", Palatino, Georgia, serif;
+  opacity: 0.75;
+}
+
+.storyreader-epigraph::before {
+  content: "\201C";
+  top: 12px;
+  left: 4px;
+}
+
+.storyreader-epigraph::after {
+  content: "\201D";
+  right: 4px;
+  bottom: -12px;
+}
+
+.storyreader-epigraph .storyreader-tagline {
+  display: block;
+  position: relative;
+  margin: 0 auto;
+}
+
+/* The jewels, centred on the upper and lower rules. */
+.storyreader-epigraph .storyreader-tagline::before,
+.storyreader-epigraph .storyreader-tagline::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #fff1c9, #a8863f);
+  box-shadow: 0 0 10px rgba(222, 197, 142, 0.6);
+  rotate: 45deg;
+}
+
+.storyreader-epigraph .storyreader-tagline::before {
+  top: -35px;
+}
+
+.storyreader-epigraph .storyreader-tagline::after {
+  bottom: -35px;
+}
+
+.storyreader-heading .storyreader-flourish {
+  margin-top: 18px;
+}
+
+.storyreader.is-reading .storyreader-card {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-40px);
+}
+
+.storyreader-meta {
+  margin-bottom: 14px;
+  color: #a5a197;
+  font-size: 12px;
+}
+
+.storyreader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 11px;
+  margin-top: 8px;
+}
+
+.storyreader-button {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid #35332e;
+  border-radius: 7px;
+  background: rgba(17, 17, 16, 0.8);
+  color: #f0eee8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.storyreader-button:hover {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+.storyreader-button.is-primary {
+  border-color: #d3b98b;
+  background: #d3b98b;
+  color: #17140e;
+}
+
+.storyreader-button.is-primary:hover {
+  background: #e2cca4;
+}
+
+/* The story itself. */
+.storyreader-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 1.2s 0.4s,
+    visibility 1.2s;
+}
+
+.storyreader-scroll:focus-visible {
+  outline: none;
+}
+
+.storyreader.is-reading .storyreader-scroll {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 1.2s 0.4s;
+}
+
+/* Leaving: the page sinks back and dissolves first, then the whole reader lifts off the playlist. */
+.storyreader.is-leaving {
+  pointer-events: none;
+  animation: storyreader-out 900ms cubic-bezier(0.45, 0, 0.25, 1) 600ms both;
+}
+
+.storyreader.is-leaving .storyreader-scroll,
+.storyreader.is-leaving .storyreader-top,
+.storyreader.is-leaving .storyreader-progress {
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+
+.storyreader.is-leaving .storyreader-column {
+  translate: 0 -28px;
+  transition: translate 1200ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes storyreader-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The story's page: a dark leaf over the wall, inside its gilded edge. */
+.storyreader-column {
+  position: relative;
+  max-width: 732px;
+  margin: 128px auto 32vh;
+  padding: 60px 60px 52px;
+  border-radius: 14px;
+  background: rgba(17, 16, 14, 0.86);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+}
+
+.storyreader-column p {
+  margin: 0 0 1.5em;
+  font: var(--storyreader-size) / 1.9 "Palatino Linotype", Palatino, Georgia, serif;
+  overflow-wrap: anywhere;
+  opacity: 0.16;
+  transition: opacity 0.7s;
+}
+
+.storyreader-column p[data-lit] {
+  opacity: 1;
+}
+
+.storyreader-passage:first-of-type p::first-letter {
+  float: left;
+  margin: 0.1em 0.12em 0 0;
+  color: var(--storyreader-c);
+  font-size: 3.5em;
+  line-height: 0.85;
+  text-shadow: 0 0 24px var(--storyreader-a);
+}
+
+.storyreader-plate {
+  margin: 0;
+  opacity: 0.12;
+  transform: translateY(18px) scale(0.97);
+  transition:
+    opacity 1.1s,
+    transform 1.1s;
+}
+
+.storyreader-plate[data-lit] {
+  opacity: 1;
+  transform: none;
+}
+
+.storyreader-passage {
+  display: flow-root;
+}
+
+.storyreader-frame {
+  position: relative;
+  isolation: isolate;
+}
+
+.storyreader-halo {
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(32px) saturate(1.9);
+  opacity: 0.75;
+}
+
+.storyreader-plate img {
+  display: block;
+  width: 100%;
+  border: 1px solid rgba(246, 231, 195, 0.45);
+  border-radius: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  object-fit: cover;
+}
+
+.storyreader-plate figcaption {
+  margin-top: 9px;
+  color: #a5a197;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.storyreader-plate.is-left,
+.storyreader-plate.is-right {
+  width: 38%;
+  margin-top: 6px;
+  margin-bottom: 22px;
+}
+
+.storyreader-plate.is-left {
+  float: left;
+  margin-right: 26px;
+  rotate: -2deg;
+}
+
+.storyreader-plate.is-right {
+  float: right;
+  margin-left: 26px;
+  rotate: 2deg;
+}
+
+.storyreader-plate.is-left img,
+.storyreader-plate.is-right img {
+  aspect-ratio: 2 / 3;
+}
+
+/* Wide pictures sit a little broader than the text. */
+.storyreader-plate.is-still {
+  clear: both;
+  margin: 14px -16px 44px;
+}
+
+.storyreader-plate.is-still img {
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+}
+
+.storyreader-end {
+  clear: both;
+  padding: 24px 0 0;
+  text-align: center;
+}
+
+/* Two gold lines meeting in three diamonds. */
+.storyreader-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.storyreader-flourish span {
+  width: min(170px, 28%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dec58e);
+}
+
+.storyreader-flourish span:last-child {
+  transform: scaleX(-1);
+}
+
+.storyreader-flourish i {
+  width: 6px;
+  height: 6px;
+  background: #c4a66a;
+  box-shadow: 0 0 10px rgba(222, 197, 142, 0.6);
+  rotate: 45deg;
+}
+
+.storyreader-flourish i:nth-of-type(2) {
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, #fff1c9, #a8863f);
+}
+
+/* Set apart from the story's paragraphs, which dim until they are read. */
+.storyreader-column .storyreader-fin {
+  margin: 18px 0 30px;
+  background: linear-gradient(100deg, #a8863f, #fff1c9 50%, #a8863f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: italic 30px / 1.4 "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.12em;
+  opacity: 1;
+}
+
+@keyframes storyreader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes storyreader-rise {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(10px);
+  }
+}
+
+@keyframes storyreader-lustre {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes storyreader-glow {
+  to {
+    transform: translate(3%, -2%) scale(1.08);
+  }
+}
+
+@keyframes storyreader-reel {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media (max-width: 900px) {
+  .storyreader-veil {
+    background: rgba(20, 20, 19, 0.93);
+  }
+
+  .storyreader-plate.is-still {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .storyreader-epigraph {
+    padding-inline: 26px;
+  }
+
+  .storyreader-column {
+    margin-inline: 8px;
+    padding: 44px 22px 36px;
+  }
+
+  .storyreader-border svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .storyreader-plate.is-left,
+  .storyreader-plate.is-right {
+    float: none;
+    width: 68%;
+    margin: 8px auto 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storyreader,
+  .storyreader *,
+  .storyreader-border::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .storyreader-scroll {
+    scroll-behavior: auto;
+  }
+}
