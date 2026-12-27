@@ -1,0 +1,249 @@
+.cinedialog .datepicker-field {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.cinedialog .datepicker-field:hover,
+.cinedialog .datepicker-field[aria-expanded="true"] {
+  border-color: #c4a66a;
+}
+
+.datepicker-field span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.datepicker-field svg {
+  flex: none;
+  color: #c4a66a;
+}
+
+/* Outside the dialog in the page, so it floats over it (the dialog is at 1200). */
+.datepicker {
+  position: fixed;
+  z-index: 1300;
+  box-sizing: border-box;
+  max-height: calc(100vh - 16px);
+  padding: 16px 16px 12px;
+  overflow-y: auto;
+  color: #f0eee8;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(196, 166, 106, 0.13), transparent 70%),
+    #191815;
+  border: 1px solid rgba(211, 185, 139, 0.32);
+  border-radius: 16px;
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  animation: datepicker-in 0.16s ease-out;
+}
+
+@keyframes datepicker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.datepicker button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.datepicker button:disabled {
+  cursor: default;
+}
+
+.datepicker button:focus-visible {
+  outline: 2px solid #dec58e;
+  outline-offset: 1px;
+}
+
+.datepicker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(196, 166, 106, 0.18);
+}
+
+.datepicker-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: #dec58e;
+  background: transparent;
+  border: 1px solid #39372f;
+  border-radius: 50%;
+}
+
+.datepicker-arrow:hover:not(:disabled) {
+  background: rgba(196, 166, 106, 0.14);
+  border-color: #c4a66a;
+}
+
+.datepicker-arrow:disabled {
+  opacity: 0.28;
+}
+
+.datepicker-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  color: #f0eee8;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+
+.datepicker-title strong {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.datepicker-title span {
+  color: #c4a66a;
+  font-size: 1.02rem;
+  font-weight: 300;
+}
+
+.datepicker-title svg {
+  color: #8f8a7e;
+}
+
+.datepicker-title:hover {
+  background: rgba(196, 166, 106, 0.1);
+}
+
+.datepicker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.datepicker-weekday {
+  padding-bottom: 6px;
+  color: #8f8a7e;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.datepicker-day {
+  height: 36px;
+  padding: 0;
+  color: #e8e4da;
+  font-size: 0.85rem !important;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.datepicker-day:hover:not(:disabled) {
+  background: rgba(196, 166, 106, 0.14);
+}
+
+.datepicker-day.is-outside {
+  color: #6c685f;
+}
+
+.datepicker-day.is-today {
+  border-color: rgba(222, 197, 142, 0.6);
+}
+
+.datepicker-day.is-chosen,
+.datepicker-day.is-chosen:hover {
+  color: #171511;
+  font-weight: 700;
+  background: linear-gradient(145deg, #ead6a4, #c4a66a);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(196, 166, 106, 0.32);
+}
+
+.datepicker-day:disabled {
+  color: #47443d;
+}
+
+.datepicker-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.datepicker-months button {
+  height: 52px;
+  color: #e8e4da;
+  background: transparent;
+  border: 1px solid #302e29;
+  border-radius: 10px;
+}
+
+.datepicker-months button:hover:not(:disabled) {
+  border-color: #c4a66a;
+}
+
+.datepicker-months button.is-chosen {
+  color: #171511;
+  font-weight: 700;
+  background: linear-gradient(145deg, #ead6a4, #c4a66a);
+  border-color: transparent;
+}
+
+.datepicker-months button:disabled {
+  color: #47443d;
+}
+
+.datepicker-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(196, 166, 106, 0.18);
+}
+
+.datepicker-foot button {
+  padding: 6px 10px;
+  color: #c4a66a;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.datepicker-foot button:hover {
+  color: #ead6a4;
+  background: rgba(196, 166, 106, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .datepicker {
+    animation: none;
+  }
+}

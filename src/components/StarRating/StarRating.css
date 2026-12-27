@@ -1,0 +1,64 @@
+.starrating {
+  position: relative;
+  display: inline-flex;
+  color: #dec58e;
+}
+
+.starrating-star {
+  position: relative;
+  display: inline-flex;
+  padding: 0 2px;
+}
+
+/* The filled part, clipped over the outline. */
+.starrating-star > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.starrating-star > span svg {
+  flex: none;
+}
+
+.starrating--input svg {
+  filter: drop-shadow(0 0 6px rgba(222, 197, 142, 0.22));
+}
+
+.starrating--input {
+  padding: 6px 0;
+}
+
+.starrating--input .starrating-star > span {
+  top: 0;
+}
+
+.starrating-halves {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.starrating .starrating-halves button {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.starrating .starrating-halves button:disabled {
+  cursor: default;
+}
+
+.starrating .starrating-halves button:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: -2px;
+}

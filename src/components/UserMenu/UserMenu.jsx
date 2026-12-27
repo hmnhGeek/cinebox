@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, LogOut, Settings, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, NotebookPen, Settings, UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Avatar from "../Avatar/Avatar";
 import "./UserMenu.css";
 
 const PAGES = [
   { path: "/profile", label: "My profile", icon: UserRound },
+  { path: "/diary", label: "My diary", icon: NotebookPen },
   { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard, adminOnly: true },
   { path: "/settings", label: "Settings", icon: Settings },
 ];
