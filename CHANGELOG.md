@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- A studio's name is always shown over its banner, on a small nameplate, on Explore and on the Studios page.
+
 ### Fixed
 - The story's title no longer cuts off accents or the tails of letters such as g, p and y.
 
