@@ -430,3 +430,11 @@
     transition: none;
   }
 }
+
+/* An invitation to the story, or to writing one. */
+.playlists-hero .playlists-hero-story {
+  margin: 12px 0 0;
+  color: #dec58e;
+  font: italic 15px / 1.5 "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.01em;
+}

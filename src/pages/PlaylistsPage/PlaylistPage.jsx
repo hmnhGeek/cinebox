@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, ListVideo, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, Feather, ListVideo, Pencil, Plus } from "lucide-react";
 import AddTitlesDialog from "../../components/PlaylistDialogs/AddTitlesDialog";
 import PosterGrid from "../../components/PosterRail/PosterGrid";
 import PlaylistNameDialog from "../../components/PlaylistDialogs/PlaylistNameDialog";
+import StoryDialog from "../../components/PlaylistStory/StoryDialog";
+import StoryReader from "../../components/PlaylistStory/StoryReader";
 import SortDropdown from "../../components/SortDropdown/SortDropdown";
 import cineToast from "../../components/CineToast/CineToast";
 import {
   getPlaylist,
   removeFromPlaylist,
+  saveStory,
   updatePlaylist,
 } from "../../service/playlistApi";
 import "./PlaylistsPage.css";
@@ -53,6 +56,8 @@ function Playlist({ playlistId }) {
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [writing, setWriting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   // The film page sends back the tab it was opened from.
   const { state } = useLocation();
@@ -87,6 +92,12 @@ function Playlist({ playlistId }) {
     await updatePlaylist(playlistId, name, description);
     setPlaylist((current) => ({ ...current, name, description }));
     setEditing(false);
+  }
+
+  async function tell(story, mood) {
+    await saveStory(playlistId, story, mood);
+    setPlaylist((current) => ({ ...current, story: story || null, storyMood: mood }));
+    setWriting(false);
   }
 
   async function remove(mediaItemId) {
@@ -185,12 +196,35 @@ function Playlist({ playlistId }) {
                 <span className="playlists-hero-eyebrow">Playlist</span>
                 <h1>{playlist.name}</h1>
                 {playlist.description && <p>{playlist.description}</p>}
+                <p className="playlists-hero-story">
+                  {playlist.story
+                    ? "Experience a rich story behind this collection."
+                    : "Turn your playlist into a memorable premium story."}
+                </p>
                 <span className="playlists-hero-count">
                   {playlist.items.length}{" "}
                   {playlist.items.length === 1 ? "title" : "titles"}
                 </span>
               </div>
               <div className="playlists-hero-actions">
+                {playlist.story && (
+                  <button
+                    type="button"
+                    className="playlists-button"
+                    onClick={() => setReading(true)}
+                  >
+                    <BookOpen size={15} aria-hidden="true" />
+                    Read the story
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="playlists-button"
+                  onClick={() => setWriting(true)}
+                >
+                  <Feather size={15} aria-hidden="true" />
+                  {playlist.story ? "Edit story" : "Write a story"}
+                </button>
                 <button
                   type="button"
                   className="playlists-button"
@@ -269,6 +303,20 @@ function Playlist({ playlistId }) {
           </>
         )}
       </div>
+
+      {reading && (
+        <StoryReader playlist={playlist} onClose={() => setReading(false)} />
+      )}
+
+      {writing && (
+        <StoryDialog
+          playlistName={playlist.name}
+          initialStory={playlist.story ?? ""}
+          initialMood={playlist.storyMood}
+          onSave={tell}
+          onClose={() => setWriting(false)}
+        />
+      )}
 
       {adding && (
         <AddTitlesDialog

@@ -9,6 +9,10 @@ const PLAYLISTS_URL = `${API_BASE_URL}/api/v1/playlists`;
 
 const imageUrl = (path) => `${API_BASE_URL}${path}`;
 
+/** A film's wide backdrop; the request fails for a film without one. */
+export const getBackdropUrl = (mediaItemId) =>
+  imageUrl(`/api/v1/collections/backdrop?mediaItemId=${encodeURIComponent(mediaItemId)}`);
+
 const itemUrl = (playlistId, mediaItemId) =>
   `${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}/media-items/${encodeURIComponent(mediaItemId)}`;
 
@@ -79,6 +83,15 @@ export const updatePlaylist = (playlistId, name, description) =>
     request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}`, {
       method: "PUT",
       body: { name, description },
+    }),
+  );
+
+/** A blank story removes it. */
+export const saveStory = (playlistId, story, mood) =>
+  queueWrite(() =>
+    request(`${PLAYLISTS_URL}/${encodeURIComponent(playlistId)}/story`, {
+      method: "PUT",
+      body: { story, mood },
     }),
   );
 

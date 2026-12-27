@@ -1,0 +1,88 @@
+.storydialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.storydialog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.storydialog-head span {
+  color: #8d897f;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.storydialog-head span.is-full {
+  color: #dec58e;
+}
+
+.storydialog-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #39372f;
+  border-radius: 6px;
+  background: #171614;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  color-scheme: dark;
+}
+
+.storydialog-field textarea:focus {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}
+
+.storydialog-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.storydialog-moods label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #39362f;
+  border-radius: 999px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.storydialog-moods label:hover {
+  border-color: #c4a66a;
+}
+
+.storydialog-moods label.is-chosen {
+  border-color: #c4a66a;
+  background: #252117;
+  color: #dec58e;
+}
+
+.storydialog-moods label:focus-within {
+  outline: 2px solid #d3b98b;
+  outline-offset: 2px;
+}
+
+.storydialog-moods input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
