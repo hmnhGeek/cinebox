@@ -1,0 +1,245 @@
+/* Fields as in the Create Collection dialog. */
+.addfilm-field {
+  min-width: 0;
+}
+
+.addfilm-field label,
+.addfilm-label {
+  display: block;
+  margin: 0 0 9px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.addfilm-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 0 13px;
+  color: #f0eee8;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  color-scheme: dark;
+}
+
+.addfilm-field input::placeholder {
+  color: #625e55;
+}
+
+.addfilm-field input:focus {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}
+
+/* The path field with Browse joined to it, as in Create Collection. */
+.addfilm-path {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 13px;
+  color: #b8a47e;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 7px;
+}
+
+.addfilm-path:focus-within {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}
+
+.addfilm-path svg {
+  flex: none;
+}
+
+.addfilm-field .addfilm-path input {
+  flex: 1;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.addfilm-path button {
+  flex: none;
+  align-self: stretch;
+  padding: 0 16px;
+  color: #e2cca4;
+  font: inherit;
+  font-size: 0.85rem;
+  background: rgba(196, 166, 106, 0.1);
+  border: 0;
+  border-left: 1px solid rgba(211, 185, 139, 0.28);
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+}
+
+.addfilm-path button:hover {
+  background: rgba(196, 166, 106, 0.2);
+}
+
+.addfilm-path button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The collection drop-down: a field like the others. */
+.cinedialog .addfilm-select,
+.addfilm-options .addfilm-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cinedialog .addfilm-select {
+  height: 46px;
+  padding: 0 13px;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 7px;
+}
+
+.cinedialog .addfilm-select:hover:not(:disabled),
+.cinedialog .addfilm-select[aria-expanded="true"] {
+  border-color: #c4a66a;
+}
+
+.addfilm-select svg {
+  flex: none;
+  color: #c4a66a;
+}
+
+.addfilm-select span,
+.addfilm-option span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.addfilm-select[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+/* Outside the dialog in the page, so it floats over it (the dialog is at 1200). */
+.addfilm-options {
+  position: fixed;
+  z-index: 1300;
+  box-sizing: border-box;
+  max-height: 200px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 8px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  scrollbar-width: thin;
+  scrollbar-color: #494438 transparent;
+}
+
+.addfilm-options .addfilm-option {
+  min-height: 40px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.addfilm-options .addfilm-option:hover {
+  background: #23221f;
+}
+
+.addfilm-options .addfilm-option[aria-checked="true"] {
+  color: #dec58e;
+}
+
+.addfilm-option svg {
+  flex: none;
+  visibility: hidden;
+}
+
+.addfilm-option[aria-checked="true"] svg {
+  visibility: visible;
+}
+
+.addfilm-options .addfilm-option:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: -2px;
+}
+
+.addfilm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 11px;
+}
+
+.addfilm-hint {
+  margin: 0;
+  color: #d3b98b;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.addfilm-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.addfilm-match {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 13px;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.addfilm-match:has(input:checked) {
+  background: rgba(196, 166, 106, 0.09);
+  border-color: #c4a66a;
+}
+
+.addfilm-match input {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: #d3b98b;
+}
+
+.addfilm-match span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.addfilm-match strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.addfilm-match small {
+  color: #a6a197;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

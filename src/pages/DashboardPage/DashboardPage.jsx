@@ -5,11 +5,13 @@ import {
   CheckCircle2,
   ChevronDown,
   Clapperboard,
+  FilePlus2,
   Film,
   Play,
   Plus,
   RefreshCw,
 } from "lucide-react";
+import AddFilmDialog from "../../components/AddFilmDialog/AddFilmDialog";
 import CreateCollectionModal from "../../components/CreateCollectionModal/CreateCollectionModal";
 import { usePreviewTasks } from "../../context/PreviewContext";
 import { useSyncAll } from "../../context/SyncAllContext";
@@ -483,6 +485,7 @@ export default function DashboardPage() {
   const [error, setError] = useState(false);
   const [hero, setHero] = useState({ video: null, state: "loading" });
   const [modalOpen, setModalOpen] = useState(false);
+  const [addingFilm, setAddingFilm] = useState(false);
   // Backup is offered only on CineBox's own computer.
   const [backup, setBackup] = useState({ status: null, unavailable: false });
   const loadBackup = useCallback(() => {
@@ -582,6 +585,16 @@ export default function DashboardPage() {
         onPhotoCreated={load}
       />
 
+      {addingFilm && (
+        <AddFilmDialog
+          onClose={() => setAddingFilm(false)}
+          onAdded={() => {
+            setAddingFilm(false);
+            load();
+          }}
+        />
+      )}
+
       <DashboardTabs />
 
       <header className="dashboard-header">
@@ -613,6 +626,15 @@ export default function DashboardPage() {
               className={job ? "dashboard-spin" : ""}
             />
             {job ? "Syncing…" : "Sync all"}
+          </button>
+          <button
+            type="button"
+            className="dashboard-button"
+            onClick={() => setAddingFilm(true)}
+            disabled={!data?.collections.length}
+          >
+            <FilePlus2 size={17} strokeWidth={1.7} aria-hidden="true" />
+            Add film
           </button>
           <button
             type="button"

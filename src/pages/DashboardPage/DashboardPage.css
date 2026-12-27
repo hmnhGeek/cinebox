@@ -80,6 +80,7 @@
 
 .dashboard-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -592,7 +593,9 @@
   }
 
   .dashboard-actions > * {
-    flex: 1;
+    /* Three buttons: two to a row on a phone rather than squeezed into one. */
+    flex: 1 1 40%;
+    white-space: nowrap;
     padding: 0 10px;
   }
 
