@@ -12,8 +12,8 @@ import "./StoryReader.css";
 const REELS = 8;
 const PER_REEL = 6;
 // How many films are asked for gallery pictures, and how many each may give.
-const GALLERIES = 6;
-const PER_GALLERY = 2;
+const GALLERIES = 12;
+const PER_GALLERY = 8;
 const SMALLEST = 16;
 const LARGEST = 28;
 const SIZE_KEY = "cinebox.storyTextSize";
@@ -39,8 +39,8 @@ const measured = (picture) =>
   });
 
 /**
- * Scenes from a few of the films, out of their galleries and backdrops, and one landscape picture
- * to open the story with. A film with neither adds none; a video's thumbnail can open too.
+ * Pictures from the films' galleries, and one landscape picture to open the story with: from a
+ * gallery when one is landscape, otherwise a film's backdrop or a video's thumbnail.
  */
 async function scenes(items, signal) {
   const films = shuffled(items.filter((item) => !item.video)).slice(0, GALLERIES);
@@ -65,11 +65,11 @@ async function scenes(items, signal) {
   const thumbnails = items
     .filter((item) => item.video)
     .map((item) => ({ src: item.posterUrl, title: item.title, scene: true, wide: true }));
-  const [opening] = shuffled(
-    [...found.map((film) => film.backdrop), ...stills, ...thumbnails].filter(
-      (picture) => picture?.wide,
-    ),
+  const landscape = stills.filter((picture) => picture.wide);
+  const others = [...found.map((film) => film.backdrop), ...thumbnails].filter(
+    (picture) => picture?.wide,
   );
+  const [opening] = shuffled(landscape.length ? landscape : others);
 
   return { opening, stills: stills.filter((picture) => picture.src !== opening?.src) };
 }
@@ -79,14 +79,22 @@ function Plate({ picture, onLoad }) {
 
   return (
     <figure className={`storyreader-plate is-${picture.shape}`}>
-      <img
-        src={picture.src}
-        alt={picture.title}
-        onLoad={onLoad}
-        onError={(event) => {
-          event.currentTarget.parentElement.hidden = true;
-        }}
-      />
+      <div className="storyreader-frame">
+        {/* The picture's own colours, spilling softly around it. */}
+        <span
+          className="storyreader-halo"
+          style={{ backgroundImage: `url("${picture.src}")` }}
+          aria-hidden="true"
+        />
+        <img
+          src={picture.src}
+          alt={picture.title}
+          onLoad={onLoad}
+          onError={(event) => {
+            event.currentTarget.closest("figure").hidden = true;
+          }}
+        />
+      </div>
       <figcaption>
         {picture.scene ? `A scene from ${picture.title}` : picture.title}
       </figcaption>
@@ -103,7 +111,10 @@ function StoryReader({ playlist, onClose }) {
   const [music, setMusic] = useState(false);
   // For this reading only; the writer's choice is changed under "Edit story".
   const [mood, setMood] = useState(playlist.storyMood);
-  const [pictures, setPictures] = useState(() => new Map());
+  const [{ placed: pictures, finale }, setPictures] = useState(() => ({
+    placed: new Map(),
+    finale: [],
+  }));
   const [size, setSize] = useState(() => {
     const kept = Number(window.localStorage.getItem(SIZE_KEY));
     return kept >= SMALLEST && kept <= LARGEST ? kept : 20;
@@ -140,11 +151,12 @@ function StoryReader({ playlist, onClose }) {
     const controller = new AbortController();
     scenes(items, controller.signal).then(({ opening, stills }) => {
       if (controller.signal.aborted) return;
-      // The opening picture is shown once; a video it came from is not repeated below.
-      const rest = posters.filter((picture) => picture.src !== opening?.src);
-      const placed = arrangePictures(paragraphs.length, rest, stills);
-      if (opening) placed.set(0, { ...opening, shape: "still" });
-      setPictures(placed);
+      // Gallery pictures when there are any; posters only when there are none. The opening
+      // picture is not repeated below.
+      const fallback = posters.filter((picture) => picture.src !== opening?.src);
+      const arranged = arrangePictures(paragraphs.length, stills.length ? stills : fallback);
+      if (opening) arranged.placed.set(0, { ...opening, shape: "still" });
+      setPictures(arranged);
     });
     return () => controller.abort();
   }, [items, paragraphs, posters]);
@@ -195,7 +207,7 @@ function StoryReader({ playlist, onClose }) {
     light();
     window.addEventListener("resize", light);
     return () => window.removeEventListener("resize", light);
-  }, [reading, pictures, size]);
+  }, [reading, pictures, finale, size]);
 
   function start(withMusic) {
     stopChime();
@@ -249,6 +261,7 @@ function StoryReader({ playlist, onClose }) {
     <div
       ref={dialogRef}
       className={`storyreader${reading ? " is-reading" : ""}`}
+      data-mood={mood}
       role="dialog"
       aria-modal="true"
       aria-label={`The story of ${playlist.name}`}
@@ -265,6 +278,7 @@ function StoryReader({ playlist, onClose }) {
       </div>
       <div className="storyreader-dim" />
       <div className="storyreader-veil" />
+      <div className="storyreader-glow" />
       <div className="storyreader-fade" />
       <div className="storyreader-progress" ref={progressRef} />
 
@@ -351,7 +365,17 @@ function StoryReader({ playlist, onClose }) {
               <p data-passage="">{text}</p>
             </div>
           ))}
-          <Plate picture={pictures.get(paragraphs.length)} onLoad={light} />
+          {finale.length > 0 && (
+            <div className="storyreader-finale">
+              {finale.map((picture) => (
+                <Plate
+                  key={picture.src}
+                  picture={{ ...picture, shape: "tile" }}
+                  onLoad={light}
+                />
+              ))}
+            </div>
+          )}
           <div className="storyreader-end">
             <span className="storyreader-rule" />
             <button type="button" className="storyreader-button is-primary" onClick={onClose}>

@@ -431,10 +431,26 @@
   }
 }
 
-/* An invitation to the story, or to writing one. */
+/* The buttons, under an invitation to the story or to writing one. */
+.playlists-hero-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
 .playlists-hero .playlists-hero-story {
-  margin: 12px 0 0;
+  margin: 0;
   color: #dec58e;
-  font: italic 15px / 1.5 "Palatino Linotype", Palatino, Georgia, serif;
+  font: italic 14px / 1.5 "Palatino Linotype", Palatino, Georgia, serif;
   letter-spacing: 0.01em;
+}
+
+/* Once the buttons drop under the title, they and the line start from the left. */
+@media (max-width: 700px) {
+  .playlists-hero-side {
+    align-items: flex-start;
+    margin-left: 0;
+  }
 }

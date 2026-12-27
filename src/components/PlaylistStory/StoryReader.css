@@ -6,6 +6,34 @@
   background: #141413;
   color: #f0eee8;
   animation: storyreader-in 500ms ease both;
+  /* Jewel tones that follow the mood. */
+  --storyreader-a: #1d7480;
+  --storyreader-b: #46328f;
+  --storyreader-c: #8fd3d0;
+}
+
+.storyreader[data-mood="golden"] {
+  --storyreader-a: #b4651a;
+  --storyreader-b: #8a1f45;
+  --storyreader-c: #f0a58f;
+}
+
+.storyreader[data-mood="scifi"] {
+  --storyreader-a: #1f4fc4;
+  --storyreader-b: #5b21a8;
+  --storyreader-c: #7fd4f5;
+}
+
+.storyreader[data-mood="adventure"] {
+  --storyreader-a: #0f7a5a;
+  --storyreader-b: #a4501c;
+  --storyreader-c: #8fe0b8;
+}
+
+.storyreader[data-mood="nostalgia"] {
+  --storyreader-a: #7a2f66;
+  --storyreader-b: #9a7424;
+  --storyreader-c: #e4b6d6;
 }
 
 .storyreader button {
@@ -31,7 +59,7 @@
   justify-content: center;
   gap: 14px;
   transform: rotate(-7deg);
-  filter: saturate(0.85);
+  filter: saturate(1.25);
 }
 
 .storyreader-reel {
@@ -67,9 +95,9 @@
 .storyreader-dim {
   background: radial-gradient(
     ellipse at 50% 46%,
-    rgba(10, 10, 9, 0.9) 0%,
-    rgba(10, 10, 9, 0.72) 42%,
-    rgba(10, 10, 9, 0.5) 100%
+    rgba(10, 10, 9, 0.84) 0%,
+    rgba(10, 10, 9, 0.58) 42%,
+    rgba(10, 10, 9, 0.3) 100%
   );
 }
 
@@ -77,10 +105,10 @@
   opacity: 0;
   background: linear-gradient(
     90deg,
-    rgba(20, 20, 19, 0.32) 0,
-    rgba(20, 20, 19, 0.93) calc(50% - 390px),
-    rgba(20, 20, 19, 0.95) calc(50% + 390px),
-    rgba(20, 20, 19, 0.32) 100%
+    rgba(20, 20, 19, 0.2) 0,
+    rgba(20, 20, 19, 0.9) calc(50% - 390px),
+    rgba(20, 20, 19, 0.92) calc(50% + 390px),
+    rgba(20, 20, 19, 0.2) 100%
   );
 }
 
@@ -102,14 +130,30 @@
   opacity: 0.4;
 }
 
+/* Two slow pools of colour, laid over the artwork and under the words. */
+.storyreader-glow {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(42% 52% at 8% 22%, var(--storyreader-a), transparent 70%),
+    radial-gradient(44% 56% at 94% 78%, var(--storyreader-b), transparent 70%),
+    radial-gradient(36% 30% at 62% 0%, var(--storyreader-b), transparent 72%),
+    radial-gradient(40% 32% at 34% 104%, var(--storyreader-a), transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  pointer-events: none;
+  animation: storyreader-glow 18s ease-in-out infinite alternate;
+}
+
 .storyreader-progress {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 3;
   width: 0;
-  height: 2px;
-  background: #c4a66a;
+  height: 3px;
+  background: linear-gradient(90deg, var(--storyreader-a), #c4a66a, var(--storyreader-c));
+  box-shadow: 0 0 14px var(--storyreader-a);
 }
 
 .storyreader-top {
@@ -201,7 +245,7 @@
   width: 46px;
   height: 1px;
   margin: 18px auto;
-  background: #c4a66a;
+  background: linear-gradient(90deg, var(--storyreader-a), #dec58e, var(--storyreader-b));
 }
 
 /* The title card. */
@@ -226,6 +270,10 @@
   margin: 18px 0 0;
   font: 400 clamp(32px, 6vw, 70px) / 1.12 "Palatino Linotype", Palatino, Georgia, serif;
   overflow-wrap: anywhere;
+  background: linear-gradient(100deg, #f6e7c3 10%, #dec58e 42%, var(--storyreader-c) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .storyreader-card > * {
@@ -347,9 +395,10 @@
 .storyreader-column > div:first-child p::first-letter {
   float: left;
   margin: 0.1em 0.12em 0 0;
-  color: #c4a66a;
+  color: var(--storyreader-c);
   font-size: 3.5em;
   line-height: 0.85;
+  text-shadow: 0 0 24px var(--storyreader-a);
 }
 
 .storyreader-plate {
@@ -366,10 +415,29 @@
   transform: none;
 }
 
+.storyreader-column > div {
+  display: flow-root;
+}
+
+.storyreader-frame {
+  position: relative;
+  isolation: isolate;
+}
+
+.storyreader-halo {
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(32px) saturate(1.9);
+  opacity: 0.75;
+}
+
 .storyreader-plate img {
   display: block;
   width: 100%;
-  border: 1px solid rgba(196, 166, 106, 0.33);
+  border: 1px solid rgba(246, 231, 195, 0.45);
   border-radius: 10px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   object-fit: cover;
@@ -411,12 +479,31 @@
 /* Wide pictures sit a little broader than the text. */
 .storyreader-plate.is-still {
   clear: both;
-  margin: 14px -70px 44px;
+  margin: 14px -16px 44px;
 }
 
 .storyreader-plate.is-still img {
   aspect-ratio: 16 / 9;
   border-radius: 14px;
+}
+
+/* What did not fit beside the words, gathered after them. */
+.storyreader-column > .storyreader-finale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  clear: both;
+  padding: 26px 0 30px;
+}
+
+.storyreader-plate.is-tile {
+  width: calc((100% - 36px) / 3);
+}
+
+.storyreader-plate.is-tile img {
+  aspect-ratio: 4 / 5;
 }
 
 .storyreader-end {
@@ -439,6 +526,12 @@
   }
 }
 
+@keyframes storyreader-glow {
+  to {
+    transform: translate(3%, -2%) scale(1.08);
+  }
+}
+
 @keyframes storyreader-reel {
   to {
     transform: translateY(-50%);
@@ -456,6 +549,10 @@
 }
 
 @media (max-width: 600px) {
+  .storyreader-plate.is-tile {
+    width: calc((100% - 18px) / 2);
+  }
+
   .storyreader-plate.is-left,
   .storyreader-plate.is-right {
     float: none;

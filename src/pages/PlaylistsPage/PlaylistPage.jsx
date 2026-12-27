@@ -196,51 +196,53 @@ function Playlist({ playlistId }) {
                 <span className="playlists-hero-eyebrow">Playlist</span>
                 <h1>{playlist.name}</h1>
                 {playlist.description && <p>{playlist.description}</p>}
-                <p className="playlists-hero-story">
-                  {playlist.story
-                    ? "Experience a rich story behind this collection."
-                    : "Turn your playlist into a memorable premium story."}
-                </p>
                 <span className="playlists-hero-count">
                   {playlist.items.length}{" "}
                   {playlist.items.length === 1 ? "title" : "titles"}
                 </span>
               </div>
-              <div className="playlists-hero-actions">
-                {playlist.story && (
+              <div className="playlists-hero-side">
+                <p className="playlists-hero-story">
+                  {playlist.story
+                    ? "Experience a rich story behind this collection."
+                    : "Turn your playlist into a memorable premium story."}
+                </p>
+                <div className="playlists-hero-actions">
+                  {playlist.story && (
+                    <button
+                      type="button"
+                      className="playlists-button"
+                      onClick={() => setReading(true)}
+                    >
+                      <BookOpen size={15} aria-hidden="true" />
+                      Read the story
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="playlists-button"
-                    onClick={() => setReading(true)}
+                    onClick={() => setWriting(true)}
                   >
-                    <BookOpen size={15} aria-hidden="true" />
-                    Read the story
+                    <Feather size={15} aria-hidden="true" />
+                    {playlist.story ? "Edit story" : "Write a story"}
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="playlists-button"
-                  onClick={() => setWriting(true)}
-                >
-                  <Feather size={15} aria-hidden="true" />
-                  {playlist.story ? "Edit story" : "Write a story"}
-                </button>
-                <button
-                  type="button"
-                  className="playlists-button"
-                  onClick={() => setAdding(true)}
-                >
-                  <Plus size={15} aria-hidden="true" />
-                  Add titles
-                </button>
-                <button
-                  type="button"
-                  className="playlists-button"
-                  onClick={() => setEditing(true)}
-                >
-                  <Pencil size={15} aria-hidden="true" />
-                  Edit
-                </button>
+                  <button
+                    type="button"
+                    className="playlists-button"
+                    onClick={() => setAdding(true)}
+                  >
+                    <Plus size={15} aria-hidden="true" />
+                    Add titles
+                  </button>
+                  <button
+                    type="button"
+                    className="playlists-button"
+                    onClick={() => setEditing(true)}
+                  >
+                    <Pencil size={15} aria-hidden="true" />
+                    Edit
+                  </button>
+                </div>
               </div>
             </header>
 
