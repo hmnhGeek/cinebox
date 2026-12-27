@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, Feather, ListVideo, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, BookOpen, Feather, ListVideo, Pencil, Plus, Star } from "lucide-react";
 import ActionMenu from "../../components/ActionMenu/ActionMenu";
 import AddTitlesDialog from "../../components/PlaylistDialogs/AddTitlesDialog";
 import PosterGrid from "../../components/PosterRail/PosterGrid";
@@ -13,6 +13,7 @@ import {
   getPlaylist,
   removeFromPlaylist,
   saveStory,
+  setPlaylistStar,
   updatePlaylist,
 } from "../../service/playlistApi";
 import "./PlaylistsPage.css";
@@ -93,6 +94,17 @@ function Playlist({ playlistId }) {
     await updatePlaylist(playlistId, name, description);
     setPlaylist((current) => ({ ...current, name, description }));
     setEditing(false);
+  }
+
+  async function toggleStar() {
+    const starred = !playlist.starred;
+    try {
+      await setPlaylistStar(playlistId, starred);
+      setPlaylist((current) => ({ ...current, starred }));
+      cineToast.success(starred ? "Starred." : "Star removed.");
+    } catch (failure) {
+      cineToast.error(failure.message, { title: "Could not change the star" });
+    }
   }
 
   async function tell({ title, tagline, story, mood }) {
@@ -241,6 +253,13 @@ function Playlist({ playlistId }) {
                             },
                           ]
                         : []),
+                      {
+                        key: "star",
+                        label: playlist.starred ? "Remove star" : "Star playlist",
+                        icon: Star,
+                        active: playlist.starred,
+                        onSelect: toggleStar,
+                      },
                       {
                         key: "add",
                         label: "Add titles",

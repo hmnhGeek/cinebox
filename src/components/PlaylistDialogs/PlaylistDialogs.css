@@ -130,3 +130,169 @@
 .playlistdialog-error {
   color: #d9847c;
 }
+
+/* Cover choices: every picture in the same 2:3 frame the card shows. */
+.playlistdialog-covers h3 {
+  margin: 0 0 10px;
+  color: #c5c0b6;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.playlistdialog-covers > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.playlistdialog-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #171715;
+  cursor: pointer;
+}
+
+.playlistdialog-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.playlistdialog-cover[aria-pressed="true"] {
+  border-color: #dec58e;
+  box-shadow: 0 0 0 3px rgba(222, 197, 142, 0.3);
+}
+
+.playlistdialog-cover:focus-visible,
+.playlistdialog-covers-more:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+.playlistdialog-covers-more {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1px solid #39362f;
+  border-radius: 7px;
+  background: transparent;
+  color: #dec58e;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Its place on the card. */
+.playlistdialog-cover > span {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: #d3b98b;
+  color: #17140e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.playlistdialog-cover:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* The order stays in view while the pictures below it scroll. */
+.playlistdialog-order {
+  position: sticky;
+  top: -22px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 76px));
+  justify-content: center;
+  gap: 12px;
+  margin: -22px -4px 0;
+  padding: 16px 4px 12px;
+  border-bottom: 1px solid #302e29;
+  background: #11110f;
+  list-style: none;
+}
+
+.playlistdialog-slot {
+  position: relative;
+  display: grid;
+  aspect-ratio: 2 / 3;
+  place-items: center;
+  border: 1px solid rgba(222, 197, 142, 0.6);
+  border-radius: 8px;
+  background: #171715;
+  cursor: grab;
+}
+
+.playlistdialog-slot.is-empty {
+  border-style: dashed;
+  border-color: #494438;
+  color: #77736a;
+  cursor: default;
+}
+
+.playlistdialog-slot img {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.playlistdialog-slot button {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #494438;
+  border-radius: 50%;
+  background: #171715;
+  color: #e2cca4;
+  cursor: pointer;
+}
+
+.playlistdialog-moves {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: #a5a197;
+  font-size: 12px;
+}
+
+.playlistdialog-moves button {
+  display: grid;
+  width: 28px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #dec58e;
+  cursor: pointer;
+}
+
+.playlistdialog-moves button:disabled {
+  color: #4a473f;
+  cursor: default;
+}
+
+.playlistdialog-slot button:focus-visible,
+.playlistdialog-moves button:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 1px;
+}
