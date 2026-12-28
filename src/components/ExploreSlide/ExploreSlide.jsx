@@ -15,7 +15,10 @@ function ExploreSlide({
   tagline,
   drift = false,
   onOpen,
+  // On the studio's own page only the name is shown, as its main heading.
+  bare = false,
 }) {
+  const Heading = bare ? "h1" : "h3";
   const [failed, setFailed] = useState([]);
   const [loaded, setLoaded] = useState([]);
   const usable = (url) => url && !failed.includes(url);
@@ -35,7 +38,9 @@ function ExploreSlide({
   const picture = usable(imageUrl) ? imageUrl : null;
   const thumbnails = picture ? [] : thumbnailUrls.filter(usable);
   const plain = !picture && thumbnails.length === 0;
-  const titles = `${titleCount.toLocaleString()} ${titleCount === 1 ? "title" : "titles"}`;
+  const titles = bare
+    ? ""
+    : `${titleCount.toLocaleString()} ${titleCount === 1 ? "title" : "titles"}`;
 
   return (
     <div
@@ -67,18 +72,22 @@ function ExploreSlide({
       {!plain && <div className="explore-slide-shade" />}
 
       <div className="explore-slide-copy">
-        <h3>{name}</h3>
+        <Heading>{name}</Heading>
         {tagline && <p className="explore-slide-tagline">{tagline}</p>}
-        <p>{titles}</p>
-        <button
-          type="button"
-          className="explore-slide-open"
-          onClick={onOpen}
-          aria-label={`Show everything from ${name}`}
-        >
-          Show Everything
-          <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
-        </button>
+        {!bare && (
+          <>
+            <p>{titles}</p>
+            <button
+              type="button"
+              className="explore-slide-open"
+              onClick={onOpen}
+              aria-label={`Show everything from ${name}`}
+            >
+              Show Everything
+              <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

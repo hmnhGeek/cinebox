@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Changed
+- A studio's page shows its name at the bottom left, in Explore's lettering, over a soft shade on its banner. A studio with no banner gets the same collage of film stills as on Explore.
+
 ### Added
 - Link photo albums to a movie from the ⋯ menu on its page. Their photos appear in "Frames and Stills" with a shortcut to each album, without copying any files.
 

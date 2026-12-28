@@ -2020,7 +2020,60 @@
   }
 }
 
-/* Under an uploaded banner, which ends in a hard edge: room above the heading. */
+/* Under a studio header, which ends in a hard edge: room above the heading. */
 .discovery-results-heading.discovery-results-heading-studio {
   margin-top: 24px;
+}
+
+/* A studio's name, bottom left, as on Explore. */
+
+.discovery-studio-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 65% 85% at 0% 100%,
+    rgba(11, 11, 11, 0.85),
+    rgba(11, 11, 11, 0.45) 45%,
+    transparent 100%
+  );
+}
+
+.discovery-studio-name {
+  position: absolute;
+  bottom: 13%;
+  left: 4vw;
+  max-width: min(620px, 88%);
+  margin: 0;
+  color: #f0eee8;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(30px, 5vw, 76px);
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* The same height as a slide on Explore. */
+.discovery-studio-collage {
+  height: clamp(380px, 40vw, 76vh);
+}
+
+.discovery-studio-collage .explore-slide-copy h1 {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .discovery-studio-name {
+    bottom: 20px;
+    left: 18px;
+  }
+
+  .discovery-studio-collage {
+    height: clamp(280px, 90vw, 420px);
+  }
 }

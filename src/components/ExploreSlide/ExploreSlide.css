@@ -66,8 +66,11 @@ img.explore-slide-art.is-loaded,
   max-width: min(620px, 88%);
 }
 
-.explore-slide-copy h3 {
+.explore-slide-copy h3,
+.explore-slide-copy h1 {
   margin: 0 0 14px;
+  color: #f0eee8;
+  letter-spacing: normal;
   font-family: "Palatino Linotype", Palatino, Georgia, serif;
   font-size: clamp(30px, 5vw, 76px);
   font-weight: 400;
