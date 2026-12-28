@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 2.5.0 - 2026-12-28
+
 ### Removed
 - "Frames and Stills" no longer shows a movie folder's `gallery` sub-folder. Link a photo album instead; your files are not touched.
 
