@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Added
+- Link photo albums to a movie from the ⋯ menu on its page. Their photos appear in "Frames and Stills" with a shortcut to each album, without copying any files.
+
 ## 2.4.0 - 2026-12-27
 
 ### Changed
