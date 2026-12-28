@@ -449,3 +449,58 @@
     transition: none !important;
   }
 }
+
+/* Linked albums, as quiet shortcuts under the strip. */
+
+.movie-gallery-albums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.movie-gallery-albums li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.movie-gallery-albums a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 15px;
+  border: 1px solid #35332e;
+  border-radius: 999px;
+  color: #c5c0b6;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+.movie-gallery-albums a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movie-gallery-albums a:hover,
+.movie-gallery-albums a:focus-visible {
+  border-color: #c4a66a;
+  color: #dec58e;
+}
+
+.movie-gallery-albums a:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .movie-gallery-albums a {
+    transition: none;
+  }
+}

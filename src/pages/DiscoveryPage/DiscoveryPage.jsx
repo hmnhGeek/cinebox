@@ -13,6 +13,8 @@ import VideoCard from "../../components/videoCard/VideoCard";
 import PersonPhotoAlbums from "../../components/PersonPhotoAlbums/PersonPhotoAlbums";
 import ActorProfileEditor from "../../components/ActorProfileEditor/ActorProfileEditor";
 import StudioBannerEditor from "../../components/StudioBannerEditor/StudioBannerEditor";
+import ExploreSlide from "../../components/ExploreSlide/ExploreSlide";
+import exploreApi from "../../service/exploreApi";
 import actorProfileApi from "../../service/actorProfileApi";
 import studioBannerApi from "../../service/studioBannerApi";
 import "./DiscoveryPage.css";
@@ -163,14 +165,36 @@ function DiscoveryPage() {
   const studioBannerUrl =
     isStudioPage && bannerUrl !== failedHeroUrl ? bannerUrl : null;
 
-  // A studio's own banner is shown bare: no title or description over it.
+  // Film stills for a studio with no banner, shown as they are on Explore.
+  const [stills, setStills] = useState({ id: null, urls: [] });
+
+  // A studio's own banner carries only the name, over a soft corner shade.
   const useCleanStudioHero = Boolean(studioBannerUrl);
+
+  const useCollageHero =
+    isStudioPage && !studioPending && !useCleanStudioHero;
+  const collageReady = useCollageHero && stills.id === id;
 
   const heroSrc = useCleanActorHero
     ? profileHeroUrl
-    : studioPending
-      ? null
-      : studioBannerUrl || discoveryhero;
+    : isStudioPage
+      ? studioBannerUrl
+      : discoveryhero;
+
+  useEffect(() => {
+    if (!useCollageHero) return undefined;
+    const controller = new AbortController();
+
+    exploreApi
+      .getStudioStills(id, { signal: controller.signal })
+      .then((urls) => setStills({ id, urls }))
+      .catch((err) => {
+        // The name alone still makes a good header.
+        if (err.name !== "AbortError") setStills({ id, urls: [] });
+      });
+
+    return () => controller.abort();
+  }, [useCollageHero, id]);
 
   useEffect(() => {
     if (!isStudioPage || !id) return;
@@ -525,9 +549,9 @@ function DiscoveryPage() {
   return (
     <main className="discovery-page">
       {/* Outside the hero, so its faded edges do not fade the button. */}
-      {isStudioPage && studio.id === id && studio.data && (
+      {isStudioPage && studio.id === id && (
         <div className="discovery-studio-actions">
-          {useCleanStudioHero && (
+          {(useCleanStudioHero || collageReady) && (
             <button
               type="button"
               className="discovery-back-button discovery-studio-back"
@@ -539,7 +563,7 @@ function DiscoveryPage() {
             </button>
           )}
 
-          {isAdmin && (
+          {isAdmin && studio.data && (
             <button
               type="button"
               className="discovery-studio-banner-button"
@@ -554,6 +578,19 @@ function DiscoveryPage() {
         </div>
       )}
 
+      {collageReady ? (
+        <section
+          className="discovery-studio-collage"
+          aria-label="Discovery collection"
+        >
+          <ExploreSlide
+            key={id}
+            bare
+            name={discoveryName || studio.data?.name || "Studio"}
+            thumbnailUrls={stills.urls}
+          />
+        </section>
+      ) : (
       <section
         className={`discovery-hero ${
           heroImageLoaded ? "hero-ready" : "hero-loading"
@@ -623,13 +660,17 @@ function DiscoveryPage() {
 
         <div className="discovery-hero-overlay" />
 
+        {useCleanStudioHero && heroImageLoaded && (
+          <div className="discovery-studio-shade" aria-hidden="true" />
+        )}
+
         {useCleanStudioHero && (
-          <h1 className="discovery-visually-hidden">
+          <h1 className="discovery-studio-name">
             {discoveryName || studio.data?.name}
           </h1>
         )}
 
-        {heroImageLoaded && !useCleanStudioHero && (
+        {heroImageLoaded && !isStudioPage && (
           <div className="discovery-hero-content">
             <button
               className="discovery-back-button"
@@ -685,6 +726,7 @@ function DiscoveryPage() {
           </div>
         )}
       </section>
+      )}
 
       {useCleanActorHero && (
         <div className="actor-profile-back-row">
@@ -825,7 +867,7 @@ function DiscoveryPage() {
         {!photosOnly && (
         <section
           className={`discovery-results-heading ${
-            useCleanStudioHero ? "discovery-results-heading-studio" : ""
+            isStudioPage ? "discovery-results-heading-studio" : ""
           }`}
         >
           <div className="discovery-results-title">

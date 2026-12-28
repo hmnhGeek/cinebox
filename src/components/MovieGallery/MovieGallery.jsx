@@ -4,6 +4,9 @@ import {
   getGalleryImages,
   resolveGalleryImageUrl,
 } from "../../service/galleryApi";
+import { getLinkedAlbums } from "../../service/linkedAlbumApi";
+import { Images } from "lucide-react";
+import { Link } from "react-router-dom";
 import "./MovieGallery.css";
 
 const PAGE_SIZE = 20;
@@ -17,6 +20,8 @@ function MovieGallery({ collectionId, mediaItemId }) {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [failedImages, setFailedImages] = useState(() => new Set());
   const [edges, setEdges] = useState({ start: true, end: true });
+
+  const [albums, setAlbums] = useState([]);
 
   const trackRef = useRef(null);
   const loadingMoreRef = useRef(false);
@@ -126,6 +131,18 @@ function MovieGallery({ collectionId, mediaItemId }) {
 
     return () => controller.abort();
   }, [collectionId, mediaItemId, loadGallery]);
+
+  // Shortcuts to the albums some of the pictures come from. The gallery works without them.
+  useEffect(() => {
+    if (!mediaItemId) return undefined;
+    const controller = new AbortController();
+
+    getLinkedAlbums(mediaItemId, controller.signal)
+      .then(setAlbums)
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [mediaItemId]);
 
   // Which side of the strip has more pictures, so that side can fade out.
   const measureEdges = useCallback(() => {
@@ -478,7 +495,7 @@ function MovieGallery({ collectionId, mediaItemId }) {
                     aria-label={`View image ${index + 1}: ${image.filename}`}
                   >
                     <img
-                      src={resolveGalleryImageUrl(image.url)}
+                      src={resolveGalleryImageUrl(image.thumbnailUrl ?? image.url)}
                       alt={image.filename || `Gallery image ${index + 1}`}
                       loading={index < 4 ? "eager" : "lazy"}
                       decoding="async"
@@ -505,6 +522,22 @@ function MovieGallery({ collectionId, mediaItemId }) {
                 </div>
               )}
             </div>
+          )}
+
+          {albums.length > 0 && (
+            <ul className="movie-gallery-albums" aria-label="Linked photo albums">
+              {albums.map((album) => (
+                <li key={`${album.collectionId}|${album.path}`}>
+                  <Link
+                    to={`/photos/${album.collectionId}?path=${encodeURIComponent(album.path)}`}
+                    title={`Open the album ${album.name}`}
+                  >
+                    <Images size={14} strokeWidth={1.6} aria-hidden="true" />
+                    <span>{album.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
 
           {error && images.length > 0 && (

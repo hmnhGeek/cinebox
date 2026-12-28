@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Removed
+- "Frames and Stills" no longer shows a movie folder's `gallery` sub-folder. Link a photo album instead; your files are not touched.
+
+### Changed
+- A studio's page shows its name at the bottom left, in Explore's lettering, over a soft shade on its banner. A studio with no banner gets the same collage of film stills as on Explore.
+
+### Added
+- Link photo albums to a movie from the ⋯ menu on its page. Their photos appear in "Frames and Stills" for anyone who can open the movie, without copying any files. Those who can also see the photo collection get a shortcut to each album.
+
 ## 2.4.0 - 2026-12-27
 
 ### Changed

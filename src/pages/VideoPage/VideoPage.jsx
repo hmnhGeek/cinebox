@@ -9,7 +9,7 @@ import TechnicalInfoDialog from "./TechnicalInfoDialog";
 import AddToPlaylistDialog from "../../components/PlaylistDialogs/AddToPlaylistDialog";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Info, ListVideo, NotebookPen, Pencil, Play, EyeOff } from "lucide-react";
+import { Check, Gem, Image, Info, ListVideo, NotebookPen, Pencil, Play, EyeOff, Images } from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -36,6 +36,7 @@ import {
 import VideoPlayer from "../../components/VideoPlayer/VideoPlayer";
 import PreviewBadge from "../../components/PreviewBadge/PreviewBadge";
 import MovieGallery from "../../components/MovieGallery/MovieGallery";
+import LinkAlbumsDialog from "../../components/LinkAlbumsDialog/LinkAlbumsDialog";
 import { useSettings } from "../../context/SettingsContext";
 import "./VideoPage.css";
 
@@ -197,6 +198,9 @@ function VideoPage() {
   const [error, setError] = useState("");
   const [playError, setPlayError] = useState("");
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+  const [linkingAlbums, setLinkingAlbums] = useState(false);
+  // Bumped when the linked albums change, so the gallery loads afresh.
+  const [galleryVersion, setGalleryVersion] = useState(0);
   const [isMetadataManagerOpen, setIsMetadataManagerOpen] = useState(false);
 
   const [playbackProgressLoading, setPlaybackProgressLoading] = useState(true);
@@ -1226,6 +1230,12 @@ function VideoPage() {
                           icon: Pencil,
                           onSelect: () => setIsMetadataManagerOpen(true),
                         },
+                        {
+                          key: "albums",
+                          label: "Link photo albums",
+                          icon: Images,
+                          onSelect: () => setLinkingAlbums(true),
+                        },
                       ]
                     : []),
                 ]}
@@ -1432,7 +1442,21 @@ function VideoPage() {
               folder={metadata.folder}
             />
           ) : (
-            <MovieGallery collectionId={collectionId} mediaItemId={mediaItemId} />
+            <>
+              <MovieGallery
+                key={`${mediaItemId}-${galleryVersion}`}
+                collectionId={collectionId}
+                mediaItemId={mediaItemId}
+              />
+              {linkingAlbums && (
+                <LinkAlbumsDialog
+                  mediaItemId={mediaItemId}
+                  title={metadata.title}
+                  onChange={() => setGalleryVersion((version) => version + 1)}
+                  onClose={() => setLinkingAlbums(false)}
+                />
+              )}
+            </>
           )}
 
           {!plainVideo && <SimilarFilms mediaItemId={mediaItemId} />}

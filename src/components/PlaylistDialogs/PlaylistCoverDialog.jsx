@@ -248,7 +248,7 @@ function PlaylistCoverDialog({ playlist, onSaved, onClose }) {
                   return (
                     <span key={image.id} onDragStart={() => setDragged(pick)}>
                       <Choice
-                        url={resolveGalleryImageUrl(image.url)}
+                        url={resolveGalleryImageUrl(image.thumbnailUrl ?? image.url)}
                         label={`${title.title}, picture ${index + 1}`}
                         {...choiceProps(pick)}
                       />
