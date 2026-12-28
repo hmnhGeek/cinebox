@@ -134,7 +134,7 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
     <CineDialog
       icon={Images}
       title="Link photo albums"
-      note={`Photos from linked albums appear in the gallery of ${title}. Nothing is copied or moved.`}
+      note={`Anyone who can open ${title} will see the photos of linked albums there. Nothing is copied or moved.`}
       submitLabel="Done"
       cancellable={false}
       onSubmit={onClose}
@@ -230,12 +230,9 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
                     </span>
                   ))}
                 </nav>
-                {toggleButton(
-                  place.collectionId,
-                  place.path,
-                  shown.name,
-                  place.path ? "Link this folder" : "Link all",
-                )}
+                {/* The whole collection cannot be linked: it would share every album. */}
+                {place.path &&
+                  toggleButton(place.collectionId, place.path, shown.name, "Link this folder")}
               </div>
 
               {shown.albums.length === 0 ? (

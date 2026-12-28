@@ -4,7 +4,7 @@ const COLLECTION_TYPES = {
   MOVIES: {
     one: "movie",
     many: "movies",
-    // Films keep a poster, preview, gallery and editable metadata beside each title.
+    // Films keep a poster, preview and editable metadata beside each title.
     filmFeatures: true,
   },
   VIDEOS: {
