@@ -98,24 +98,22 @@ const SECTION_TITLES = {
   videos: "Video collections",
 };
 
-/** A section's count, and on the home page the way to see all of it at once. */
-const SectionSummary = ({ all, section, count }) => (
-  <div className="collections-section-summary">
+/** Beside a section's heading: the way to see all of it, or on that page its count. */
+const SectionSummary = ({ all, section, count }) =>
+  all ? (
     <span className="collections-count">
       {count} {count === 1 ? "collection" : "collections"}
     </span>
-    {!all && (
-      <Link
-        className="collections-section-all"
-        to={`/collections?show=${section}`}
-        aria-label={`View all ${SECTION_TITLES[section].toLowerCase()}`}
-      >
-        View all
-        <ChevronRight size={14} aria-hidden="true" />
-      </Link>
-    )}
-  </div>
-);
+  ) : (
+    <Link
+      className="collections-section-all"
+      to={`/collections?show=${section}`}
+      aria-label={`View all ${SECTION_TITLES[section].toLowerCase()}`}
+    >
+      View all
+      <ChevronRight size={14} aria-hidden="true" />
+    </Link>
+  );
 
 // `all` is a "View all" page: the same cards and controls, all at once. `?show=` keeps
 // it to one section.

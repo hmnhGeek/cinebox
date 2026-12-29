@@ -173,12 +173,6 @@
   z-index: 30;
 }
 
-.collections-section-summary {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 /* A quiet text link; the negative margin keeps a tall tap area without a taller heading. */
 .collections-section-all {
   display: inline-flex;
