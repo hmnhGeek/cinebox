@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check, ChevronRight, Images, Link2, Unlink } from "lucide-react";
+import { Check, FolderOpen, Images, Link2, Unlink } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
+import Picker from "../Picker/Picker";
 import {
-  getPhotoBrowse,
+  getPhotoAlbums,
   getPhotoCollections,
   photoCoverUrl,
 } from "../../service/photoApi";
@@ -15,6 +16,10 @@ import "./LinkAlbumsDialog.css";
 
 const keyOf = (collectionId, path) => `${collectionId}|${path}`;
 const count = (n) => `${n} ${n === 1 ? "photo" : "photos"}`;
+// The folders an album sits in, for telling apart albums of the same name.
+const above = (path) => path.split("/").slice(0, -1).join(" / ");
+// How soon to ask again while the folders are still being read.
+const AGAIN_MS = 2000;
 
 function Cover({ cover }) {
   return (
@@ -32,8 +37,10 @@ function Cover({ cover }) {
 function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
   const [linked, setLinked] = useState(null);
   const [collections, setCollections] = useState(null);
-  const [place, setPlace] = useState({ collectionId: "", path: "" });
-  const [folder, setFolder] = useState(null);
+  const [collectionId, setCollectionId] = useState("");
+  // Kept with its collection, so another one's albums are never offered.
+  const [found, setFound] = useState(null);
+  const [path, setPath] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -44,10 +51,10 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
       getLinkedAlbums(mediaItemId, controller.signal),
       getPhotoCollections(controller.signal),
     ])
-      .then(([albums, found]) => {
+      .then(([albums, all]) => {
         setLinked(albums);
-        setCollections(found);
-        setPlace({ collectionId: found[0]?.id ?? "", path: "" });
+        setCollections(all);
+        setCollectionId(all[0]?.id ?? "");
       })
       .catch((err) => {
         if (err.name !== "AbortError") setError(err.message);
@@ -57,22 +64,26 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
   }, [mediaItemId]);
 
   useEffect(() => {
-    if (!place.collectionId) return undefined;
+    if (!collectionId) return undefined;
     const controller = new AbortController();
+    let again;
 
-    getPhotoBrowse(place.collectionId, place.path, controller.signal)
-      .then(setFolder)
-      .catch((err) => {
-        if (err.name !== "AbortError") setError(err.message);
-      });
+    const ask = () =>
+      getPhotoAlbums(collectionId, controller.signal)
+        .then((list) => {
+          setFound({ collectionId, ...list });
+          if (list.reading) again = setTimeout(ask, AGAIN_MS);
+        })
+        .catch((err) => {
+          if (err.name !== "AbortError") setError(err.message);
+        });
 
-    return () => controller.abort();
-  }, [place]);
-
-  const open = (collectionId, path) => {
-    setError("");
-    setPlace({ collectionId, path });
-  };
+    ask();
+    return () => {
+      controller.abort();
+      clearTimeout(again);
+    };
+  }, [collectionId]);
 
   const isLinked = (collectionId, path) =>
     linked?.some((album) => album.collectionId === collectionId && album.path === path);
@@ -85,6 +96,8 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
       const change = isLinked(collectionId, path) ? unlinkAlbum : linkAlbum;
       await change(mediaItemId, collectionId, path);
       setLinked(await getLinkedAlbums(mediaItemId));
+      // A new link now shows in the list above, so the choice is cleared for the next one.
+      if (change === linkAlbum) setPath("");
       onChange();
     } catch (err) {
       setError(err.message);
@@ -93,13 +106,25 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
     }
   };
 
-  // The folder on screen, unless what was last loaded belongs to another place.
-  const shown =
-    folder && folder.collectionId === place.collectionId && folder.path === place.path
-      ? folder
-      : null;
+  const list = found?.collectionId === collectionId ? found : null;
+  const album = list?.albums.find((item) => item.path === path);
 
-  const toggleButton = (collectionId, path, name, label = "Link") => {
+  const collectionOptions = collections?.map((item) => ({
+    id: item.id,
+    title: item.name,
+    hint: `${item.albumCount} ${item.albumCount === 1 ? "album" : "albums"}`,
+    image: item.covers[0] ? photoCoverUrl(item.covers[0], 320) : null,
+  }));
+  const albumOptions = list?.albums.map((item) => ({
+    id: item.path,
+    title: item.name,
+    hint: [above(item.path), count(item.photoCount), isLinked(collectionId, item.path) && "Linked"]
+      .filter(Boolean)
+      .join(" \u00b7 "),
+    image: item.cover ? photoCoverUrl(item.cover, 320) : null,
+  }));
+
+  const toggleButton = (collectionId, path, name) => {
     const on = isLinked(collectionId, path);
     // Already shown because a folder above it is linked.
     const included =
@@ -125,7 +150,7 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
         onClick={() => toggle(collectionId, path)}
       >
         {on ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
-        {on ? "Linked" : label}
+        {on ? "Linked" : "Link"}
       </button>
     );
   };
@@ -162,7 +187,9 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
                 <span className="linkalbums-text">
                   <strong title={album.name}>{album.name}</strong>
                   <span>
-                    {album.collectionName} · {count(album.photoCount)}
+                    {[album.collectionName, above(album.path), count(album.photoCount)]
+                      .filter(Boolean)
+                      .join(" \u00b7 ")}
                   </span>
                 </span>
                 <button
@@ -188,83 +215,58 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
       )}
 
       {collections?.length > 0 && (
-        <section className="linkalbums-section" aria-label="Photo albums">
-          <h3>Albums</h3>
-          <p className="linkalbums-note">A linked album brings its sub-albums with it.</p>
+        <section className="linkalbums-section" aria-label="Add an album">
+          <h3>Add an album</h3>
 
-          {collections.length > 1 && (
-            <div className="linkalbums-collections" role="group" aria-label="Photo collections">
-              {collections.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={item.id === place.collectionId ? "is-selected" : ""}
-                  aria-pressed={item.id === place.collectionId}
-                  onClick={() => open(item.id, "")}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
+          <Picker
+            label="Photo collection"
+            icon={FolderOpen}
+            searchable
+            options={collectionOptions}
+            chosen={collectionId}
+            onChoose={(chosen) => {
+              setError("");
+              setPath("");
+              setCollectionId(chosen);
+            }}
+          />
+          <Picker
+            label="Album"
+            icon={Images}
+            searchable
+            options={albumOptions ?? null}
+            chosen={path}
+            onChoose={(chosen) => {
+              setError("");
+              setPath(chosen);
+            }}
+            emptyText={
+              list?.albums.length
+                ? "Choose an album"
+                : list?.reading
+                  ? "Reading folders..."
+                  : "No albums in this collection"
+            }
+          />
+
+          {album && (
+            <ul className="linkalbums-list">
+              <li>
+                <Cover cover={album.cover} />
+                <span className="linkalbums-text">
+                  <strong title={album.path}>{album.name}</strong>
+                  <span>{[above(album.path), count(album.photoCount)].filter(Boolean).join(" \u00b7 ")}</span>
+                </span>
+                {toggleButton(collectionId, album.path, album.name)}
+              </li>
+            </ul>
           )}
 
-          {!shown && !error && (
-            <p className="linkalbums-note" role="status">
-              Opening folder...
-            </p>
-          )}
-
-          {shown && (
-            <>
-              <div className="linkalbums-here">
-                <nav aria-label="Folder">
-                  <button type="button" onClick={() => open(place.collectionId, "")}>
-                    {shown.collectionName}
-                  </button>
-                  {shown.breadcrumb.map((crumb) => (
-                    <span key={crumb.path}>
-                      <ChevronRight size={13} aria-hidden="true" />
-                      <button type="button" onClick={() => open(place.collectionId, crumb.path)}>
-                        {crumb.name}
-                      </button>
-                    </span>
-                  ))}
-                </nav>
-                {/* The whole collection cannot be linked: it would share every album. */}
-                {place.path &&
-                  toggleButton(place.collectionId, place.path, shown.name, "Link this folder")}
-              </div>
-
-              {shown.albums.length === 0 ? (
-                <p className="linkalbums-note">
-                  No albums inside this folder. It holds {count(shown.photoCount)}.
-                </p>
-              ) : (
-                <ul className="linkalbums-list">
-                  {shown.albums.map((album) => (
-                    <li key={album.path}>
-                      <button
-                        type="button"
-                        className="linkalbums-open"
-                        onClick={() => open(place.collectionId, album.path)}
-                      >
-                        <Cover cover={album.covers[0]} />
-                        <span className="linkalbums-text">
-                          <strong title={album.name}>{album.name}</strong>
-                          <span>
-                            {count(album.photoCount)}
-                            {album.subAlbumCount > 0 &&
-                              ` · ${album.subAlbumCount} ${album.subAlbumCount === 1 ? "sub-album" : "sub-albums"}`}
-                          </span>
-                        </span>
-                      </button>
-                      {toggleButton(place.collectionId, album.path, album.name)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
+          <p className="linkalbums-note">
+            {list?.reading
+              ? "Still reading folders; more albums will appear."
+              : "A linked album brings its sub-albums with it."}
+          </p>
         </section>
       )}
     </CineDialog>

@@ -67,6 +67,11 @@ export function deletePhotoCollection(collectionId) {
   });
 }
 
+/** Every album of a collection, at any depth; `reading` while there is more to come. */
+export function getPhotoAlbums(collectionId, signal) {
+  return request(`${BASE}/collections/${id(collectionId)}/albums`, { signal });
+}
+
 /** The albums (sub-folders) and photo count of one folder inside a collection. */
 export function getPhotoBrowse(collectionId, path, signal) {
   const params = new URLSearchParams({ path: path || "" });
