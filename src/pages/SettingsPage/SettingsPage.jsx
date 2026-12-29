@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import cineToast from "../../components/CineToast/CineToast";
 import { useSettings } from "../../context/SettingsContext";
@@ -6,6 +8,8 @@ import PhotoSettings from "../../components/PhotoSettings/PhotoSettings";
 import UserSettings from "../../components/UserSettings/UserSettings";
 import AssistantSettings from "../../components/AssistantSettings/AssistantSettings";
 import MetadataProviders from "../../components/MetadataProviders/MetadataProviders";
+import AboutSettings from "../../components/AboutSettings/AboutSettings";
+import { SECTIONS, searchSettings } from "./sections";
 import { usePreviewTasks } from "../../context/PreviewContext";
 import "./SettingsPage.css";
 
@@ -75,25 +79,130 @@ function PreviewMaintenanceRow() {
   );
 }
 
-function SettingsSection({ title, description, children }) {
-  return (
-    <section className="settings-section">
-      <div className="settings-section-heading">
-        <div>
-          <h2>{title}</h2>
-          <p>{description}</p>
-        </div>
-      </div>
+function SettingsMenu({ sections, current }) {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const results = searchSettings(sections, query);
+  const groups = [...new Set(sections.map((section) => section.group))];
 
-      <div className="settings-section-content">{children}</div>
-    </section>
+  const open = ({ section, title }) => {
+    setQuery("");
+    navigate(`/settings/${section.id}`, { state: { find: title } });
+  };
+
+  return (
+    <nav className="settings-menu" aria-label="Settings sections">
+      <form
+        className="settings-search"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (results.length > 0) open(results[0]);
+        }}
+      >
+        <Search size={15} strokeWidth={1.6} aria-hidden="true" />
+        <input
+          type="text"
+          value={query}
+          placeholder="Search settings"
+          aria-label="Search settings"
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setQuery("");
+          }}
+        />
+        {query && (
+          <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>
+            <X size={14} strokeWidth={1.6} aria-hidden="true" />
+          </button>
+        )}
+      </form>
+
+      {query.trim() ? (
+        <ul className="settings-results">
+          {results.map((result) => (
+            <li key={`${result.section.id}-${result.title}`}>
+              <button type="button" onClick={() => open(result)}>
+                <span>{result.title}</span>
+                <small>{result.section.title}</small>
+              </button>
+            </li>
+          ))}
+          {results.length === 0 && (
+            <li className="settings-no-results" role="status">
+              No setting matches that.
+            </li>
+          )}
+        </ul>
+      ) : (
+        groups.map((group) => (
+          <div key={group} className="settings-group">
+            <h2>{group}</h2>
+            <ul>
+              {sections
+                .filter((section) => section.group === group)
+                .map(({ id, title, icon: Icon }) => (
+                  <li key={id}>
+                    <Link
+                      to={`/settings/${id}`}
+                      className={current === id ? "is-current" : ""}
+                      aria-current={current === id ? "page" : undefined}
+                    >
+                      <Icon size={17} strokeWidth={1.6} aria-hidden="true" />
+                      <span>{title}</span>
+                      <ChevronRight className="settings-menu-chevron" size={16} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      )}
+    </nav>
   );
+}
+
+/* Scrolls to the setting picked in the search, once it has loaded, and lights it up. */
+function useFoundSetting(panel) {
+  const location = useLocation();
+
+  useEffect(() => {
+    const find = location.state?.find;
+    if (!find) return undefined;
+
+    let tries = 0;
+    let lit = null;
+    let done = null;
+    const look = window.setInterval(() => {
+      tries += 1;
+      const heading = [...(panel.current?.querySelectorAll("h3, strong") ?? [])].find(
+        (node) => node.textContent.trim() === find,
+      );
+      if (heading) {
+        lit = heading.closest(".settings-row, .providers-card, .providers-add, .assistant-settings-key");
+        lit = lit ?? heading;
+        lit.scrollIntoView({ block: "center" });
+        lit.classList.add("settings-found");
+        done = window.setTimeout(() => lit.classList.remove("settings-found"), 2200);
+      }
+      if (heading || tries > 30) window.clearInterval(look);
+    }, 100);
+
+    return () => {
+      window.clearInterval(look);
+      window.clearTimeout(done);
+      lit?.classList.remove("settings-found");
+    };
+  }, [location, panel]);
 }
 
 function SettingsPage() {
   const { isAdmin } = useAuth();
+  const { section: chosen } = useParams();
   const { settings, loading, error, retryLoadSettings, updateSettings } =
     useSettings();
+  const panel = useRef(null);
+  useFoundSetting(panel);
 
   const [savingKeys, setSavingKeys] = useState(() => new Set());
 
@@ -133,65 +242,108 @@ function SettingsPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <main className="settings-page">
-        <div className="settings-container">
-          <div className="settings-page-header">
-            <span className="settings-eyebrow">CINEBOX PREFERENCES</span>
-            <h1>Settings</h1>
-            <p>Fine-tune your personal cinema experience.</p>
-          </div>
+  const sections = SECTIONS.filter((section) => isAdmin || !section.admin).map(
+    (section) => ({
+      ...section,
+      entries: section.entries.filter(([, , adminOnly]) => isAdmin || !adminOnly),
+    }),
+  );
+  // With no section in the address a wide screen shows the first one, a phone shows the menu.
+  const current = sections.find((section) => section.id === chosen) ?? sections[0];
 
-          <div className="settings-loading" role="status">
-            <span className="settings-loading-spinner" />
-            <span>Loading preferences...</span>
-          </div>
+  const toggle = (key, title, description, checked) => (
+    <SettingRow
+      title={title}
+      description={description}
+      checked={checked}
+      disabled={savingKeys.has(key)}
+      onChange={(value) => handleSettingChange(key, value)}
+    />
+  );
+
+  /* These sections read the shared settings, so they wait for them; the rest load their own. */
+  const needsSettings = ["home", "playback", "library"].includes(current.id);
+
+  const content = () => {
+    if (needsSettings && loading) {
+      return (
+        <div className="settings-loading" role="status">
+          <span className="settings-loading-spinner" />
+          <span>Loading preferences...</span>
         </div>
-      </main>
-    );
-  }
+      );
+    }
 
-  if (error) {
-    return (
-      <main className="settings-page">
-        <div className="settings-container">
-          <div className="settings-page-header">
-            <span className="settings-eyebrow">CINEBOX PREFERENCES</span>
-            <h1>Settings</h1>
-            <p>Fine-tune your personal cinema experience.</p>
-          </div>
-
-          <div className="settings-error" role="alert">
-            <p>Settings are temporarily unavailable.</p>
-            <span>{error}</span>
-
-            <button
-              type="button"
-              className="settings-retry-button"
-              onClick={handleRetry}
-            >
-              Try again
-            </button>
-          </div>
+    if (needsSettings && error) {
+      return (
+        <div className="settings-error" role="alert">
+          <p>Settings are temporarily unavailable.</p>
+          <span>{error}</span>
+          <button type="button" className="settings-retry-button" onClick={handleRetry}>
+            Try again
+          </button>
         </div>
-      </main>
-    );
-  }
+      );
+    }
 
-  const defaultMuted = settings?.playback?.defaultMuted ?? true;
-
-  const showOnlyActorsWithProfile =
-    settings?.discovery?.actors?.showOnlyWithProfile ?? false;
-
-  const showMediaBar = settings?.home?.showMediaBar ?? true;
-
-  const autoCreatePreviews = settings?.previews?.autoCreateAfterSync ?? false;
-
-  const fasterPreviews = settings?.previews?.fasterCreation ?? false;
+    switch (current.id) {
+      case "home":
+        return (
+          <>
+            {toggle(
+              "home.showMediaBar",
+              "Show Media Bar",
+              "Display the featured movie carousel above Continue Watching on your home page.",
+              settings?.home?.showMediaBar ?? true,
+            )}
+            {toggle(
+              "discovery.actors.showOnlyWithProfile",
+              "Show actors with profile images only",
+              "Make actors with an available profile image the default view in the Actors directory.",
+              settings?.discovery?.actors?.showOnlyWithProfile ?? false,
+            )}
+          </>
+        );
+      case "playback":
+        return toggle(
+          "playback.defaultMuted",
+          "Default muted playback",
+          "Start every new playback session without audio.",
+          settings?.playback?.defaultMuted ?? true,
+        );
+      case "photos":
+        return <PhotoSettings />;
+      case "library":
+        return (
+          <>
+            <PreviewMaintenanceRow />
+            {toggle(
+              "previews.autoCreateAfterSync",
+              "Create previews after each sync",
+              "When a collection sync finishes, automatically create previews for any new movies.",
+              settings?.previews?.autoCreateAfterSync ?? false,
+            )}
+            {toggle(
+              "previews.fasterCreation",
+              "Create previews faster",
+              "Process two movies at a time instead of one. Quicker, but it uses more of your computer while it works, so playback on a slower machine may be less smooth.",
+              settings?.previews?.fasterCreation ?? false,
+            )}
+          </>
+        );
+      case "metadata":
+        return <MetadataProviders />;
+      case "knox":
+        return <AssistantSettings />;
+      case "users":
+        return <UserSettings />;
+      default:
+        return <AboutSettings />;
+    }
+  };
 
   return (
-    <main className="settings-page">
+    <main className={`settings-page ${chosen ? "is-section" : "is-index"}`}>
       <div className="settings-container">
         <header className="settings-page-header">
           <span className="settings-eyebrow">CINEBOX PREFERENCES</span>
@@ -199,130 +351,26 @@ function SettingsPage() {
           <p>Fine-tune your personal cinema experience.</p>
         </header>
 
-        <div className="settings-sections">
-          {isAdmin && (
-            <SettingsSection
-              title="Users"
-              description="Who can sign in, and which collections each person sees."
+        <div className="settings-layout">
+          <SettingsMenu sections={sections} current={current.id} />
+
+          <div className="settings-panel" ref={panel} key={current.id}>
+            <Link className="settings-back" to="/settings">
+              <ChevronLeft size={16} aria-hidden="true" />
+              All settings
+            </Link>
+            <div className="settings-panel-heading">
+              <h2>{current.title}</h2>
+              <p>{current.description}</p>
+            </div>
+            {/* Providers are cards of their own, so they get no card around them. */}
+            <section
+              className={`settings-section${current.id === "metadata" ? " is-bare" : ""}`}
+              aria-label={current.title}
             >
-              <UserSettings />
-            </SettingsSection>
-          )}
-
-          <SettingsSection
-            title="Home"
-            description="Customise the content displayed on your home page."
-          >
-            <SettingRow
-              title="Show Media Bar"
-              description="Display the featured movie carousel above Continue Watching on your home page."
-              checked={showMediaBar}
-              disabled={savingKeys.has("home.showMediaBar")}
-              onChange={(value) =>
-                handleSettingChange("home.showMediaBar", value)
-              }
-            />
-          </SettingsSection>
-
-          <SettingsSection
-            title="Playback"
-            description="Control how your videos start and play."
-          >
-            <SettingRow
-              title="Default muted playback"
-              description="Start every new playback session without audio."
-              checked={defaultMuted}
-              disabled={savingKeys.has("playback.defaultMuted")}
-              onChange={(value) =>
-                handleSettingChange("playback.defaultMuted", value)
-              }
-            />
-          </SettingsSection>
-
-          <SettingsSection
-            title="Discovery"
-            description="Personalise how people appear in your library."
-          >
-            <SettingRow
-              title="Show actors with profile images only"
-              description="Make actors with an available profile image the default view in the Actors directory."
-              checked={showOnlyActorsWithProfile}
-              disabled={savingKeys.has("discovery.actors.showOnlyWithProfile")}
-              onChange={(value) =>
-                handleSettingChange(
-                  "discovery.actors.showOnlyWithProfile",
-                  value,
-                )
-              }
-            />
-          </SettingsSection>
-
-          {isAdmin && (
-            <SettingsSection
-              title="Library maintenance"
-              description="Keep hover previews up to date. They are saved inside each movie's own folder."
-            >
-              <PreviewMaintenanceRow />
-
-              <SettingRow
-                title="Create previews after each sync"
-                description="When a collection sync finishes, automatically create previews for any new movies."
-                checked={autoCreatePreviews}
-                disabled={savingKeys.has("previews.autoCreateAfterSync")}
-                onChange={(value) =>
-                  handleSettingChange("previews.autoCreateAfterSync", value)
-                }
-              />
-
-              <SettingRow
-                title="Create previews faster"
-                description="Process two movies at a time instead of one. Quicker, but it uses more of your computer while it works, so playback on a slower machine may be less smooth."
-                checked={fasterPreviews}
-                disabled={savingKeys.has("previews.fasterCreation")}
-                onChange={(value) =>
-                  handleSettingChange("previews.fasterCreation", value)
-                }
-              />
-            </SettingsSection>
-          )}
-
-          <SettingsSection
-            title="Photos"
-            description="Albums, slideshows and photo thumbnails."
-          >
-            <PhotoSettings />
-          </SettingsSection>
-
-          {isAdmin && (
-            <SettingsSection
-              title="Metadata providers"
-              description="Where film details come from when you add a film."
-            >
-              <MetadataProviders />
-            </SettingsSection>
-          )}
-
-          {isAdmin && (
-            <SettingsSection
-              title="AI Assistant"
-              description="Find movies in plain English with Knox."
-            >
-              <AssistantSettings />
-            </SettingsSection>
-          )}
-
-          <p className="settings-legal">
-            CineBox™ © 2026{" "}
-            <a
-              href="https://github.com/hmnhGeek"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Himanshu Sharma
-            </a>
-            . The CineBox name, logo and artwork are
-            reserved and are not covered by the MIT licence of the code.
-          </p>
+              <div className="settings-section-content">{content()}</div>
+            </section>
+          </div>
         </div>
       </div>
     </main>

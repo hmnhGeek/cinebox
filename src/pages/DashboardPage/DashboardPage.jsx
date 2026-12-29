@@ -444,7 +444,7 @@ function NeedsAttention({ data, previews, setup, backupDue }) {
     rows.push(
       <li className="dashboard-row" key="knox">
         <span>Knox is not switched on</span>
-        <Link className="dashboard-link" to="/settings">
+        <Link className="dashboard-link" to="/settings/knox">
           Set up
         </Link>
       </li>,
@@ -455,7 +455,7 @@ function NeedsAttention({ data, previews, setup, backupDue }) {
     rows.push(
       <li className="dashboard-row" key="provider">
         <span>No metadata provider set up for adding films</span>
-        <Link className="dashboard-link" to="/settings">
+        <Link className="dashboard-link" to="/settings/metadata">
           Set up
         </Link>
       </li>,
