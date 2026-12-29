@@ -2,27 +2,47 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: 6px 18px;
+  margin-top: 24px;
 }
 
-/* The rating sits in its own quiet, gold-edged pill. */
+/* Once rated, the score stands large beside the stars that set it. */
 .filmdiary-rating {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 1px 14px 1px 16px;
-  background: linear-gradient(135deg, rgba(196, 166, 106, 0.12), rgba(196, 166, 106, 0.03));
-  border: 1px solid rgba(211, 185, 139, 0.24);
-  border-radius: 999px;
-  backdrop-filter: blur(8px);
+  gap: 16px;
+  text-align: left;
+}
+
+.filmdiary-score {
+  padding-right: 16px;
+  color: #dec58e;
+  border-right: 1px solid rgba(196, 166, 106, 0.35);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.4rem;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+.filmdiary-verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.filmdiary-rating .starrating--input {
+  padding: 5px 0;
+}
+
+.filmdiary-rating svg {
+  stroke-width: 1.3;
+  filter: none;
 }
 
 .filmdiary-label {
-  color: #c4a66a;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
+  color: #a5a197;
+  font-size: 0.78rem;
+  letter-spacing: 0.2px;
 }
 
 .filmdiary-last {

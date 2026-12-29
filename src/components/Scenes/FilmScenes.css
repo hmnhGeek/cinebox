@@ -62,44 +62,7 @@
   white-space: nowrap;
 }
 
-/* A note is the person's own words, so it gets more room than a chapter name. */
-.scenes-list--bookmarks {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-}
-
-.scenes-list--bookmarks .scenes-name {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.scenes-action {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-right: 4px;
-  color: var(--cb-text-muted, #77736a);
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.scenes-action + .scenes-action {
-  margin-right: 6px;
-  margin-left: -4px;
-}
-
-.scenes-action:hover,
-.scenes-action:focus-visible {
-  color: var(--cb-gold-light, #dec58e);
-  background: var(--cb-gold-soft, rgba(196, 166, 106, 0.12));
-}
-
 .scenes-play:focus-visible,
-.scenes-action:focus-visible,
 .scenes-more:focus-visible {
   outline: 1px solid var(--cb-gold, #c4a66a);
   outline-offset: 1px;

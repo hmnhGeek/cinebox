@@ -7,6 +7,12 @@ import { addDiaryEntry, getFilmDiary, rateFilm } from "../../service/diaryApi";
 import { formatDay } from "../../service/diaryDates";
 import "./FilmDiary.css";
 
+// In half stars, from half a star to five.
+const VERDICTS = [
+  "Poor", "Poor", "Weak", "Weak", "Decent",
+  "Good", "Good", "Really good", "Excellent", "A favourite",
+];
+
 /**
  * The viewer's rating and last viewing, on a film's page. `refresh` changes when the film is
  * finished, which adds an entry. `adding` opens the dialog for an entry by hand.
@@ -48,17 +54,25 @@ function FilmDiary({ mediaItemId, title, refresh, adding, onAddingClose }) {
   };
 
   const last = diary?.entries[0];
+  const halfStars = diary?.halfStars ?? 0;
 
   return (
     <>
       {diary && (
         <div className="filmdiary">
-          <span className="filmdiary-rating">
-            <span className="filmdiary-label" aria-hidden="true">
-              Your rating
-            </span>
-            <StarRating value={diary.halfStars ?? 0} onRate={rate} disabled={saving} size={24} />
-          </span>
+          <div className="filmdiary-rating">
+            {halfStars > 0 && (
+              <span className="filmdiary-score" aria-hidden="true">
+                {halfStars / 2}
+              </span>
+            )}
+            <div className="filmdiary-verdict">
+              <StarRating value={halfStars} onRate={rate} disabled={saving} size={19} />
+              <span className="filmdiary-label" aria-live="polite">
+                {halfStars ? `Your rating \u00b7 ${VERDICTS[halfStars - 1]}` : "Rate this film"}
+              </span>
+            </div>
+          </div>
           {last && (
             <Link to="/diary" className="filmdiary-last">
               Watched {formatDay(last.watchedOn)}

@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+- Film page: bookmarks are a row of "Your moments", each with a picture from the film.
+- Film page: your rating as a large score with a verdict, with room around it, and cast shown as portrait cards like the Actors page.
+
 - Settings is rearranged into sections with a side menu (a list on phones), a search box and an About section.
 
 - "Find details" in a film's More actions, with a preview of current and new values.
