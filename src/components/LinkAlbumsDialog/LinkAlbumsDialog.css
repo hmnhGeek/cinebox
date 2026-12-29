@@ -51,21 +51,6 @@
   background: #23221f;
 }
 
-.linkalbums-open {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
 .linkalbums-cover {
   display: grid;
   flex-shrink: 0;
@@ -111,8 +96,7 @@
 }
 
 .linkalbums-toggle,
-.linkalbums-unlink,
-.linkalbums-collections button {
+.linkalbums-unlink {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -147,74 +131,16 @@
   border-radius: 50%;
 }
 
-.linkalbums-collections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.linkalbums-collections button {
-  padding: 0 15px;
-  border-radius: 999px;
-}
-
-.linkalbums-collections button.is-selected {
-  border-color: #c4a66a;
-  color: #dec58e;
-}
-
 .linkalbums-toggle:hover:not(:disabled),
-.linkalbums-unlink:hover:not(:disabled),
-.linkalbums-collections button:hover {
+.linkalbums-unlink:hover:not(:disabled) {
   border-color: #c4a66a;
-  color: #dec58e;
-}
-
-.linkalbums-here {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.linkalbums-here nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  color: #77736a;
-}
-
-.linkalbums-here nav span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.linkalbums-here nav button {
-  min-height: 32px;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: #c5c0b6;
-  font: inherit;
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-  text-align: left;
-  cursor: pointer;
-}
-
-.linkalbums-here nav button:hover {
   color: #dec58e;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .linkalbums-list li,
   .linkalbums-toggle,
-  .linkalbums-unlink,
-  .linkalbums-collections button {
+  .linkalbums-unlink {
     transition: none;
   }
 }

@@ -4,6 +4,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+- Link photo albums: choose the collection and the album from two searchable dropdowns.
 - Film page: bookmarks are a row of "Your moments", each with a picture from the film.
 - Film page: more room around your rating, and cast shown as portrait cards like the Actors page.
 
