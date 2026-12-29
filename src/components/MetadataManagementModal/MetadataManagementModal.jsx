@@ -15,6 +15,7 @@ const EMPTY_FORM = {
   originalTitle: "",
   sortTitle: "",
   year: "",
+  runtime: "",
   plot: "",
   outline: "",
   premiered: "",
@@ -64,6 +65,7 @@ const toForm = (metadata = {}) => ({
   originalTitle: textValue(metadata.originalTitle),
   sortTitle: textValue(metadata.sortTitle),
   year: textValue(metadata.year),
+  runtime: textValue(metadata.runtime),
   plot: textValue(metadata.plot),
   outline: textValue(metadata.outline),
   premiered: textValue(metadata.premiered),
@@ -97,6 +99,7 @@ const toPayload = (form, actorEntries, directorEntries, writerEntries) => {
     originalTitle: form.originalTitle.trim() || null,
     sortTitle: form.sortTitle.trim() || null,
     year: form.year.trim() ? Number(form.year) : null,
+    runtime: form.runtime.trim() ? Number(form.runtime) : null,
     plot: form.plot.trim() || null,
     outline: form.outline.trim() || null,
     premiered: form.premiered || null,
@@ -688,6 +691,16 @@ function MetadataManagementModal({
                 min="1800"
                 max="2200"
                 value={form.year}
+                onChange={handleChange}
+              />
+
+              <Field
+                label="Runtime (minutes)"
+                name="runtime"
+                type="number"
+                min="0"
+                step="1"
+                value={form.runtime}
                 onChange={handleChange}
               />
 

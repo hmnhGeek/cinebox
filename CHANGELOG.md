@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- Saving in Edit metadata no longer erases a movie's runtime, which now has its own field. A runtime already erased has to be typed in again.
+
 ## 2.5.0 - 2026-12-28
 
 ### Removed
