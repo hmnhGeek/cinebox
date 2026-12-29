@@ -166,7 +166,7 @@ function AddFilmDialog({ onClose, onAdded }) {
       if (!plan) {
         const found = await searchFilm({ ...form, collectionId: chosen });
         setPlan(found);
-        setPicked(found.candidates[0].tmdbId);
+        setPicked(found.candidates[0].id);
         return;
       }
 
@@ -201,12 +201,12 @@ function AddFilmDialog({ onClose, onAdded }) {
         {plan ? (
           <div className="addfilm-matches" role="radiogroup" aria-label="Films found on TMDB">
             {plan.candidates.map((candidate) => (
-              <label key={candidate.tmdbId} className="addfilm-match">
+              <label key={candidate.id} className="addfilm-match">
                 <input
                   type="radio"
                   name="addfilm-match"
-                  checked={picked === candidate.tmdbId}
-                  onChange={() => setPicked(candidate.tmdbId)}
+                  checked={picked === candidate.id}
+                  onChange={() => setPicked(candidate.id)}
                 />
                 <span>
                   <strong>

@@ -265,7 +265,7 @@ function ImportPlanCard({ plan, disabled, onChoose, onCancel }) {
       <div className="cineguide-options">
         {plan.candidates.map((candidate) => (
           <button
-            key={candidate.tmdbId}
+            key={candidate.id}
             type="button"
             className="cineguide-option cineguide-import-option"
             onClick={() => onChoose(candidate)}
@@ -565,7 +565,7 @@ function ChatAssistant() {
 
       runRequest(
         (signal) =>
-          confirmAssistantImport(plan.token, candidate.tmdbId, { signal }),
+          confirmAssistantImport(plan.token, candidate.id, { signal }),
         "Moving your file and fetching details. Large files can take a minute.",
       );
     },

@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- Saving in Edit metadata no longer erases a movie's runtime, which now has its own field. A runtime already erased has to be typed in again.
+
+### Changed
+- Adding a film sends the chosen match to the server under its new name. Needs the server change that goes with it.
+
 ## 2.5.0 - 2026-12-28
 
 ### Removed
