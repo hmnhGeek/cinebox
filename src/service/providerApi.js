@@ -38,6 +38,8 @@ export const uploadProvider = (file) => {
 };
 export const approveProvider = (id, fingerprint) =>
   call(`${one(id)}/approve`, "POST", { fingerprint });
+export const removeProvider = (id, withData) =>
+  call(`/${encodeURIComponent(id)}?data=${withData}`, "DELETE");
 export const disableProvider = (id) => call(`${one(id)}/disable`, "POST");
 export const testProvider = (id) => call(`${one(id)}/test`, "POST");
 export const saveProviderSettings = (id, values) =>

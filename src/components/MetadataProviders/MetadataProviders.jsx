@@ -7,12 +7,14 @@ import {
   approveProvider,
   disableProvider,
   getProviders,
+  removeProvider,
   saveProviderSettings,
   testProvider,
   uploadProvider,
 } from "../../service/providerApi";
 import AddProviderDialog from "./AddProviderDialog";
 import ProviderSettingsDialog from "./ProviderSettingsDialog";
+import RemoveProviderDialog from "./RemoveProviderDialog";
 import "./MetadataProviders.css";
 
 const STATUS = {
@@ -32,6 +34,7 @@ function MetadataProviders() {
   const [approving, setApproving] = useState(null);
   const [configuring, setConfiguring] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState(null);
 
   // The list updates at once, and approval is asked for straight away.
   const add = async (file) => {
@@ -136,14 +139,26 @@ function MetadataProviders() {
 
               {provider.builtIn && <TmdbSettings onChange={load} />}
 
-              {!provider.builtIn && on && (
+              {!provider.builtIn && (on || data.local) && (
                 <div className="providers-actions">
-                  <button type="button" disabled={waiting} onClick={() => test(provider)}>
-                    {waiting ? "Working..." : "Test"}
-                  </button>
-                  {provider.settings.length > 0 && (
+                  {on && (
+                    <button type="button" disabled={waiting} onClick={() => test(provider)}>
+                      {waiting ? "Working..." : "Test"}
+                    </button>
+                  )}
+                  {on && provider.settings.length > 0 && (
                     <button type="button" disabled={waiting} onClick={() => setConfiguring(provider)}>
                       Configure
+                    </button>
+                  )}
+                  {data.local && (
+                    <button
+                      type="button"
+                      className="providers-remove"
+                      disabled={waiting}
+                      onClick={() => setRemoving(provider)}
+                    >
+                      Remove
                     </button>
                   )}
                 </div>
@@ -172,6 +187,19 @@ function MetadataProviders() {
       )}
 
       {adding && <AddProviderDialog onUpload={add} onClose={() => setAdding(false)} />}
+
+      {removing && (
+        <RemoveProviderDialog
+          provider={removing}
+          folder={data.folder}
+          onRemove={async (withData) => {
+            setData(await removeProvider(removing.id, withData));
+            setRemoving(null);
+            cineToast.success(`${removing.name} was removed.`);
+          }}
+          onClose={() => setRemoving(null)}
+        />
+      )}
 
       {approving && (
         <CineDialog
