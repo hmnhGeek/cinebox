@@ -5,7 +5,6 @@ import {
   getAssistantConfig,
   updateAssistantConfig,
 } from "../../service/assistantApi";
-import TmdbSettings from "./TmdbSettings";
 import "./AssistantSettings.css";
 
 /**
@@ -187,9 +186,6 @@ function AssistantSettings() {
           </p>
         </div>
       )}
-
-      {/* Also used by "Add film", which needs no assistant. */}
-      <TmdbSettings />
     </>
   );
 }

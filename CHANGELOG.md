@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+- "Find details" in a film's More actions, with a preview of current and new values.
+
+- Added providers have a Remove button, with a choice to delete their settings and data too.
+
+### Added
+- Providers can be added by dropping in a .zip; the list updates at once and asks for approval.
+- Settings has a "Metadata providers" section: turn your own providers on after seeing what they run, fill in their settings and test them. The TMDB key moved there from AI Assistant.
+- "Add film" lets you choose where the details come from, with extra search filters and pictures of the matches.
+- Extra details from a provider are shown in the metadata window.
+
 ### Fixed
 - Saving in Edit metadata no longer erases a movie's runtime, which now has its own field. A runtime already erased has to be typed in again.
 

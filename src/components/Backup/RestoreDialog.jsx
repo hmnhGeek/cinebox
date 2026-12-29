@@ -135,7 +135,8 @@ function RestoreDialog({ onClose, onConfirmed }) {
           </dl>
           <p className="backup-note">
             What you have now is moved aside, not deleted. Everyone signs in
-            again with the accounts in the backup.
+            again with the accounts in the backup. Any
+            metadata providers you added need approving again.
           </p>
         </>
       )}

@@ -1,0 +1,104 @@
+/* A drop-down that looks like the other fields of a CineBox dialog. */
+.picker {
+  min-width: 0;
+}
+
+.picker-label {
+  display: block;
+  margin: 0 0 9px;
+  color: #ddd8ce;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.cinedialog .picker-select,
+.picker-options .picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cinedialog .picker-select {
+  height: 46px;
+  padding: 0 13px;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 7px;
+}
+
+.cinedialog .picker-select:hover:not(:disabled),
+.cinedialog .picker-select[aria-expanded="true"] {
+  border-color: #c4a66a;
+}
+
+.picker-select svg {
+  flex: none;
+  color: #c4a66a;
+}
+
+.picker-select span,
+.picker-option span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.picker-select[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+/* Outside the dialog in the page, so it floats over it (the dialog is at 1200). */
+.picker-options {
+  position: fixed;
+  z-index: 1300;
+  box-sizing: border-box;
+  max-height: 200px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 8px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  scrollbar-width: thin;
+  scrollbar-color: #494438 transparent;
+}
+
+.picker-options .picker-option {
+  min-height: 40px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.picker-options .picker-option:hover {
+  background: #23221f;
+}
+
+.picker-options .picker-option[aria-checked="true"] {
+  color: #dec58e;
+}
+
+.picker-option svg {
+  flex: none;
+  visibility: hidden;
+}
+
+.picker-option[aria-checked="true"] svg {
+  visibility: visible;
+}
+
+.picker-options .picker-option:focus-visible {
+  outline: 2px solid #d3b98b;
+  outline-offset: -2px;
+}
+

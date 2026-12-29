@@ -5,6 +5,7 @@ import { useSettings } from "../../context/SettingsContext";
 import PhotoSettings from "../../components/PhotoSettings/PhotoSettings";
 import UserSettings from "../../components/UserSettings/UserSettings";
 import AssistantSettings from "../../components/AssistantSettings/AssistantSettings";
+import MetadataProviders from "../../components/MetadataProviders/MetadataProviders";
 import { usePreviewTasks } from "../../context/PreviewContext";
 import "./SettingsPage.css";
 
@@ -291,6 +292,15 @@ function SettingsPage() {
           >
             <PhotoSettings />
           </SettingsSection>
+
+          {isAdmin && (
+            <SettingsSection
+              title="Metadata providers"
+              description="Where film details come from when you add a film."
+            >
+              <MetadataProviders />
+            </SettingsSection>
+          )}
 
           {isAdmin && (
             <SettingsSection

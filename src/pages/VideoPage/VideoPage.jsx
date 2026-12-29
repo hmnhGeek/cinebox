@@ -9,7 +9,9 @@ import TechnicalInfoDialog from "./TechnicalInfoDialog";
 import AddToPlaylistDialog from "../../components/PlaylistDialogs/AddToPlaylistDialog";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
-import { Check, Gem, Image, Info, ListVideo, NotebookPen, Pencil, Play, EyeOff, Images } from "lucide-react";
+import { Check, Gem, Image, Info, ListVideo, NotebookPen, Pencil, Play, EyeOff, Images,
+  ScanSearch,
+} from "lucide-react";
 import {
   ensureFavoriteIds,
   toggleFavorite,
@@ -24,6 +26,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getVideoMetadata } from "../../service/collectionApi";
 import MetadataManagementModal from "../../components/MetadataManagementModal/MetadataManagementModal";
+import FindDetailsDialog from "../../components/FindDetailsDialog/FindDetailsDialog";
 import {
   getMediaTechnicalInfo,
   requestMediaTechnicalInfo,
@@ -182,6 +185,7 @@ function VideoPage() {
   const [videoDialog, setVideoDialog] = useState(null);
   // Changes when a new thumbnail is picked, so the old one is not shown again.
   const [thumbnailVersion, setThumbnailVersion] = useState(0);
+  const [findingDetails, setFindingDetails] = useState(false);
   const { collectionId, mediaItemId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -274,7 +278,7 @@ function VideoPage() {
           : "Back to Collection";
 
   const thumbnailUrl = videoMetadata?.thumbnailUrl
-    ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}${thumbnailVersion ? `&v=${thumbnailVersion}` : ""}`
+    ? `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}${videoMetadata.thumbnailUrl}${thumbnailVersion ? `${videoMetadata.thumbnailUrl.includes("?") ? "&" : "?"}v=${thumbnailVersion}` : ""}`
     : "";
 
   const posterUrl = mediaItemId
@@ -1225,6 +1229,12 @@ function VideoPage() {
                   ...(isAdmin && !plainVideo
                     ? [
                         {
+                          key: "find",
+                          label: "Find details",
+                          icon: ScanSearch,
+                          onSelect: () => setFindingDetails(true),
+                        },
+                        {
                           key: "metadata",
                           label: "Edit metadata",
                           icon: Pencil,
@@ -1514,6 +1524,20 @@ function VideoPage() {
           mediaItemId={mediaItemId}
           onClose={() => setVideoDialog(null)}
           onSaved={() => setThumbnailVersion(Date.now())}
+        />
+      )}
+
+      {findingDetails && (
+        <FindDetailsDialog
+          mediaItemId={mediaItemId}
+          title={videoMetadata?.title}
+          year={videoMetadata?.year}
+          onClose={() => setFindingDetails(false)}
+          onApplied={(updated) => {
+            setFindingDetails(false);
+            setVideoMetadata((current) => ({ ...current, ...updated }));
+            setThumbnailVersion(Date.now());
+          }}
         />
       )}
 

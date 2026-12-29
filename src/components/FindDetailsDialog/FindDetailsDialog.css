@@ -1,0 +1,148 @@
+/* Each change is a card: what is there now beside what would replace it. */
+.find-row,
+.find-picture {
+  padding: 14px 16px;
+  background: #151412;
+  border: 1px solid #302e29;
+  border-radius: 10px;
+}
+
+.find-check,
+.find-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  color: #f0eee8;
+  font-size: 0.85rem;
+}
+
+.find-check {
+  cursor: pointer;
+}
+
+.find-check input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #c4a66a;
+}
+
+.find-list-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.find-segments {
+  display: flex;
+  padding: 2px;
+  border: 1px solid #35332e;
+  border-radius: 8px;
+}
+
+.find-segments label {
+  position: relative;
+  cursor: pointer;
+}
+
+.find-segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.find-segments span {
+  display: block;
+  padding: 6px 13px;
+  color: #a5a197;
+  font-size: 0.78rem;
+  border-radius: 6px;
+}
+
+.find-segments input:checked + span {
+  color: #dec58e;
+  background: #252117;
+}
+
+.find-segments input:focus-visible + span {
+  outline: 2px solid #c4a66a;
+}
+
+.find-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.find-sides p {
+  max-height: 120px;
+  margin: 0;
+  overflow-y: auto;
+  color: #a5a197;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.find-sides p.is-new {
+  color: #f0eee8;
+}
+
+.find-sides p.is-empty {
+  color: #77736a;
+}
+
+.find-sides small,
+.find-sides figcaption {
+  display: block;
+  margin-bottom: 4px;
+  color: #77736a;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.find-sides figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.find-sides figcaption {
+  margin: 6px 0 0;
+}
+
+.find-sides img,
+.find-empty {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid #302e29;
+  border-radius: 8px;
+}
+
+/* A poster standing in as the main picture is shown whole. */
+.find-sides.is-thumbnail img {
+  object-fit: contain;
+  background: #0b0b0b;
+}
+
+.find-sides.is-poster img,
+.find-sides.is-poster .find-empty {
+  aspect-ratio: 2 / 3;
+  max-width: 150px;
+}
+
+.find-empty {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  color: #77736a;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 600px) {
+  .find-sides:not(.is-poster) {
+    grid-template-columns: 1fr;
+  }
+}

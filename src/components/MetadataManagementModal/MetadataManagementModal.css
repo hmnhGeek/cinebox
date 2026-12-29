@@ -1594,3 +1594,22 @@
 .metadata-field input[type="date"]::-webkit-date-and-time-value {
   text-align: left;
 }
+
+.metadata-extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px 18px;
+  margin: 0;
+}
+
+.metadata-extra dt {
+  color: var(--mm-muted);
+  font-size: 11px;
+}
+
+.metadata-extra dd {
+  margin: 4px 0 0;
+  color: var(--mm-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
