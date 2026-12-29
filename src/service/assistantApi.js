@@ -79,8 +79,8 @@ async function postChat(body, signal, path = "/chat") {
 
 // The user picked a TMDB match for a pending movie import. The server
 // then moves the file (this can take a while for large files).
-export function confirmAssistantImport(token, tmdbId, { signal } = {}) {
-  return postChat({ token, tmdbId }, signal, "/import/confirm");
+export function confirmAssistantImport(token, id, { signal } = {}) {
+  return postChat({ token, id }, signal, "/import/confirm");
 }
 
 export function sendAssistantMessage(message, history = [], { signal } = {}) {

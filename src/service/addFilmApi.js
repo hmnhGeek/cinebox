@@ -36,6 +36,6 @@ export function searchFilm({ path, collectionId, title, year }) {
 }
 
 /** Moves the file into the collection and writes its details. Can take a while. */
-export function addFilm(token, tmdbId) {
-  return post("/confirm", { token, tmdbId });
+export function addFilm(token, id) {
+  return post("/confirm", { token, id });
 }
