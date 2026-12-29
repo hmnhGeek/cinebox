@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { getContinueWatching } from "../../service/playbackApi";
 import "./ContinueWatching.css";
 
@@ -49,6 +50,7 @@ function ContinueWatchingCard({ video, onClick }) {
 
   const imageUrl = resolveImageUrl(video.thumbnailUrl || video.posterUrl);
   const remainingTime = formatRemainingTime(video.remainingSeconds);
+  const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <button
@@ -58,15 +60,13 @@ function ContinueWatchingCard({ video, onClick }) {
       aria-label={`Continue watching ${video.title || "video"}`}
     >
       <div className="continue-watching-card__image-wrapper">
-        {imageUrl ? (
+        {imageUrl && !imageFailed ? (
           <img
             className="continue-watching-card__image"
             src={imageUrl}
             alt=""
             loading="lazy"
-            onError={(event) => {
-              event.currentTarget.style.display = "none";
-            }}
+            onError={() => setImageFailed(true)}
           />
         ) : (
           <div className="continue-watching-card__image-placeholder">
@@ -80,6 +80,28 @@ function ContinueWatchingCard({ video, onClick }) {
           </svg>
         </div>
 
+        <div className="continue-watching-card__shade" aria-hidden="true" />
+
+        <div className="continue-watching-card__details">
+          <div
+            className="continue-watching-card__title"
+            title={video.title || "Untitled"}
+          >
+            {video.title || "Untitled"}
+          </div>
+
+          <div className="continue-watching-card__meta">
+            <span>{Math.round(progress)}% watched</span>
+
+            {remainingTime && (
+              <>
+                <span className="continue-watching-card__separator">·</span>
+                <span>{remainingTime}</span>
+              </>
+            )}
+          </div>
+        </div>
+
         <div
           className="continue-watching-card__progress-track"
           aria-label={`${Math.round(progress)} percent watched`}
@@ -91,25 +113,6 @@ function ContinueWatchingCard({ video, onClick }) {
         </div>
       </div>
 
-      <div className="continue-watching-card__details">
-        <div
-          className="continue-watching-card__title"
-          title={video.title || "Untitled"}
-        >
-          {video.title || "Untitled"}
-        </div>
-
-        <div className="continue-watching-card__meta">
-          <span>{Math.round(progress)}% watched</span>
-
-          {remainingTime && (
-            <>
-              <span className="continue-watching-card__separator">·</span>
-              <span>{remainingTime}</span>
-            </>
-          )}
-        </div>
-      </div>
     </button>
   );
 }
@@ -135,7 +138,6 @@ export default function ContinueWatching() {
   const [totalElements, setTotalElements] = useState(null);
   const [loadError, setLoadError] = useState(false);
 
-  const scrollContainerRef = useRef(null);
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const nextPageRef = useRef(0);
@@ -224,44 +226,16 @@ export default function ContinueWatching() {
     };
   }, [loadPage]);
 
-  const handleScroll = useCallback(() => {
-    const container = scrollContainerRef.current;
-
-    if (!container || loadingRef.current || !hasMoreRef.current) {
-      return;
-    }
-
-    const distanceFromRight =
-      container.scrollWidth - container.clientWidth - container.scrollLeft;
-
-    if (distanceFromRight <= LOAD_MORE_THRESHOLD) {
-      loadPage(nextPageRef.current);
-    }
-  }, [loadPage]);
-
-  /*
-   * If the first page does not fill the available horizontal space,
-   * fetch additional pages so the user has something to scroll through.
-   * This stops automatically once the row has enough content or
-   * the backend reports that there are no more pages.
-   */
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-
-    if (
-      !container ||
-      loading ||
-      loadingMore ||
-      loadError ||
-      !hasMoreRef.current
-    ) {
-      return;
-    }
-
-    if (container.scrollWidth <= container.clientWidth + 1) {
-      loadPage(nextPageRef.current);
-    }
-  }, [videos, loading, loadingMore, loadError, loadPage]);
+  // Asks for the next page as the end of the row comes near, or while the row is not full.
+  const loadWhenNearEnd = useCallback(
+    (row) => {
+      if (loadError) return;
+      if (row.scrollWidth - row.clientWidth - row.scrollLeft <= LOAD_MORE_THRESHOLD) {
+        loadPage(nextPageRef.current);
+      }
+    },
+    [loadError, loadPage],
+  );
 
   const handleVideoClick = (video) => {
     if (!video?.mediaItemId || !video?.collectionId) {
@@ -286,50 +260,45 @@ export default function ContinueWatching() {
   const displayedCount = totalElements !== null ? totalElements : videos.length;
 
   return (
-    <section
-      className="continue-watching-section"
-      aria-label="Continue watching"
-    >
-      <div className="continue-watching-heading">
-        <div>
-          <span className="continue-watching-eyebrow">
-            PICK UP WHERE YOU LEFT OFF
-          </span>
-        </div>
+    <section className="continue-watching-section" aria-label="Continue watching">
+      <div className="collections-section-heading">
+        <h2>Continue watching</h2>
 
-        <span className="continue-watching-count">
+        <span className="collections-count">
           {displayedCount} {displayedCount === 1 ? "title" : "titles"}
         </span>
       </div>
 
-      <div
-        ref={scrollContainerRef}
-        className="continue-watching-list"
-        onScroll={handleScroll}
-        role="region"
-        aria-label="Continue watching videos. Scroll horizontally to see more."
-        tabIndex={0}
+      <ScrollRail
+        label="continue watching"
+        className="continue-watching-row"
+        onMeasure={loadWhenNearEnd}
+        glide
       >
         {videos.map((video) => (
-          <ContinueWatchingCard
-            key={video.mediaItemId}
-            video={video}
-            onClick={() => handleVideoClick(video)}
-          />
+          <li key={video.mediaItemId}>
+            <ContinueWatchingCard video={video} onClick={() => handleVideoClick(video)} />
+          </li>
         ))}
 
-        {loadingMore && <ContinueWatchingLoader />}
+        {loadingMore && (
+          <li>
+            <ContinueWatchingLoader />
+          </li>
+        )}
 
         {loadError && hasMoreRef.current && (
-          <button
-            type="button"
-            className="continue-watching-retry"
-            onClick={() => loadPage(nextPageRef.current)}
-          >
-            Retry loading
-          </button>
+          <li>
+            <button
+              type="button"
+              className="continue-watching-retry"
+              onClick={() => loadPage(nextPageRef.current)}
+            >
+              Retry loading
+            </button>
+          </li>
         )}
-      </div>
+      </ScrollRail>
     </section>
   );
 }

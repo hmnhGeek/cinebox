@@ -1,116 +1,60 @@
 .continue-watching-section {
   width: 100%;
   min-width: 0;
-  margin-bottom: 42px;
+  margin-bottom: 46px;
 }
 
-.continue-watching-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+/* The same row as the collection shelves below it. */
+.continue-watching-row {
+  --rail-item: clamp(240px, 22vw, 300px);
+  --rail-gap: 17px;
 }
 
-.continue-watching-eyebrow {
-  display: block;
-  margin-bottom: 7px;
-  color: #a5a197;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 1.7px;
-  line-height: 1.4;
+.continue-watching-row .scrollrail-track {
+  margin: -10px -4px -14px;
 }
 
-.continue-watching-heading h2 {
-  margin: 0;
-  color: #f0eee8;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.45px;
-  line-height: 1.25;
-}
-
-.continue-watching-count {
-  flex-shrink: 0;
-  padding-bottom: 3px;
-  color: #77736a;
-  font-size: 12px;
-  font-weight: 500;
+.continue-watching-row .scrollrail-arrow {
+  z-index: 30;
 }
 
 /* =========================================
-   Horizontal Continue Watching Row
-========================================= */
-
-.continue-watching-list {
-  display: flex;
-  align-items: stretch;
-  gap: 20px;
-
-  width: 100%;
-  min-width: 0;
-  padding: 2px 2px 12px;
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  scroll-behavior: smooth;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-
-  /* Hide scrollbar while preserving horizontal scrolling */
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.continue-watching-list::-webkit-scrollbar {
-  display: none;
-}
-
-.continue-watching-list:focus-visible {
-  outline: 1px solid #c4a66a;
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-
-/* =========================================
-   Video Card
+   Video Card: the collection card's frame, with its caption over the art
 ========================================= */
 
 .continue-watching-card {
   display: block;
-  flex: 0 0 280px;
-  width: 280px;
+  width: 100%;
   min-width: 0;
   padding: 0;
   overflow: hidden;
 
-  border: 1px solid #35332e;
-  border-radius: 9px;
-  background: #1c1b19;
+  border: 1px solid #302e29;
+  border-radius: 14px;
+  background: #141413;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 
-  scroll-snap-align: start;
-
   transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
 }
 
 .continue-watching-card:hover {
-  border-color: #766747;
-  background: #23221f;
-  transform: translateY(-2px);
+  border-color: rgba(196, 166, 106, 0.38);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.5),
+    0 0 36px rgba(196, 166, 106, 0.08);
+  transform: translateY(-3px);
 }
 
 .continue-watching-card:focus-visible {
   outline: 2px solid #c4a66a;
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .continue-watching-card__image-wrapper {
@@ -197,30 +141,53 @@
   transition: width 200ms ease;
 }
 
-/* Card details */
+/* Caption over the art */
+
+.continue-watching-card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 20, 19, 0.96) 0%,
+    rgba(20, 20, 19, 0.75) 30%,
+    rgba(20, 20, 19, 0) 66%
+  );
+  pointer-events: none;
+}
 
 .continue-watching-card__details {
-  padding: 12px 13px 13px;
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  left: 0;
+  padding: 0 16px 12px;
 }
 
 .continue-watching-card__title {
   overflow: hidden;
   color: #f0eee8;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
   white-space: nowrap;
+}
+
+.continue-watching-card:hover .continue-watching-card__title {
+  color: #dec58e;
 }
 
 .continue-watching-card__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  margin-top: 5px;
-  color: #a5a197;
-  font-size: 11px;
+  gap: 3px 7px;
+  margin-top: 3px;
+  color: #b3ada1;
+  font-size: 12px;
   line-height: 1.4;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
 }
 
 .continue-watching-card__separator {
@@ -233,10 +200,9 @@
 
 .continue-watching-loader {
   display: flex;
-  flex: 0 0 55px;
   align-items: center;
   justify-content: center;
-  min-height: 100%;
+  height: 100%;
 }
 
 .continue-watching-loader__spinner {
@@ -259,9 +225,6 @@
 /* Retry feedback */
 
 .continue-watching-retry {
-  flex: 0 0 auto;
-  align-self: center;
-
   padding: 9px 14px;
 
   border: 1px solid #514a3c;
@@ -292,47 +255,14 @@
    Responsive
 ========================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 700px) {
   .continue-watching-section {
     margin-bottom: 32px;
   }
 
-  .continue-watching-list {
-    gap: 14px;
-  }
-
-  .continue-watching-card {
-    flex-basis: 250px;
-    width: 250px;
-  }
-}
-
-@media (max-width: 480px) {
-  .continue-watching-heading h2 {
-    font-size: 20px;
-  }
-
-  .continue-watching-list {
-    gap: 11px;
-  }
-
-  .continue-watching-card {
-    flex-basis: 235px;
-    width: 235px;
-  }
-
-  .continue-watching-card__details {
-    padding: 10px;
-  }
-
-  .continue-watching-card__title {
-    font-size: 12px;
-  }
-
-  .continue-watching-card__meta {
-    flex-wrap: wrap;
-    gap: 4px;
-    font-size: 10px;
+  .continue-watching-row {
+    --rail-item: 76vw;
+    --rail-gap: 13px;
   }
 }
 

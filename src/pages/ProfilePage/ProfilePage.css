@@ -299,6 +299,15 @@
   font-size: 1.15rem;
 }
 
+/* Continue watching is headed like the sections around it here. */
+.profile-continue .collections-section-heading h2 {
+  font-size: 1.15rem;
+}
+
+.profile-continue .collections-count {
+  color: #8f8a7e;
+}
+
 .profile-section-heading a,
 .profile-note a {
   color: #c4a66a;

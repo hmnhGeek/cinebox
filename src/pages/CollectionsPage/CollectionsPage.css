@@ -173,7 +173,45 @@
   z-index: 30;
 }
 
-.collections-view-all,
+.collections-section-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* A quiet text link; the negative margin keeps a tall tap area without a taller heading. */
+.collections-section-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin: -10px 0;
+  color: #c4a66a;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+
+.collections-section-all svg {
+  transition: transform 220ms ease;
+}
+
+.collections-section-all:hover {
+  color: #e2cca4;
+}
+
+.collections-section-all:hover svg {
+  transform: translateX(3px);
+}
+
+.collections-section-all:focus-visible {
+  outline: 2px solid #c4a66a;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .collections-back {
   display: inline-flex;
   align-items: center;
@@ -184,29 +222,15 @@
   text-decoration: none;
 }
 
-.collections-view-all {
-  flex-shrink: 0;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid #35332e;
-  border-radius: 7px;
-  color: #f0eee8;
-  transition:
-    border-color 220ms ease,
-    color 220ms ease;
-}
-
 .collections-back {
   margin-bottom: 22px;
 }
 
-.collections-view-all:hover,
 .collections-back:hover {
   border-color: #c4a66a;
   color: #dec58e;
 }
 
-.collections-view-all:focus-visible,
 .collections-back:focus-visible {
   outline: 2px solid #c4a66a;
   outline-offset: 2px;
@@ -243,20 +267,11 @@
     grid-column: 1 / -1;
     margin-top: 8px;
   }
-
-  .collections-view-all {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    padding: 0 13px;
-  }
-
-  .collections-view-all-more {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .collections-view-all {
+  .collections-section-all,
+  .collections-section-all svg {
     transition: none;
   }
 }
