@@ -21,6 +21,8 @@ function CineDialog({
   submitDisabled = false,
   // False once there is nothing left to cancel.
   cancellable = true,
+  // Room for two things side by side.
+  wide = false,
   extra,
   onSubmit,
   onClose,
@@ -97,7 +99,7 @@ function CineDialog({
     >
       <form
         ref={formRef}
-        className="cinedialog"
+        className={wide ? "cinedialog cinedialog-wide" : "cinedialog"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

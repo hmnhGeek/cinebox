@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+- "Find details" in a film's More actions, with a preview of current and new values.
+
 - Added providers have a Remove button, with a choice to delete their settings and data too.
 
 ### Added

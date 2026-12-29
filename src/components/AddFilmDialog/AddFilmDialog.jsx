@@ -5,29 +5,10 @@ import FolderBrowser from "../FolderBrowser/FolderBrowser";
 import cineToast from "../CineToast/CineToast";
 import Picker from "../Picker/Picker";
 import { addFilm, matchPictureUrl, searchFilm } from "../../service/addFilmApi";
-import { getProviders } from "../../service/providerApi";
+import { useProviderSearch } from "../ProviderSearch/providerSearch";
 import { getAllCollections } from "../../service/collectionApi";
 import { collectionType } from "../../service/collectionTypes";
 import "./AddFilmDialog.css";
-
-// The optional search fields a provider may declare, beyond title and year.
-const FILTERS = [
-  { key: "id", label: "ID or page address" },
-  { key: "code", label: "Catalogue number" },
-  { key: "actors", label: "Actors", hint: "Separate with commas" },
-  { key: "director", label: "Director" },
-  { key: "studio", label: "Studio" },
-  { key: "genres", label: "Genres", hint: "Separate with commas" },
-  { key: "tags", label: "Tags", hint: "Separate with commas" },
-  { key: "country", label: "Country" },
-  { key: "language", label: "Language" },
-];
-
-const TMDB = { id: "tmdb", name: "TMDB", searchFields: ["title", "year", "id"] };
-
-/* TMDB is always offered, so that a missing key is explained; others once they work. */
-const offered = (provider) =>
-  provider.builtIn || provider.status === "READY" || provider.status === "ERROR";
 
 /** Adds a video file to a movie collection with its details from a metadata provider. */
 function AddFilmDialog({ onClose, onAdded }) {
@@ -36,9 +17,8 @@ function AddFilmDialog({ onClose, onAdded }) {
   const [chosen, setChosen] = useState("");
   const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState({ path: "", title: "", year: "" });
-  const [providers, setProviders] = useState([TMDB]);
-  const [providerId, setProviderId] = useState(TMDB.id);
-  const [filters, setFilters] = useState({});
+  const { providers, provider, setProviderId, filters, setFilters, searches, extraFields, asked } =
+    useProviderSearch();
   const [showFilters, setShowFilters] = useState(false);
   // The matches the provider offered; null while the file is still being chosen.
   const [plan, setPlan] = useState(null);
@@ -68,28 +48,6 @@ function AddFilmDialog({ onClose, onAdded }) {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    // Without the list, TMDB still works.
-    getProviders()
-      .then(({ providers: all }) => {
-        if (cancelled) return;
-        const usable = all.filter(offered);
-        setProviders(usable);
-        setProviderId((usable.find((item) => item.status === "READY") ?? usable[0]).id);
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const provider = providers.find((item) => item.id === providerId) ?? TMDB;
-  const searches = (field) => provider.searchFields.includes(field);
-  const extraFields = FILTERS.filter((filter) => searches(filter.key));
-
   const close = () => {
     if (!busy.current) onClose();
   };
@@ -98,17 +56,13 @@ function AddFilmDialog({ onClose, onAdded }) {
     busy.current = true;
     try {
       if (!plan) {
-        // Only what this provider asks for, whatever was typed for another.
-        const asked = Object.fromEntries(
-          extraFields.map(({ key }) => [key, filters[key]?.trim() || null]),
-        );
         const found = await searchFilm({
           path: form.path,
           title: searches("title") ? form.title : "",
           year: searches("year") ? form.year : "",
           collectionId: chosen,
           providerId: provider.id,
-          filters: asked,
+          filters: asked(),
         });
         setPlan(found);
         setPicked(found.candidates[0].id);
