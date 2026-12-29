@@ -1,134 +1,46 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Check, ChevronDown, FilePlus2, FolderOpen, Library } from "lucide-react";
+import { ChevronDown, DatabaseZap, FilePlus2, FolderOpen, Library } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
 import FolderBrowser from "../FolderBrowser/FolderBrowser";
 import cineToast from "../CineToast/CineToast";
-import { addFilm, searchFilm } from "../../service/addFilmApi";
+import Picker from "../Picker/Picker";
+import { addFilm, matchPictureUrl, searchFilm } from "../../service/addFilmApi";
+import { getProviders } from "../../service/providerApi";
 import { getAllCollections } from "../../service/collectionApi";
 import { collectionType } from "../../service/collectionTypes";
 import "./AddFilmDialog.css";
 
-// Room for the list before it opens upwards instead.
-const LIST_HEIGHT = 214;
+// The optional search fields a provider may declare, beyond title and year.
+const FILTERS = [
+  { key: "id", label: "ID or page address" },
+  { key: "code", label: "Catalogue number" },
+  { key: "actors", label: "Actors", hint: "Separate with commas" },
+  { key: "director", label: "Director" },
+  { key: "studio", label: "Studio" },
+  { key: "genres", label: "Genres", hint: "Separate with commas" },
+  { key: "tags", label: "Tags", hint: "Separate with commas" },
+  { key: "country", label: "Country" },
+  { key: "language", label: "Language" },
+];
 
-/** Where the list floats: under the field, or over it near the foot of the window. */
-function placeBy(field) {
-  const { left, width, top, bottom } = field.getBoundingClientRect();
-  const below = window.innerHeight - bottom;
-  return below < LIST_HEIGHT && top > below
-    ? { left, width, bottom: window.innerHeight - top + 6 }
-    : { left, width, top: bottom + 6 };
-}
+const TMDB = { id: "tmdb", name: "TMDB", searchFields: ["title", "year", "id"] };
 
-/** The collection to add to. The list floats above the dialog, which keeps its size. */
-function CollectionPicker({ collections, chosen, onChoose }) {
-  // Where the open list sits; null while it is closed.
-  const [place, setPlace] = useState(null);
-  const open = place !== null;
-  const triggerRef = useRef(null);
-  const listRef = useRef(null);
+/* TMDB is always offered, so that a missing key is explained; others once they work. */
+const offered = (provider) =>
+  provider.builtIn || provider.status === "READY" || provider.status === "ERROR";
 
-  useEffect(() => {
-    if (!open) return undefined;
-
-    listRef.current.querySelector('[aria-checked="true"]')?.focus();
-
-    const outside = (target) =>
-      !listRef.current.contains(target) && !triggerRef.current.contains(target);
-    const onPointerDown = (event) => {
-      if (outside(event.target)) setPlace(null);
-    };
-    // The list does not follow its field, so scrolling or resizing closes it.
-    const onMove = (event) => {
-      if (!listRef.current.contains(event.target)) setPlace(null);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("scroll", onMove, true);
-    window.addEventListener("resize", onMove);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("scroll", onMove, true);
-      window.removeEventListener("resize", onMove);
-    };
-  }, [open]);
-
-  const close = () => {
-    setPlace(null);
-    triggerRef.current.focus();
-  };
-
-  const onKeyDown = (event) => {
-    if (!open || (event.key !== "Escape" && event.key !== "Tab")) return;
-    // Closes the list only, not the dialog. Tab goes back to the field, not off the page.
-    event.preventDefault();
-    event.stopPropagation();
-    close();
-  };
-
-  const title = collections?.find((item) => item.id === chosen)?.title;
-
-  return (
-    <div className="addfilm-field" onKeyDown={onKeyDown}>
-      <span className="addfilm-label" id="addfilm-collection">
-        Collection
-      </span>
-      <button
-        type="button"
-        ref={triggerRef}
-        className="addfilm-select"
-        aria-expanded={open}
-        aria-describedby="addfilm-collection"
-        disabled={!collections?.length}
-        onClick={() => setPlace(open ? null : placeBy(triggerRef.current))}
-      >
-        <Library size={17} strokeWidth={1.6} aria-hidden="true" />
-        <span>{title ?? (collections ? "No movie collections" : "Loading...")}</span>
-        <ChevronDown size={16} aria-hidden="true" />
-      </button>
-
-      {open &&
-        createPortal(
-          <ul
-            ref={listRef}
-            className="addfilm-options"
-            style={place}
-            role="radiogroup"
-            aria-labelledby="addfilm-collection"
-          >
-            {collections.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={chosen === item.id}
-                  className="addfilm-option"
-                  onClick={() => {
-                    onChoose(item.id);
-                    close();
-                  }}
-                >
-                  <span>{item.title}</span>
-                  <Check size={15} strokeWidth={2} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>,
-          document.body,
-        )}
-    </div>
-  );
-}
-
-/** Adds a video file to a movie collection with its details from TMDB, without the assistant. */
+/** Adds a video file to a movie collection with its details from a metadata provider. */
 function AddFilmDialog({ onClose, onAdded }) {
   // Movie collections only; null while they load.
   const [collections, setCollections] = useState(null);
   const [chosen, setChosen] = useState("");
   const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState({ path: "", title: "", year: "" });
-  // The matches TMDB offered; null while the file is still being chosen.
+  const [providers, setProviders] = useState([TMDB]);
+  const [providerId, setProviderId] = useState(TMDB.id);
+  const [filters, setFilters] = useState({});
+  const [showFilters, setShowFilters] = useState(false);
+  // The matches the provider offered; null while the file is still being chosen.
   const [plan, setPlan] = useState(null);
   const [picked, setPicked] = useState(null);
   const [browsing, setBrowsing] = useState(false);
@@ -156,6 +68,28 @@ function AddFilmDialog({ onClose, onAdded }) {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    // Without the list, TMDB still works.
+    getProviders()
+      .then(({ providers: all }) => {
+        if (cancelled) return;
+        const usable = all.filter(offered);
+        setProviders(usable);
+        setProviderId((usable.find((item) => item.status === "READY") ?? usable[0]).id);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const provider = providers.find((item) => item.id === providerId) ?? TMDB;
+  const searches = (field) => provider.searchFields.includes(field);
+  const extraFields = FILTERS.filter((filter) => searches(filter.key));
+
   const close = () => {
     if (!busy.current) onClose();
   };
@@ -164,7 +98,18 @@ function AddFilmDialog({ onClose, onAdded }) {
     busy.current = true;
     try {
       if (!plan) {
-        const found = await searchFilm({ ...form, collectionId: chosen });
+        // Only what this provider asks for, whatever was typed for another.
+        const asked = Object.fromEntries(
+          extraFields.map(({ key }) => [key, filters[key]?.trim() || null]),
+        );
+        const found = await searchFilm({
+          path: form.path,
+          title: searches("title") ? form.title : "",
+          year: searches("year") ? form.year : "",
+          collectionId: chosen,
+          providerId: provider.id,
+          filters: asked,
+        });
         setPlan(found);
         setPicked(found.candidates[0].id);
         return;
@@ -189,9 +134,9 @@ function AddFilmDialog({ onClose, onAdded }) {
         note={
           plan
             ? `Pick the right film. "${plan.fileName}" will be moved, not copied, into "${plan.collectionTitle}".`
-            : `Choose a video file that is not yet in a collection. Its details come from TMDB.`
+            : `Choose a video file that is not yet in a collection. Its details come from ${provider.name}.`
         }
-        submitLabel={plan ? "Add film" : "Search TMDB"}
+        submitLabel={plan ? "Add film" : `Search ${provider.name}`}
         busyLabel={plan ? "Moving the file..." : "Searching..."}
         submitDisabled={plan ? picked === null : !form.path.trim() || !chosen}
         extra={plan ? { label: "Back", onClick: async () => setPlan(null) } : undefined}
@@ -199,7 +144,7 @@ function AddFilmDialog({ onClose, onAdded }) {
         onClose={close}
       >
         {plan ? (
-          <div className="addfilm-matches" role="radiogroup" aria-label="Films found on TMDB">
+          <div className="addfilm-matches" role="radiogroup" aria-label={`Films found on ${provider.name}`}>
             {plan.candidates.map((candidate) => (
               <label key={candidate.id} className="addfilm-match">
                 <input
@@ -208,6 +153,15 @@ function AddFilmDialog({ onClose, onAdded }) {
                   checked={picked === candidate.id}
                   onChange={() => setPicked(candidate.id)}
                 />
+                {candidate.picture && (
+                  <img
+                    src={matchPictureUrl(plan.token, candidate.id)}
+                    alt=""
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                    }}
+                  />
+                )}
                 <span>
                   <strong>
                     {candidate.title}
@@ -237,31 +191,78 @@ function AddFilmDialog({ onClose, onAdded }) {
                 </button>
               </div>
             </div>
+            {providers.length > 1 && (
+              <Picker
+                label="Details from"
+                icon={DatabaseZap}
+                options={providers.map((item) => ({ id: item.id, title: item.name }))}
+                chosen={provider.id}
+                onChoose={setProviderId}
+              />
+            )}
             <div className="addfilm-row">
-              <div className="addfilm-field">
-                <label htmlFor="addfilm-title">Title (optional)</label>
-                <input
-                  id="addfilm-title"
-                  value={form.title}
-                  onChange={change("title")}
-                  placeholder="Taken from the file name"
-                  maxLength={200}
-                />
-              </div>
-              <div className="addfilm-field">
-                <label htmlFor="addfilm-year">Year</label>
-                <input
-                  id="addfilm-year"
-                  value={form.year}
-                  onChange={change("year")}
-                  inputMode="numeric"
-                  pattern="(19|20)[0-9]{2}"
-                  title="A year such as 1999"
-                  maxLength={4}
-                />
-              </div>
+              {searches("title") && (
+                <div className="addfilm-field">
+                  <label htmlFor="addfilm-title">Title (optional)</label>
+                  <input
+                    id="addfilm-title"
+                    value={form.title}
+                    onChange={change("title")}
+                    placeholder="Taken from the file name"
+                    maxLength={200}
+                  />
+                </div>
+              )}
+              {searches("year") && (
+                <div className="addfilm-field">
+                  <label htmlFor="addfilm-year">Year</label>
+                  <input
+                    id="addfilm-year"
+                    value={form.year}
+                    onChange={change("year")}
+                    inputMode="numeric"
+                    pattern="(19|20)[0-9]{2}"
+                    title="A year such as 1999"
+                    maxLength={4}
+                  />
+                </div>
+              )}
             </div>
-            <CollectionPicker collections={collections} chosen={chosen} onChoose={setChosen} />
+            {extraFields.length > 0 && (
+              <button
+                type="button"
+                className="addfilm-more"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                More filters
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+            )}
+            {showFilters && extraFields.length > 0 && (
+              <div className="addfilm-filters">
+                {extraFields.map(({ key, label, hint }) => (
+                  <div className="addfilm-field" key={key}>
+                    <label htmlFor={`addfilm-filter-${key}`}>{label}</label>
+                    <input
+                      id={`addfilm-filter-${key}`}
+                      value={filters[key] ?? ""}
+                      onChange={(event) => setFilters({ ...filters, [key]: event.target.value })}
+                      placeholder={hint}
+                      maxLength={500}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+            <Picker
+              label="Collection"
+              icon={Library}
+              options={collections}
+              chosen={chosen}
+              onChoose={setChosen}
+              emptyText="No movie collections"
+            />
             <p className="addfilm-hint">
               {loadError ||
                 (collections

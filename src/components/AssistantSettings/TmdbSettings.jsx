@@ -11,7 +11,7 @@ import "./AssistantSettings.css";
  * TMDB API key, used to add a film: with "Add film" or by asking Knox.
  * The key is write-only: the server only reports a masked hint.
  */
-function TmdbSettings() {
+function TmdbSettings({ onChange }) {
   const [config, setConfig] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -47,13 +47,14 @@ function TmdbSettings() {
         setConfig(await saveTmdbKey(trimmed));
         setApiKey("");
         cineToast.success("TMDB key saved.");
+        onChange?.();
       } catch (error) {
         setKeyError(error?.message || "Couldn't save the key.");
       } finally {
         setIsSaving(false);
       }
     },
-    [apiKey, isSaving],
+    [apiKey, isSaving, onChange],
   );
 
   const handleRemove = useCallback(async () => {
@@ -64,12 +65,13 @@ function TmdbSettings() {
     try {
       setConfig(await clearTmdbKey());
       cineToast.success("TMDB key removed.");
+      onChange?.();
     } catch (error) {
       cineToast.error(error?.message || "Couldn't remove the key.");
     } finally {
       setIsSaving(false);
     }
-  }, [isSaving]);
+  }, [isSaving, onChange]);
 
   if (loadError) {
     return <p className="assistant-settings-note is-error">{loadError}</p>;

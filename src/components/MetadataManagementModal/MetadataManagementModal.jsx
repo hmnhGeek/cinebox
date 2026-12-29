@@ -78,6 +78,8 @@ const toForm = (metadata = {}) => ({
   genres: listToText(metadata.genres),
   studios: listToText(metadata.studios),
   tags: listToText(metadata.tags),
+  // Shown, not edited.
+  extra: metadata.extra ?? [],
 });
 
 const splitNames = (value) =>
@@ -951,6 +953,27 @@ function MetadataManagementModal({
                 hint="Examples: Combat, Cinematic, etc."
               />
             </div>
+
+            {form.extra?.length > 0 && (
+              <>
+                <div className="metadata-section-heading">
+                  <span>+</span>
+                  <div>
+                    <h3>More details</h3>
+                    <p>From the NFO file; change them there</p>
+                  </div>
+                </div>
+
+                <dl className="metadata-extra">
+                  {form.extra.map((detail, index) => (
+                    <div key={index}>
+                      <dt>{detail.label}</dt>
+                      <dd>{detail.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
 
             <footer className="metadata-modal__footer">
               <span>

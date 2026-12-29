@@ -18,8 +18,8 @@ import { useSyncAll } from "../../context/SyncAllContext";
 import {
   ASSISTANT_CONFIG_CHANGED_EVENT,
   getAssistantStatus,
-  getTmdbConfig,
 } from "../../service/assistantApi";
+import { getProviders } from "../../service/providerApi";
 import { createCollection } from "../../service/collectionApi";
 import { getDashboard, mediaImageUrl } from "../../service/dashboardApi";
 import { getContinueWatching } from "../../service/playbackApi";
@@ -259,23 +259,26 @@ function ContinueHero({ video, state }) {
 }
 
 function useAssistantSetup() {
-  const [setup, setSetup] = useState({ knox: null, tmdb: null });
+  const [setup, setSetup] = useState({ knox: null, provider: null });
 
   useEffect(() => {
     let cancelled = false;
 
     const load = async () => {
-      const [knox, tmdb] = await Promise.allSettled([
+      const [knox, providers] = await Promise.allSettled([
         getAssistantStatus(),
-        getTmdbConfig(),
+        getProviders(),
       ]);
 
       if (cancelled) return;
 
       setSetup({
         knox: knox.status === "fulfilled" ? knox.value : null,
-        tmdb:
-          tmdb.status === "fulfilled" ? Boolean(tmdb.value?.keyConfigured) : null,
+        // Any working provider will do; TMDB is only one of them.
+        provider:
+          providers.status === "fulfilled"
+            ? providers.value.providers.some((item) => item.status === "READY")
+            : null,
       });
     };
 
@@ -448,10 +451,10 @@ function NeedsAttention({ data, previews, setup, backupDue }) {
     );
   }
 
-  if (setup.tmdb === false) {
+  if (setup.provider === false) {
     rows.push(
-      <li className="dashboard-row" key="tmdb">
-        <span>No TMDB key for movie imports</span>
+      <li className="dashboard-row" key="provider">
+        <span>No metadata provider set up for adding films</span>
         <Link className="dashboard-link" to="/settings">
           Set up
         </Link>

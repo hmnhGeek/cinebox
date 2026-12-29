@@ -25,13 +25,20 @@ async function post(path, body) {
   return data;
 }
 
-/** TMDB matches for a video file; nothing on disk changes. */
-export function searchFilm({ path, collectionId, title, year }) {
+/** A match's picture, which CineBox fetches from the provider. */
+export function matchPictureUrl(token, id) {
+  return `${API_BASE_URL}/api/v1/movies/add/picture?${new URLSearchParams({ token, id })}`;
+}
+
+/** A provider's matches for a video file; nothing on disk changes. */
+export function searchFilm({ path, collectionId, title, year, providerId, filters }) {
   return post("/search", {
     path,
     collectionId,
     title: title.trim() || null,
     year: year ? Number(year) : null,
+    providerId,
+    filters,
   });
 }
 
