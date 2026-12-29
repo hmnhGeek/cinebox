@@ -8,8 +8,9 @@ const GLIDE_MS = 900;
  * A sideways row. Swipe, scroll, or use the arrows. The children are list items.
  * The caller's class sets --rail-item (item width), --rail-gap and --rail-arrow-top.
  * With `glide`, the arrows move the row with a longer, eased motion.
+ * `onMeasure` is given the row when it is scrolled, resized or its items change.
  */
-function ScrollRail({ label, className = "", glide = false, children }) {
+function ScrollRail({ label, className = "", glide = false, onMeasure, children }) {
   const track = useRef(null);
   const frame = useRef(0);
   const [edges, setEdges] = useState({ start: true, end: true });
@@ -25,7 +26,8 @@ function ScrollRail({ label, className = "", glide = false, children }) {
     setEdges((held) =>
       held.start === start && held.end === end ? held : { start, end },
     );
-  }, []);
+    onMeasure?.(element);
+  }, [onMeasure]);
 
   useEffect(() => {
     const observer = new ResizeObserver(measure);

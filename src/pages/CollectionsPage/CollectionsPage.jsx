@@ -1,7 +1,7 @@
 import { Children, useCallback, useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { Link } from "react-router-dom";
-import { ArrowLeft, LayoutGrid, RefreshCw } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, RefreshCw, ChevronRight } from "lucide-react";
 import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import {
   getAllCollections,
@@ -91,10 +91,39 @@ const CollectionShelf = ({ all, label, children }) =>
     </ScrollRail>
   );
 
-// `all` is the "View all collections" page: the same cards and controls, all at once.
+// The sections a "View all" page can show on its own.
+const SECTION_TITLES = {
+  movies: "Movie collections",
+  photos: "Photo collections",
+  videos: "Video collections",
+};
+
+/** Beside a section's heading: the way to see all of it, or on that page its count. */
+const SectionSummary = ({ all, section, count }) =>
+  all ? (
+    <span className="collections-count">
+      {count} {count === 1 ? "collection" : "collections"}
+    </span>
+  ) : (
+    <Link
+      className="collections-section-all"
+      to={`/collections?show=${section}`}
+      aria-label={`View all ${SECTION_TITLES[section].toLowerCase()}`}
+    >
+      View all
+      <ChevronRight size={14} aria-hidden="true" />
+    </Link>
+  );
+
+// `all` is a "View all" page: the same cards and controls, all at once. `?show=` keeps
+// it to one section.
 const CollectionsPage = ({ all = false }) => {
   const { isAdmin } = useAuth();
   const { jobs, checkSyncInProgress, startSynchronization } = useSync();
+  const [params] = useSearchParams();
+  const asked = all ? params.get("show") : null;
+  const only = Object.hasOwn(SECTION_TITLES, asked ?? "") ? asked : null;
+  const showing = (section) => !only || only === section;
 
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -413,20 +442,12 @@ const CollectionsPage = ({ all = false }) => {
           <div className="collections-heading-copy">
             <span className="collections-eyebrow">YOUR LIBRARY</span>
             {all ? (
-              <h1>All collections</h1>
+              <h1>{only ? SECTION_TITLES[only] : "All collections"}</h1>
             ) : (
               <p>All your content, organized your way.</p>
             )}
           </div>
 
-          {!all && collections.length + visiblePhotos.length > 0 && (
-            <Link className="collections-view-all" to="/collections">
-              <LayoutGrid size={15} aria-hidden="true" />
-              <span>
-                View all<span className="collections-view-all-more"> collections</span>
-              </span>
-            </Link>
-          )}
         </header>
 
         {!all && <ContinueWatching />}
@@ -480,7 +501,7 @@ const CollectionsPage = ({ all = false }) => {
           </section>
         )}
 
-        {!loading && !error && filmCollections.length > 0 && (
+        {!loading && !error && showing("movies") && filmCollections.length > 0 && (
           <section
             className="collections-section"
             aria-label="Your collections"
@@ -494,10 +515,7 @@ const CollectionsPage = ({ all = false }) => {
                   : "All collections"}
               </h2>
 
-              <span className="collections-count">
-                {filmCollections.length}{" "}
-                {filmCollections.length === 1 ? "collection" : "collections"}
-              </span>
+              <SectionSummary all={all} section="movies" count={filmCollections.length} />
             </div>
 
             <CollectionShelf all={all} label="movie collections">
@@ -506,7 +524,7 @@ const CollectionsPage = ({ all = false }) => {
           </section>
         )}
 
-        {photosOnHome && photosLoaded && photosFailed && (
+        {showing("photos") && photosOnHome && photosLoaded && photosFailed && (
           <section
             className="collections-section collections-photos-section"
             aria-label="Your photo collections"
@@ -531,7 +549,7 @@ const CollectionsPage = ({ all = false }) => {
           </section>
         )}
 
-        {visiblePhotos.length > 0 && (
+        {showing("photos") && visiblePhotos.length > 0 && (
           <section
             className="collections-section collections-photos-section"
             aria-label="Your photo collections"
@@ -539,10 +557,7 @@ const CollectionsPage = ({ all = false }) => {
             <div className="collections-section-heading">
               <h2>Photos</h2>
 
-              <span className="collections-count">
-                {visiblePhotos.length}{" "}
-                {visiblePhotos.length === 1 ? "collection" : "collections"}
-              </span>
+              <SectionSummary all={all} section="photos" count={visiblePhotos.length} />
             </div>
 
             <CollectionShelf all={all} label="photo collections">
@@ -566,7 +581,7 @@ const CollectionsPage = ({ all = false }) => {
           </section>
         )}
 
-        {!loading && !error && videoCollections.length > 0 && (
+        {!loading && !error && showing("videos") && videoCollections.length > 0 && (
           <section
             className="collections-section collections-photos-section"
             aria-label="Your video collections"
@@ -574,10 +589,7 @@ const CollectionsPage = ({ all = false }) => {
             <div className="collections-section-heading">
               <h2>Videos</h2>
 
-              <span className="collections-count">
-                {videoCollections.length}{" "}
-                {videoCollections.length === 1 ? "collection" : "collections"}
-              </span>
+              <SectionSummary all={all} section="videos" count={videoCollections.length} />
             </div>
 
             <CollectionShelf all={all} label="video collections">
