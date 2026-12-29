@@ -36,5 +36,10 @@ export const getBookmarks = (id, signal) =>
   request(`${video(id)}/bookmarks`, "GET", null, signal);
 export const addBookmark = (id, positionSeconds) =>
   request(`${video(id)}/bookmarks`, "POST", { positionSeconds });
+export async function getBookmarkFrame(id, signal) {
+  const response = await fetch(`${API_BASE_URL}/api/v1${bookmark(id)}/frame`, { signal });
+  if (!response.ok) throw new Error("No picture for this moment.");
+  return response.blob();
+}
 export const renameBookmark = (id, note) => request(bookmark(id), "PUT", { note });
 export const deleteBookmark = (id) => request(bookmark(id), "DELETE");

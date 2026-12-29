@@ -19,6 +19,7 @@ import {
 } from "../../service/favoritesStore";
 import { noteWatched, setWatched } from "../../service/watchedStore";
 import WatchedBadge from "../../components/WatchedBadge/WatchedBadge";
+import FilmMoments from "../../components/Scenes/FilmMoments";
 import FilmScenes from "../../components/Scenes/FilmScenes";
 import useScenes from "../../components/Scenes/useScenes";
 import FilmDiary from "../../components/FilmDiary/FilmDiary";
@@ -1270,6 +1271,8 @@ function VideoPage() {
               <p>{metadata.plot}</p>
             </div>
           )}
+
+          <FilmMoments key={mediaItemId} scenes={scenes} onPlay={playFrom} />
 
           {actors.length > 0 && (
             <div className="detail-section">
