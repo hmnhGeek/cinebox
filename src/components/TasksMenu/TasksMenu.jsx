@@ -470,7 +470,7 @@ function TasksMenu() {
               className="tasksmenu-link"
               onClick={() => {
                 close();
-                navigate("/settings");
+                navigate("/settings/library");
               }}
             >
               Manage in Settings

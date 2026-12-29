@@ -114,6 +114,7 @@ function CineBox() {
                 />
 
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/settings/:section" element={<SettingsPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
               </Routes>
 
