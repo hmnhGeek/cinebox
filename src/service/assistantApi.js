@@ -70,6 +70,8 @@ async function postChat(body, signal, path = "/chat") {
     options: Array.isArray(data?.options) ? data.options : [],
     photos: Array.isArray(data?.photos) ? data.photos : [],
     slideshow: data?.slideshow || null,
+    subtitlePlan:
+      data?.action === "SUBTITLE_CONFIRM" ? data.importPlan : null,
     importPlan:
       data?.importPlan && Array.isArray(data.importPlan.candidates)
         ? data.importPlan
@@ -81,6 +83,11 @@ async function postChat(body, signal, path = "/chat") {
 // then moves the file (this can take a while for large files).
 export function confirmAssistantImport(token, id, { signal } = {}) {
   return postChat({ token, id }, signal, "/import/confirm");
+}
+
+// The user picked the film a subtitle file, named by its path, is for.
+export function confirmAssistantSubtitle(token, id, language, { signal } = {}) {
+  return postChat({ token, id, language }, signal, "/subtitles/confirm");
 }
 
 export function sendAssistantMessage(message, history = [], { signal } = {}) {

@@ -946,3 +946,48 @@
     transition: none;
   }
 }
+
+/* ---------- adding subtitles ---------- */
+
+.cineguide-attach {
+  flex-shrink: 0;
+  margin-left: -6px;
+}
+
+.cineguide-subtitle-language {
+  margin-top: 12px;
+}
+
+.cineguide-subtitle-language .picker-label {
+  margin-bottom: 6px;
+  color: #a5a197;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* As the dropdown above it. 16px keeps phones from zooming in on the field. */
+.cineguide-subtitle-search {
+  width: 100%;
+  height: 46px;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 0 13px;
+  color: #f0eee8;
+  background: #171614;
+  border: 1px solid #39372f;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  color-scheme: dark;
+}
+
+.cineguide-subtitle-search:focus {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}
+
+.cineguide-subtitle-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}

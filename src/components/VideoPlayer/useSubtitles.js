@@ -4,6 +4,7 @@ import {
   getSubtitleText,
   getSubtitleTracks,
   saveSubtitlePreferences,
+  SUBTITLES_ADDED_EVENT,
 } from "../../service/subtitleApi";
 import { parseVtt, textAt } from "./subtitleCues";
 
@@ -54,6 +55,15 @@ export default function useSubtitles(mediaItemId, videoRef) {
   const [shifted, setShifted] = useState(NOTHING);
   const [line, setLine] = useState({ cues: null, text: "" });
   const preferencesRef = useRef(DEFAULTS);
+  const [added, setAdded] = useState(0);
+
+  useEffect(() => {
+    const onAdded = (event) => {
+      if (event.detail === mediaItemId) setAdded((count) => count + 1);
+    };
+    window.addEventListener(SUBTITLES_ADDED_EVENT, onAdded);
+    return () => window.removeEventListener(SUBTITLES_ADDED_EVENT, onAdded);
+  }, [mediaItemId]);
 
   const tracks = library.key === mediaItemId ? library.tracks : NO_TRACKS;
   const selected = picked.key === mediaItemId ? picked.track : null;
@@ -97,7 +107,7 @@ export default function useSubtitles(mediaItemId, videoRef) {
       .catch(() => {});
 
     return () => controller.abort();
-  }, [mediaItemId]);
+  }, [mediaItemId, added]);
 
   useEffect(() => {
     if (!selected) return undefined;

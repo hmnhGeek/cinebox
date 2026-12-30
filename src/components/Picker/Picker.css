@@ -1,4 +1,4 @@
-/* A drop-down that looks like the other fields of a CineBox dialog. */
+/* A drop-down that looks like the other fields of a CineBox dialog, there and in Knox. */
 .picker {
   min-width: 0;
 }
@@ -10,7 +10,7 @@
   font-size: 0.875rem;
   font-weight: 550;
 }
-.cinedialog .picker-select,
+:is(.cinedialog, .cineguide) .picker-select,
 .picker-options .picker-option {
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
   cursor: pointer;
 }
 
-.cinedialog .picker-select {
+:is(.cinedialog, .cineguide) .picker-select {
   height: 46px;
   padding: 0 13px;
   background: #171614;
@@ -31,8 +31,8 @@
   border-radius: 7px;
 }
 
-.cinedialog .picker-select:hover:not(:disabled),
-.cinedialog .picker-select[aria-expanded="true"] {
+:is(.cinedialog, .cineguide) .picker-select:hover:not(:disabled),
+:is(.cinedialog, .cineguide) .picker-select[aria-expanded="true"] {
   border-color: #c4a66a;
 }
 
