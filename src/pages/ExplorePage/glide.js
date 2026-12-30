@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 
-/* The Explore page moves at its own pace, however hard the wheel or trackpad is pushed. */
+/*
+ * A mouse wheel moves the Explore page at its own pace. A trackpad already smooths its own
+ * movement, and both its directions are left to the browser; CSS scroll snapping stops a
+ * sideways swipe at the next slide.
+ */
 
 const SLIDE_MS = 620;
 const PAGE_SHARE = 1; // of the wheel's own distance
@@ -8,7 +12,6 @@ const STEP_LIMIT = 140; // most one wheel event can add, in pixels
 const TOP_SPEED = 2.8; // pixels per millisecond
 const EASE_MS = 95;
 const GESTURE_GAP_MS = 180;
-const GESTURE_PIXELS = 12;
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16,6 +19,17 @@ function pixels(event, delta) {
   if (event.deltaMode === 1) return delta * 16;
   if (event.deltaMode === 2) return delta * window.innerHeight;
   return delta;
+}
+
+/* A wheel turns in whole notches of 120; a trackpad starts small and in odd amounts. */
+function fromWheel(event) {
+  if (event.deltaMode === 1) return true;
+  const turned = Math.abs(event.wheelDeltaY || event.wheelDeltaX || 0);
+  return (
+    turned >= 120 &&
+    turned % 120 === 0 &&
+    Math.abs(event.deltaY || event.deltaX) >= 50
+  );
 }
 
 const sideways = (event) =>
@@ -39,6 +53,9 @@ export function useGlidingPage() {
     let target = 0;
     let position = 0;
     let before = 0;
+    // Whether the gesture under way is a mouse's, decided by how it starts.
+    let mouse = false;
+    let lastWheel = -Infinity;
 
     const stop = () => {
       cancelAnimationFrame(frame);
@@ -67,8 +84,12 @@ export function useGlidingPage() {
     };
 
     const onWheel = (event) => {
-      // Ctrl is zoom; sideways movement belongs to the slides.
-      if (event.defaultPrevented || event.ctrlKey || sideways(event) || calm()) return;
+      // The event's own time, so a busy page does not look like a pause.
+      if (event.timeStamp - lastWheel > GESTURE_GAP_MS) mouse = fromWheel(event);
+      lastWheel = event.timeStamp;
+
+      // Ctrl is zoom; sideways movement belongs to the slides; a trackpad is left alone.
+      if (event.defaultPrevented || event.ctrlKey || !mouse || sideways(event) || calm()) return;
       if (insideScroller(event.target)) return;
 
       const end = document.documentElement.scrollHeight - window.innerHeight;
@@ -137,35 +158,4 @@ export function glideToSlide(track, slide) {
   track.style.scrollSnapType = "none";
   frame = requestAnimationFrame(step);
   return finish;
-}
-
-/**
- * Turns one sideways wheel or trackpad gesture, however long, into one slide.
- * `onStep` is given -1 or 1. Returns the cleanup.
- */
-export function onSidewaysGesture(track, onStep) {
-  let travelled = 0;
-  let used = false;
-  let last = 0;
-
-  const onWheel = (event) => {
-    if (event.ctrlKey || !sideways(event)) return;
-    event.preventDefault();
-
-    const now = performance.now();
-    if (now - last > GESTURE_GAP_MS) {
-      travelled = 0;
-      used = false;
-    }
-    last = now;
-    if (used) return;
-
-    travelled += pixels(event, event.deltaX || event.deltaY);
-    if (Math.abs(travelled) < GESTURE_PIXELS) return;
-    used = true;
-    onStep(Math.sign(travelled));
-  };
-
-  track.addEventListener("wheel", onWheel, { passive: false });
-  return () => track.removeEventListener("wheel", onWheel);
 }
