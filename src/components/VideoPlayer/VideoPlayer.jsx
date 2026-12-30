@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./VideoPlayer.css";
-import { BookmarkPlus, ListVideo, Settings } from "lucide-react";
+import { BookmarkPlus, Captions, ListVideo, Settings } from "lucide-react";
 import { chapterAt, formatTime } from "../Scenes/sceneTime";
+import SubtitleMenu from "./SubtitleMenu";
+import useSubtitles, { DELAY_STEP, describeDelay } from "./useSubtitles";
 
 const PROGRESS_SAVE_INTERVAL = 10000;
 
@@ -79,6 +81,7 @@ export default function VideoPlayer({
   chapters = [],
   bookmarks = [],
   onAddBookmark,
+  mediaItemId,
 }) {
   const wrapperRef = useRef(null);
   const videoRef = useRef(null);
@@ -106,6 +109,10 @@ export default function VideoPlayer({
   const noticeTimerRef = useRef(null);
   // Read by the hide timer: the controls stay while the list is being read.
   const scenesOpenRef = useRef(false);
+  const [subtitlesOpen, setSubtitlesOpen] = useState(false);
+  const subtitlesOpenRef = useRef(false);
+  const subtitles = useSubtitles(mediaItemId, videoRef);
+  const { toggle: toggleSubtitles, shift: shiftSubtitles } = subtitles;
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedProgress = duration > 0 ? (buffered / duration) * 100 : 0;
@@ -114,13 +121,17 @@ export default function VideoPlayer({
     scenesOpenRef.current = scenesOpen;
   }, [scenesOpen]);
 
+  useEffect(() => {
+    subtitlesOpenRef.current = subtitlesOpen;
+  }, [subtitlesOpen]);
+
   const showControls = useCallback(() => {
     setControlsVisible(true);
     clearTimeout(hideTimerRef.current);
 
     if (videoRef.current && !videoRef.current.paused) {
       hideTimerRef.current = setTimeout(() => {
-        if (scenesOpenRef.current) return;
+        if (scenesOpenRef.current || subtitlesOpenRef.current) return;
         setControlsVisible(false);
         setSettingsOpen(false);
       }, 3000);
@@ -177,6 +188,20 @@ export default function VideoPlayer({
     [seekBy],
   );
 
+  const showNotice = useCallback((message) => {
+    setNotice(message);
+    clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setNotice(""), 2500);
+  }, []);
+
+  const shiftBy = useCallback(
+    (amount) => {
+      const delay = shiftSubtitles(amount);
+      if (delay !== null) showNotice(`Subtitle timing ${describeDelay(delay)}`);
+    },
+    [shiftSubtitles, showNotice],
+  );
+
   const bookmarkNow = useCallback(async () => {
     const video = videoRef.current;
     if (!video || !onAddBookmark) return;
@@ -188,10 +213,8 @@ export default function VideoPlayer({
     } catch (failure) {
       message = failure.message;
     }
-    setNotice(message);
-    clearTimeout(noticeTimerRef.current);
-    noticeTimerRef.current = setTimeout(() => setNotice(""), 2500);
-  }, [onAddBookmark]);
+    showNotice(message);
+  }, [onAddBookmark, showNotice]);
 
   const lockLandscape = useCallback(async () => {
     try {
@@ -252,13 +275,16 @@ export default function VideoPlayer({
   const handleKeyDown = useCallback(
     (event) => {
       const target = event.target;
+      // Leave Ctrl+C and the like to the browser.
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
 
       if (
         target instanceof HTMLInputElement ||
         target instanceof HTMLButtonElement ||
         target instanceof HTMLSelectElement
       ) {
-        if (event.key !== "Escape") return;
+        // The subtitle keys still work after a button in the menu was clicked.
+        if (!["escape", "c", "g", "h"].includes(event.key.toLowerCase())) return;
       }
 
       switch (event.key.toLowerCase()) {
@@ -306,9 +332,25 @@ export default function VideoPlayer({
           showControls();
           break;
 
+        case "c": {
+          const message = toggleSubtitles();
+          if (message) showNotice(message);
+          showControls();
+          break;
+        }
+
+        case "g":
+          shiftBy(-DELAY_STEP);
+          break;
+
+        case "h":
+          shiftBy(DELAY_STEP);
+          break;
+
         case "escape":
           setSettingsOpen(false);
           setScenesOpen(false);
+          setSubtitlesOpen(false);
           break;
 
         default:
@@ -324,6 +366,9 @@ export default function VideoPlayer({
       toggleMute,
       toggleFullscreen,
       bookmarkNow,
+      toggleSubtitles,
+      shiftBy,
+      showNotice,
     ],
   );
 
@@ -351,6 +396,7 @@ export default function VideoPlayer({
     setControlsVisible(true);
     setSettingsOpen(false);
     setScenesOpen(false);
+    setSubtitlesOpen(false);
     setNotice("");
     setSpeed(1);
 
@@ -631,12 +677,14 @@ export default function VideoPlayer({
         controlsVisible
           ? "cine-player--controls-visible"
           : "cine-player--controls-hidden"
-      } ${fullscreen ? "cine-player--fullscreen" : ""}`}
+      } ${fullscreen ? "cine-player--fullscreen" : ""} cine-player--subtitles-${
+        subtitles.preferences.size
+      }`}
       tabIndex={0}
       aria-label={`Video player: ${title}`}
       onMouseMove={showControls}
       onMouseLeave={() => {
-        if (playing && !settingsOpen && !scenesOpen) {
+        if (playing && !settingsOpen && !scenesOpen && !subtitlesOpen) {
           clearTimeout(hideTimerRef.current);
 
           hideTimerRef.current = setTimeout(() => {
@@ -645,8 +693,9 @@ export default function VideoPlayer({
         }
       }}
       onClick={(event) => {
-        if (scenesOpen) {
+        if (scenesOpen || subtitlesOpen) {
           setScenesOpen(false);
+          setSubtitlesOpen(false);
           showControls();
           return;
         }
@@ -674,6 +723,16 @@ export default function VideoPlayer({
           onError?.();
         }}
       />
+
+      {subtitles.text && (
+        <div
+          className={`cine-player__captions ${
+            subtitles.preferences.background ? "has-background" : ""
+          }`}
+        >
+          <span>{subtitles.text}</span>
+        </div>
+      )}
 
       <div className="cine-player__top-gradient" />
 
@@ -747,6 +806,8 @@ export default function VideoPlayer({
           )}
         </div>
       )}
+
+      {subtitlesOpen && <SubtitleMenu subtitles={subtitles} onShift={shiftBy} />}
 
       <div className="cine-player__bottom">
         <div className="cine-player__timeline">
@@ -887,6 +948,7 @@ export default function VideoPlayer({
                 onClick={() => {
                   setScenesOpen((value) => !value);
                   setSettingsOpen(false);
+                  setSubtitlesOpen(false);
                   showControls();
                 }}
                 aria-label="Chapters and bookmarks"
@@ -894,6 +956,26 @@ export default function VideoPlayer({
                 title="Chapters and bookmarks (B to bookmark)"
               >
                 <ListVideo size={22} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            )}
+
+            {subtitles.tracks.length > 0 && (
+              <button
+                type="button"
+                className={`cine-player__icon-button ${
+                  subtitlesOpen || subtitles.selected ? "is-active" : ""
+                }`}
+                onClick={() => {
+                  setSubtitlesOpen((value) => !value);
+                  setScenesOpen(false);
+                  setSettingsOpen(false);
+                  showControls();
+                }}
+                aria-label="Subtitles"
+                aria-expanded={subtitlesOpen}
+                title="Subtitles (C)"
+              >
+                <Captions size={22} strokeWidth={1.8} aria-hidden="true" />
               </button>
             )}
 
@@ -906,6 +988,7 @@ export default function VideoPlayer({
                 onClick={() => {
                   setSettingsOpen((value) => !value);
                   setScenesOpen(false);
+                  setSubtitlesOpen(false);
                   showControls();
                 }}
                 aria-label="Playback settings"

@@ -957,3 +957,155 @@
     max-height: none;
   }
 }
+
+/* =========================================
+   Subtitles
+   ========================================= */
+
+.cine-player {
+  container-type: inline-size;
+  --caption-size: 2.6cqw;
+}
+
+.cine-player--subtitles-small {
+  --caption-size: 2cqw;
+}
+
+.cine-player--subtitles-large {
+  --caption-size: 3.4cqw;
+}
+
+/* Under the gradients and menus, and clear of the controls while they show. */
+.cine-player__captions {
+  position: absolute;
+  right: 5%;
+  bottom: 5%;
+  left: 5%;
+  z-index: 2;
+  color: var(--player-ivory);
+  font-size: clamp(12px, var(--caption-size), 56px);
+  line-height: 1.45;
+  text-align: center;
+  white-space: pre-line;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  transition: bottom 220ms ease;
+}
+
+.cine-player--controls-visible .cine-player__captions {
+  z-index: 3;
+  bottom: 92px;
+}
+
+.cine-player__captions.has-background span {
+  padding: 0.1em 0.45em;
+  background: rgba(8, 8, 8, 0.72);
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.cine-player__subtitle-menu {
+  position: absolute;
+  right: 12px;
+  bottom: 96px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: min(280px, calc(100% - 24px));
+  max-height: calc(100% - 108px);
+  overflow-y: auto;
+  padding: 9px;
+  background: var(--player-panel);
+  border: 1px solid #3b3831;
+  border-radius: 11px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+  animation: cine-player-menu-in 150ms ease-out;
+}
+
+.cine-player__subtitle-menu button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  color: #ddd9d0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cine-player__subtitle-menu button:hover:not(:disabled) {
+  color: var(--player-ivory);
+  background: #302e28;
+}
+
+.cine-player__subtitle-menu button:focus-visible {
+  outline: 2px solid var(--player-gold);
+  outline-offset: -2px;
+}
+
+.cine-player__subtitle-menu button.is-selected {
+  color: var(--player-gold);
+  background: rgba(196, 166, 106, 0.1);
+}
+
+.cine-player__subtitle-menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cine-player__subtitle-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.cine-player__subtitle-delay {
+  min-width: 58px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.cine-player__subtitle-menu button.cine-player__subtitle-switch {
+  justify-content: space-between;
+}
+
+.cine-player__subtitle-switch span {
+  color: var(--player-gold);
+}
+
+.cine-player__subtitle-status {
+  padding: 6px 9px;
+  color: var(--player-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .cine-player--controls-visible .cine-player__captions {
+    bottom: 72px;
+  }
+
+  /* Out of the way of the line being read while paused. */
+  .cine-player:has(.cine-player__captions) .cine-player__center-play {
+    top: 32%;
+  }
+
+  /* A phone's player is short, so the list takes all of it. */
+  .cine-player__subtitle-menu {
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    max-height: none;
+  }
+}

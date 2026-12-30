@@ -1005,6 +1005,7 @@ function VideoPage() {
             chapters={scenes.chapters}
             bookmarks={scenes.bookmarks}
             onAddBookmark={scenes.add}
+            mediaItemId={mediaItemId}
             onProgress={savePlaybackProgress}
             onPause={savePlaybackProgress}
             onEnded={handlePlaybackEnded}
