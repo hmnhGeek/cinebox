@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 2.6.1 - 2026-12-30
+
+Release of CineBox 2.6.1.
+
 - Link photo albums: one search finds an album in any photo collection, with no need to choose the collection first.
 
 ## 2.6.0 - 2026-12-29
