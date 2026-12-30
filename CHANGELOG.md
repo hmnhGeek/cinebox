@@ -4,6 +4,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+### Fixed
+- Explore with a laptop trackpad: scrolling is now the browser's own in both directions. Up and down no longer has added easing, and sideways swipes no longer skip slides. A mouse wheel is paced up and down as before.
+
 ### Added
 - Administrators can add subtitles from a film's or video's "More actions" menu, or in Knox by attaching the file or giving its path.
 - Subtitles in the player: pick a track, three text sizes and a background, remembered per account. `C` switches them on and off; `G` and `H` show them earlier or later by 0.1 s, as in VLC, remembered for each video.

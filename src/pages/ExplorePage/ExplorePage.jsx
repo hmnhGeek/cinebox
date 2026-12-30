@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import ExploreSlide from "../../components/ExploreSlide/ExploreSlide";
 import { useAuth } from "../../context/AuthContext";
 import exploreApi from "../../service/exploreApi";
-import { glideToSlide, onSidewaysGesture, useGlidingPage } from "./glide";
+import { glideToSlide, useGlidingPage } from "./glide";
 import { recall, remember } from "../../service/browseMemory";
 import "./ExplorePage.css";
 
@@ -49,7 +49,7 @@ function Rail({ eyebrow, title, onViewAll, items, renderSlide, index, onIndex })
     endGlide.current = glideToSlide(track.current, slide);
   }, []);
 
-  /** A finger or pointer takes over. */
+  /** A finger, pointer or trackpad takes over. */
   const release = () => {
     endGlide.current();
     heading.current = null;
@@ -59,17 +59,6 @@ function Rail({ eyebrow, title, onViewAll, items, renderSlide, index, onIndex })
     const from = heading.current ?? index;
     goTo((from + direction + items.length) % items.length);
   };
-
-  useEffect(
-    () =>
-      onSidewaysGesture(track.current, (direction) => {
-        const element = track.current;
-        const from = Math.round(element.scrollLeft / element.clientWidth);
-        // A swipe stops at the ends; only the arrows go round.
-        goTo(Math.max(0, Math.min(items.length - 1, from + direction)));
-      }),
-    [goTo, items.length],
-  );
 
   useEffect(() => () => endGlide.current(), []);
 
@@ -90,6 +79,7 @@ function Rail({ eyebrow, title, onViewAll, items, renderSlide, index, onIndex })
           ref={track}
           onScroll={handleScroll}
           onPointerDown={release}
+          onWheel={release}
         >
           {items.map((item, position) => (
             <div
