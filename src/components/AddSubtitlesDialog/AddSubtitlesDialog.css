@@ -1,0 +1,74 @@
+/* The drop area as in "Add a provider". */
+.addsubs-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 20px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(196, 166, 106, 0.13), transparent 68%),
+    #151412;
+  border: 1px dashed rgba(196, 166, 106, 0.38);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.addsubs-drop:hover,
+.addsubs-drop.is-over,
+.addsubs-drop:focus-within {
+  border-color: #c4a66a;
+  box-shadow: 0 0 0 3px rgba(196, 166, 106, 0.09);
+}
+
+.addsubs-drop.has-file {
+  border-style: solid;
+}
+
+.addsubs-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.addsubs-drop-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 6px;
+  color: #dec58e;
+  background: #252117;
+  border: 1px solid #403824;
+  border-radius: 50%;
+  box-shadow: 0 0 32px rgba(196, 166, 106, 0.14);
+}
+
+.addsubs-drop strong {
+  color: #f0eee8;
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.addsubs-drop small {
+  color: #a6a197;
+  font-size: 0.8rem;
+}
+
+.addsubs-problem {
+  margin: 0;
+  color: #d9847c;
+  font-size: 0.825rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .addsubs-drop {
+    transition: none;
+  }
+}

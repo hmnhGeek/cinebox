@@ -11,6 +11,7 @@ import ScrollRail from "../../components/ScrollRail/ScrollRail";
 import { useAuth } from "../../context/AuthContext";
 import { Check, Gem, Image, Info, ListVideo, NotebookPen, Pencil, Play, EyeOff, Images,
   ScanSearch,
+  Captions,
 } from "lucide-react";
 import {
   ensureFavoriteIds,
@@ -41,6 +42,7 @@ import VideoPlayer from "../../components/VideoPlayer/VideoPlayer";
 import PreviewBadge from "../../components/PreviewBadge/PreviewBadge";
 import MovieGallery from "../../components/MovieGallery/MovieGallery";
 import LinkAlbumsDialog from "../../components/LinkAlbumsDialog/LinkAlbumsDialog";
+import AddSubtitlesDialog from "../../components/AddSubtitlesDialog/AddSubtitlesDialog";
 import { useSettings } from "../../context/SettingsContext";
 import "./VideoPage.css";
 
@@ -224,6 +226,7 @@ function VideoPage() {
   const [technicalInfoLoading, setTechnicalInfoLoading] = useState(false);
   const [technicalInfoError, setTechnicalInfoError] = useState("");
   const [technicalInfoOpen, setTechnicalInfoOpen] = useState(false);
+  const [addingSubtitles, setAddingSubtitles] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [diaryOpen, setDiaryOpen] = useState(false);
   const [technicalInfoRequesting, setTechnicalInfoRequesting] = useState(false);
@@ -1212,6 +1215,16 @@ function VideoPage() {
                         },
                       ]
                     : []),
+                  ...(isAdmin
+                    ? [
+                        {
+                          key: "subtitles",
+                          label: "Add subtitles",
+                          icon: Captions,
+                          onSelect: () => setAddingSubtitles(true),
+                        },
+                      ]
+                    : []),
                   ...(isAdmin && plainVideo
                     ? [
                         {
@@ -1504,6 +1517,14 @@ function VideoPage() {
               : undefined
           }
           onClose={() => setTechnicalInfoOpen(false)}
+        />
+      )}
+
+      {addingSubtitles && (
+        <AddSubtitlesDialog
+          mediaItemId={mediaItemId}
+          title={videoMetadata?.title}
+          onClose={() => setAddingSubtitles(false)}
         />
       )}
 

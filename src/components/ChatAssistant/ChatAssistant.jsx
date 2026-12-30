@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowUp, ChevronRight, X } from "lucide-react";
+import { ArrowUp, ChevronRight, Paperclip, X } from "lucide-react";
 import {
   ASSISTANT_CONFIG_CHANGED_EVENT,
   confirmAssistantImport,
+  confirmAssistantSubtitle,
   getAssistantStatus,
   resolveAssistantImageUrl,
   sendAssistantActorChoice,
@@ -12,6 +13,10 @@ import {
 import { getPhotoCollections, photoCoverUrl } from "../../service/photoApi";
 import { enterScreenFullscreen } from "../../service/fullscreen";
 import cineToast from "../CineToast/CineToast";
+import { useAuth } from "../../context/AuthContext";
+import { addSubtitle, announceSubtitles } from "../../service/subtitleApi";
+import { SUBTITLE_ACCEPT, subtitleProblem } from "../../service/subtitleFiles";
+import { AttachedSubtitleCard, SubtitlePlanCard } from "./SubtitleCards";
 import "./ChatAssistant.css";
 
 const ASSISTANT_NAME = "Knox";
@@ -301,6 +306,8 @@ function ImportPlanCard({ plan, disabled, onChoose, onCancel }) {
 
 function ChatAssistant() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
+  const fileRef = useRef(null);
 
   const [isEnabled, setIsEnabled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -458,6 +465,7 @@ function ChatAssistant() {
           options: data.action === "CLARIFY" ? data.options : [],
           importPlan:
             data.action === "IMPORT_CONFIRM" ? data.importPlan : null,
+          subtitlePlan: data.subtitlePlan,
         },
       ]);
 
@@ -583,6 +591,54 @@ function ChatAssistant() {
       },
     ]);
   }, []);
+
+  // A card goes once it is used or dismissed.
+  const clearSubtitleCard = (messageIndex, reply) =>
+    setMessages((current) => [
+      ...current.map((message, index) =>
+        index === messageIndex ? { ...message, subtitlePlan: null, subtitleFile: null } : message,
+      ),
+      reply,
+    ]);
+
+  const cancelSubtitle = (messageIndex) =>
+    clearSubtitleCard(messageIndex, {
+      role: "assistant",
+      content: "No problem. I haven't added anything.",
+    });
+
+  const confirmSubtitlePath = (messageIndex, plan, film, language) => {
+    if (isSending) return;
+    clearSubtitleCard(messageIndex, { role: "user", content: `Add it to ${film.title}` });
+    runRequest(async (signal) => {
+      const answer = await confirmAssistantSubtitle(plan.token, film.id, language, { signal });
+      announceSubtitles(film.id);
+      return answer;
+    });
+  };
+
+  const addAttached = (messageIndex, file, film, language) => {
+    if (isSending) return;
+    clearSubtitleCard(messageIndex, { role: "user", content: `Add it to ${film.title}` });
+    runRequest(async () => {
+      const track = await addSubtitle(film.id, file, language);
+      return { reply: `Done. Added ${track.label} to ${film.title}.`, results: [], photos: [] };
+    });
+  };
+
+  const attach = (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    const problem = subtitleProblem(file);
+    setError(problem);
+    if (problem) return;
+    // The file stays in this browser until a film is chosen; the AI service never sees it.
+    setMessages((current) => [
+      ...current,
+      { role: "assistant", content: "Which film are these subtitles for?", subtitleFile: file },
+    ]);
+  };
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -711,6 +767,26 @@ function ChatAssistant() {
               />
             )}
 
+            {message.subtitlePlan && (
+              <SubtitlePlanCard
+                plan={message.subtitlePlan}
+                disabled={isSending}
+                onChoose={(film, language) =>
+                  confirmSubtitlePath(index, message.subtitlePlan, film, language)
+                }
+                onCancel={() => cancelSubtitle(index)}
+              />
+            )}
+
+            {message.subtitleFile && (
+              <AttachedSubtitleCard
+                file={message.subtitleFile}
+                disabled={isSending}
+                onChoose={(film, language) => addAttached(index, message.subtitleFile, film, language)}
+                onCancel={() => cancelSubtitle(index)}
+              />
+            )}
+
             {message.results?.length > 0 && (
               <div className="cineguide-results">
                 {message.results.map((result) => (
@@ -774,6 +850,22 @@ function ChatAssistant() {
 
       <form className="cineguide-form" onSubmit={handleSubmit}>
         <div className="cineguide-input-wrap">
+          {isAdmin && (
+            <>
+              <input ref={fileRef} type="file" accept={SUBTITLE_ACCEPT} onChange={attach} hidden />
+              <button
+                type="button"
+                className="cineguide-icon-button cineguide-attach"
+                onClick={() => fileRef.current?.click()}
+                disabled={isSending}
+                aria-label="Attach a subtitle file"
+                title="Attach a subtitle file"
+              >
+                <Paperclip size={16} strokeWidth={1.6} aria-hidden="true" />
+              </button>
+            </>
+          )}
+
           <input
             ref={inputRef}
             type="text"
