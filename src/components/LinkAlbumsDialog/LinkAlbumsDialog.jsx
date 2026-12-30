@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, FolderOpen, Images, Link2, Unlink } from "lucide-react";
+import { Check, Images, Link2, Unlink } from "lucide-react";
 import CineDialog from "../CineDialog/CineDialog";
 import Picker from "../Picker/Picker";
 import {
@@ -37,10 +37,9 @@ function Cover({ cover }) {
 function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
   const [linked, setLinked] = useState(null);
   const [collections, setCollections] = useState(null);
-  const [collectionId, setCollectionId] = useState("");
-  // Kept with its collection, so another one's albums are never offered.
+  // The albums of every collection, so one search finds any of them.
   const [found, setFound] = useState(null);
-  const [path, setPath] = useState("");
+  const [chosen, setChosen] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -54,7 +53,6 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
       .then(([albums, all]) => {
         setLinked(albums);
         setCollections(all);
-        setCollectionId(all[0]?.id ?? "");
       })
       .catch((err) => {
         if (err.name !== "AbortError") setError(err.message);
@@ -64,26 +62,32 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
   }, [mediaItemId]);
 
   useEffect(() => {
-    if (!collectionId) return undefined;
+    if (!collections?.length) return undefined;
     const controller = new AbortController();
     let again;
 
     const ask = () =>
-      getPhotoAlbums(collectionId, controller.signal)
-        .then((list) => {
-          setFound({ collectionId, ...list });
-          if (list.reading) again = setTimeout(ask, AGAIN_MS);
-        })
-        .catch((err) => {
-          if (err.name !== "AbortError") setError(err.message);
-        });
+      Promise.allSettled(
+        collections.map((item) => getPhotoAlbums(item.id, controller.signal)),
+      ).then((answers) => {
+        if (controller.signal.aborted) return;
+        // A collection that cannot be read is left out; the others stay searchable.
+        const lists = answers.filter((a) => a.status === "fulfilled").map((a) => a.value);
+        if (!lists.length) {
+          setError(answers[0].reason.message);
+          return;
+        }
+        const reading = lists.some((list) => list.reading);
+        setFound({ albums: lists.flatMap((list) => list.albums), reading });
+        if (reading) again = setTimeout(ask, AGAIN_MS);
+      });
 
     ask();
     return () => {
       controller.abort();
       clearTimeout(again);
     };
-  }, [collectionId]);
+  }, [collections]);
 
   const isLinked = (collectionId, path) =>
     linked?.some((album) => album.collectionId === collectionId && album.path === path);
@@ -97,7 +101,7 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
       await change(mediaItemId, collectionId, path);
       setLinked(await getLinkedAlbums(mediaItemId));
       // A new link now shows in the list above, so the choice is cleared for the next one.
-      if (change === linkAlbum) setPath("");
+      if (change === linkAlbum) setChosen("");
       onChange();
     } catch (err) {
       setError(err.message);
@@ -106,19 +110,14 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
     }
   };
 
-  const list = found?.collectionId === collectionId ? found : null;
-  const album = list?.albums.find((item) => item.path === path);
-
-  const collectionOptions = collections?.map((item) => ({
-    id: item.id,
+  const album = found?.albums.find((item) => keyOf(item.collectionId, item.path) === chosen);
+  // The collection and the folders above are searched too, and tell apart equal names.
+  const whereAndCount = (item) =>
+    [item.collectionName, above(item.path), count(item.photoCount)].filter(Boolean).join(" \u00b7 ");
+  const albumOptions = found?.albums.map((item) => ({
+    id: keyOf(item.collectionId, item.path),
     title: item.name,
-    hint: `${item.albumCount} ${item.albumCount === 1 ? "album" : "albums"}`,
-    image: item.covers[0] ? photoCoverUrl(item.covers[0], 320) : null,
-  }));
-  const albumOptions = list?.albums.map((item) => ({
-    id: item.path,
-    title: item.name,
-    hint: [above(item.path), count(item.photoCount), isLinked(collectionId, item.path) && "Linked"]
+    hint: [whereAndCount(item), isLinked(item.collectionId, item.path) && "Linked"]
       .filter(Boolean)
       .join(" \u00b7 "),
     image: item.cover ? photoCoverUrl(item.cover, 320) : null,
@@ -186,11 +185,7 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
                 <Cover cover={album.cover} />
                 <span className="linkalbums-text">
                   <strong title={album.name}>{album.name}</strong>
-                  <span>
-                    {[album.collectionName, above(album.path), count(album.photoCount)]
-                      .filter(Boolean)
-                      .join(" \u00b7 ")}
-                  </span>
+                  <span>{whereAndCount(album)}</span>
                 </span>
                 <button
                   type="button"
@@ -219,33 +214,21 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
           <h3>Add an album</h3>
 
           <Picker
-            label="Photo collection"
-            icon={FolderOpen}
-            searchable
-            options={collectionOptions}
-            chosen={collectionId}
-            onChoose={(chosen) => {
-              setError("");
-              setPath("");
-              setCollectionId(chosen);
-            }}
-          />
-          <Picker
             label="Album"
             icon={Images}
             searchable
             options={albumOptions ?? null}
-            chosen={path}
-            onChoose={(chosen) => {
+            chosen={chosen}
+            onChoose={(key) => {
               setError("");
-              setPath(chosen);
+              setChosen(key);
             }}
             emptyText={
-              list?.albums.length
+              found?.albums.length
                 ? "Choose an album"
-                : list?.reading
+                : found?.reading
                   ? "Reading folders..."
-                  : "No albums in this collection"
+                  : "No albums in your collections"
             }
           />
 
@@ -255,15 +238,15 @@ function LinkAlbumsDialog({ mediaItemId, title, onChange, onClose }) {
                 <Cover cover={album.cover} />
                 <span className="linkalbums-text">
                   <strong title={album.path}>{album.name}</strong>
-                  <span>{[above(album.path), count(album.photoCount)].filter(Boolean).join(" \u00b7 ")}</span>
+                  <span>{whereAndCount(album)}</span>
                 </span>
-                {toggleButton(collectionId, album.path, album.name)}
+                {toggleButton(album.collectionId, album.path, album.name)}
               </li>
             </ul>
           )}
 
           <p className="linkalbums-note">
-            {list?.reading
+            {found?.reading
               ? "Still reading folders; more albums will appear."
               : "A linked album brings its sub-albums with it."}
           </p>
