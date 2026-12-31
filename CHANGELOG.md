@@ -9,7 +9,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ### Added
 - The wishlist can show only films that are free to watch, and a free link can be saved while adding a film from search.
-- A wishlist link to YouTube shows the YouTube mark and a "Watch on YouTube" button.
+- Wishlist links to YouTube, Internet Archive, Vimeo and Dailymotion show the site's name and mark, and are grouped by site under "By where to watch". Other links show a letter badge.
 - "Mark as got" on the wishlist asks which library film it is, with "Mark it anyway" for a film you have elsewhere.
 - A Wishlist page: films to get as a poster wall or grouped by where to watch, a film view over its backdrop, adding by search or by hand, a saved free link that opens in the browser, and a History tab that keeps your rating after a film leaves the library, and its own search box.
 - Administrators can add subtitles from a film's or video's "More actions" menu, or in Knox by attaching the file or giving its path.

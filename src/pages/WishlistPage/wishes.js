@@ -31,8 +31,20 @@ export const runtimeLabel = (minutes) =>
 export const servicesOf = (entry, kind) =>
   entry.services.filter((service) => service.kind === kind).map((service) => service.name);
 
-export const isYouTube = (link) =>
-  /^(.+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(siteOf(link));
+const KNOWN_SITES = [
+  { id: "youtube", name: "YouTube", hosts: ["youtube.com", "youtu.be", "youtube-nocookie.com"] },
+  { id: "archive", name: "Internet Archive", hosts: ["archive.org"] },
+  { id: "vimeo", name: "Vimeo", hosts: ["vimeo.com"] },
+  { id: "dailymotion", name: "Dailymotion", hosts: ["dailymotion.com", "dai.ly"] },
+];
+
+/** A site CineBox knows by its address; nothing is asked of the site itself. */
+export const knownSite = (link) => {
+  if (!link) return null;
+  const host = siteOf(link);
+  return KNOWN_SITES.find((site) =>
+    site.hosts.some((known) => host === known || host.endsWith(`.${known}`))) ?? null;
+};
 
 /** A saved link, or a service that costs nothing. */
 export const isFree = (entry) =>
@@ -45,7 +57,7 @@ export function whereLine(entry, region) {
     return { text: entry.removed ? "No longer in library" : "Marked as got" };
   }
   if (entry.link) {
-    const site = isYouTube(entry.link) ? "YouTube" : siteOf(entry.link);
+    const site = knownSite(entry.link)?.name ?? siteOf(entry.link);
     return { text: `Free on ${site}`, now: true };
   }
   const [free] = servicesOf(entry, "free");
@@ -71,19 +83,23 @@ export function groupsOf(entries, past) {
   }
 
   const free = [];
+  const sites = new Map();
   const streaming = new Map();
   const paid = [];
   const nowhere = [];
 
   for (const entry of entries) {
     const [stream] = servicesOf(entry, "stream");
-    if (entry.link || servicesOf(entry, "free").length) free.push(entry);
+    const site = knownSite(entry.link)?.name;
+    if (site) sites.set(site, [...(sites.get(site) ?? []), entry]);
+    else if (entry.link || servicesOf(entry, "free").length) free.push(entry);
     else if (stream) streaming.set(stream, [...(streaming.get(stream) ?? []), entry]);
     else if (entry.services.length) paid.push(entry);
     else nowhere.push(entry);
   }
 
   return [
+    ...[...sites].sort().map(([name, list]) => [`On ${name}`, list]),
     ["Free online", free],
     ...[...streaming].sort().map(([name, list]) => [`On ${name}`, list]),
     ["Rent or buy", paid],

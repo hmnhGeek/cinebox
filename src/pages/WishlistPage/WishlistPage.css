@@ -523,8 +523,12 @@
   gap: 16px;
 }
 
-.wishlist-youtube {
+.wishlist-site {
   flex: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+
+.wishlist-site.is-youtube {
   filter: drop-shadow(0 6px 14px rgba(255, 0, 51, 0.35));
 }
 
