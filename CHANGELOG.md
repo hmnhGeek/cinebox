@@ -10,7 +10,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 ### Added
 - A free link to any other website shows that site's own icon, loaded live from the site.
 - Icons and a tidier layout for the buttons in the wishlist film view.
-- The wishlist film view carries the CineBox logo in its top left corner.
+- The wishlist film view carries the CineBox logo in its top left corner.
 - "More filters" when adding to the wishlist: actor, director, year and language.
 - The wishlist can show only films that are free to watch, and pressing Add on a search result asks for an optional free link.
 - Wishlist links to YouTube, Internet Archive, Vimeo and Dailymotion show the site's name and mark. Other links show a letter badge.
