@@ -71,6 +71,13 @@ export const updateWish = (id, link, note) =>
     ),
   );
 
+/** Library films for this entry: matching its title and year, or what was typed. */
+export const findOwnedFilms = (id, query, options) =>
+  request(`${entryUrl(id)}/library?q=${encodeURIComponent(query)}`, options);
+
+export const ownedThumbnailUrl = (mediaItemId) =>
+  `${API_BASE_URL}/api/v1/collections/thumbnail?mediaItemId=${encodeURIComponent(mediaItemId)}`;
+
 export const markWishGot = (id, mediaItemId) =>
   queueWrite(async () =>
     withPictures(

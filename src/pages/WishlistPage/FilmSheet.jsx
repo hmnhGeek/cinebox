@@ -11,6 +11,7 @@ import {
   wantWishAgain,
 } from "../../service/wishlistApi";
 import Poster from "./Poster";
+import MarkGot from "./MarkGot";
 import { dateLabel, regionName, runtimeLabel, servicesOf, siteOf } from "./wishes";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input, textarea";
@@ -18,6 +19,7 @@ const FOCUSABLE = "a[href], button:not([disabled]), input, textarea";
 /** One wishlist film, over its backdrop. */
 function FilmSheet({ entry, region, onChanged, onClose }) {
   const [editing, setEditing] = useState(false);
+  const [marking, setMarking] = useState(false);
   const [link, setLink] = useState(entry.link ?? "");
   const [note, setNote] = useState(entry.note ?? "");
   const [confirming, setConfirming] = useState(false);
@@ -189,13 +191,19 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
                   Move back to wishlist
                 </button>
               ) : (
-                <button type="button" className="wishlist-button" disabled={busy}
-                  onClick={() => run(() => markWishGot(entry.id), onChanged)}>
+                <button type="button" className="wishlist-button" aria-expanded={marking}
+                  onClick={() => {
+                    setEditing(false);
+                    setMarking(!marking);
+                  }}>
                   Mark as got
                 </button>
               )}
               <button type="button" className="wishlist-button" aria-expanded={editing}
-                onClick={() => setEditing(!editing)}>
+                onClick={() => {
+                  setMarking(false);
+                  setEditing(!editing);
+                }}>
                 Edit link and note
               </button>
               <button type="button" className={`wishlist-button is-last ${confirming ? "is-danger" : ""}`}
@@ -207,6 +215,19 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
                 {confirming ? "Press again to remove" : "Remove"}
               </button>
             </div>
+
+            {marking && !entry.got && (
+              <MarkGot
+                entry={entry}
+                busy={busy}
+                onPick={(mediaItemId) =>
+                  run(() => markWishGot(entry.id, mediaItemId), (saved) => {
+                    setMarking(false);
+                    onChanged(saved);
+                  })}
+                onCancel={() => setMarking(false)}
+              />
+            )}
 
             {editing && (
               <form

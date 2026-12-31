@@ -521,6 +521,29 @@
   width: 100%;
 }
 
+.wishlist-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid #3a352a;
+  border-radius: 14px;
+}
+
+.wishlist-mark h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.0625rem;
+}
+
+.wishlist-mark-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 /* ---------- Fields and search results ---------- */
 
 .wishlist-field {
