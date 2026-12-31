@@ -8,6 +8,15 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Explore with a laptop trackpad: scrolling is now the browser's own in both directions. Up and down no longer has added easing, and sideways swipes no longer skip slides. A mouse wheel is paced up and down as before.
 
 ### Added
+- The wishlist film view credits JustWatch for streaming availability.
+- A free link to any other website shows that site's own icon, loaded live from the site.
+- Icons and a tidier layout for the buttons in the wishlist film view.
+- The wishlist film view carries the CineBox logo in its top left corner.
+- "More filters" when adding to the wishlist: actor, director, year and language.
+- The wishlist can show only films that are free to watch, and pressing Add on a search result asks for an optional free link.
+- Wishlist links to YouTube, Internet Archive, Vimeo and Dailymotion show the site's name and mark. Other links show a letter badge.
+- "Mark as got" on the wishlist asks which library film it is, with "Mark it anyway" for a film you have elsewhere.
+- A Wishlist page: films to get as a poster wall, a film view over its backdrop, adding by search or by hand, a saved free link that opens in the browser, and a History tab that keeps your rating after a film leaves the library, and its own search box.
 - Administrators can add subtitles from a film's or video's "More actions" menu, or in Knox by attaching the file or giving its path.
 - Subtitles in the player: pick a track, three text sizes and a background, remembered per account. `C` switches them on and off; `G` and `H` show them earlier or later by 0.1 s, as in VLC, remembered for each video.
 

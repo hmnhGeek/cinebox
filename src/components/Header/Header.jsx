@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   ListVideo,
+  Ticket,
   ArrowUpRight,
   Clapperboard,
   Images,
@@ -406,6 +407,18 @@ function Header() {
         >
           <ListVideo size={17} aria-hidden="true" />
           <span>Playlists</span>
+        </button>
+
+        <button
+          type="button"
+          className={`header-navigation-link ${location.pathname.startsWith("/wishlist") ? "is-active" : ""}`}
+          onClick={() => navigate("/wishlist")}
+          aria-label="Wishlist"
+          aria-current={location.pathname.startsWith("/wishlist") ? "page" : undefined}
+          title="Wishlist"
+        >
+          <Ticket size={17} aria-hidden="true" />
+          <span>Wishlist</span>
         </button>
       </nav>
 
