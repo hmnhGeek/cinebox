@@ -25,6 +25,8 @@ function AddWishDialog({ onAdded, onClose }) {
   const [title, setTitle] = useState("");
   const [matches, setMatches] = useState(null);
   const [link, setLink] = useState("");
+  // The result whose free link is being asked for.
+  const [asking, setAsking] = useState(null);
   const [filtering, setFiltering] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [adding, setAdding] = useState(null);
@@ -48,6 +50,7 @@ function AddWishDialog({ onAdded, onClose }) {
   const submit = async () => {
     if (!byHand) {
       setError("");
+      setAsking(null);
       setMatches(await searchWishFilms({ title, ...filters }));
       return;
     }
@@ -165,15 +168,6 @@ function AddWishDialog({ onAdded, onClose }) {
             </div>
           )}
 
-          {matches?.results.length > 0 && (
-            <label className="wishlist-field">
-              Free link for the film you add (optional)
-              <input value={link} onChange={(event) => setLink(event.target.value)}
-                maxLength={1000} placeholder="https://" />
-            </label>
-          )}
-
-          {error && <p className="wishlist-problem" role="alert">{error}</p>}
           {matches?.problems.map((problem) => (
             <p key={problem} className="wishlist-problem">{problem}</p>
           ))}
@@ -196,10 +190,36 @@ function AddWishDialog({ onAdded, onClose }) {
                   type="button"
                   className="wishlist-button"
                   disabled={match.onList || adding !== null}
-                  onClick={() => pick(match)}
+                  aria-expanded={asking === match.index}
+                  onClick={() => {
+                    setError("");
+                    setLink("");
+                    setAsking(asking === match.index ? null : match.index);
+                  }}
                 >
-                  {match.onList ? "On your list" : adding === match.index ? "Adding..." : "Add"}
+                  {match.onList ? "On your list" : "Add"}
                 </button>
+                {asking === match.index && (
+                  <div className="wishlist-ask">
+                    <label className="wishlist-field">
+                      Free link (optional)
+                      <input value={link} onChange={(event) => setLink(event.target.value)}
+                        maxLength={1000} placeholder="https://" autoFocus
+                        onKeyDown={(event) => {
+                          // Enter adds this film; on its own it would search again.
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            pick(match);
+                          }
+                        }} />
+                    </label>
+                    {error && <p className="wishlist-problem" role="alert">{error}</p>}
+                    <button type="button" className="wishlist-button is-gold"
+                      disabled={adding !== null} onClick={() => pick(match)}>
+                      {adding === match.index ? "Adding..." : link.trim() ? "Add with link" : "Add without link"}
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
