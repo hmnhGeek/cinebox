@@ -1,0 +1,82 @@
+/* How a wishlist entry is put into words, shared by the grid and the film view. */
+
+export const regionName = (code) => {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code);
+  } catch {
+    return code;
+  }
+};
+
+export const siteOf = (link) => {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return link;
+  }
+};
+
+export const dateLabel = (day) =>
+  day
+    ? new Date(`${day}T00:00:00`).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
+
+export const runtimeLabel = (minutes) =>
+  minutes ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : "";
+
+export const servicesOf = (entry, kind) =>
+  entry.services.filter((service) => service.kind === kind).map((service) => service.name);
+
+/** The one line that says where a wanted film can be watched. */
+export function whereLine(entry, region) {
+  if (entry.got) {
+    if (entry.inLibrary) return { text: "In your library" };
+    return { text: entry.removed ? "No longer in library" : "Marked as got" };
+  }
+  if (entry.link) return { text: `Free on ${siteOf(entry.link)}`, now: true };
+  const [free] = servicesOf(entry, "free");
+  if (free) return { text: `Free on ${free}`, now: true };
+  const [stream] = servicesOf(entry, "stream");
+  if (stream) return { text: `On ${stream}`, now: true };
+  const [rent] = servicesOf(entry, "rent");
+  if (rent) return { text: `Rent on ${rent}` };
+  const [buy] = servicesOf(entry, "buy");
+  if (buy) return { text: `Buy on ${buy}` };
+  if (entry.byHand) return { text: "Added by you" };
+  return { text: entry.checked ? `Not streaming in ${regionName(region)}` : "Streaming not checked" };
+}
+
+/** Sections of the "By where to watch" layout, free first. */
+export function groupsOf(entries, past) {
+  if (past) {
+    return [
+      ["Still in your library", entries.filter((e) => e.inLibrary)],
+      ["Watched and let go", entries.filter((e) => e.removed)],
+      ["Not in your library", entries.filter((e) => !e.inLibrary && !e.removed)],
+    ].filter(([, list]) => list.length);
+  }
+
+  const free = [];
+  const streaming = new Map();
+  const paid = [];
+  const nowhere = [];
+
+  for (const entry of entries) {
+    const [stream] = servicesOf(entry, "stream");
+    if (entry.link || servicesOf(entry, "free").length) free.push(entry);
+    else if (stream) streaming.set(stream, [...(streaming.get(stream) ?? []), entry]);
+    else if (entry.services.length) paid.push(entry);
+    else nowhere.push(entry);
+  }
+
+  return [
+    ["Free online", free],
+    ...[...streaming].sort().map(([name, list]) => [`On ${name}`, list]),
+    ["Rent or buy", paid],
+    ["Nowhere yet", nowhere],
+  ].filter(([, list]) => list.length);
+}

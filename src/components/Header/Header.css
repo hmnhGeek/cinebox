@@ -675,6 +675,11 @@
     gap: 24px;
   }
 
+  /* The search box is narrow here; the key hint would cut its placeholder off. */
+  .header-search-shortcut {
+    display: none;
+  }
+
   .header-navigation {
     gap: 6px;
   }

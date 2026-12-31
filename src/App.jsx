@@ -29,6 +29,7 @@ import FavoritesPage from "./pages/FavoritesPage/FavoritesPage";
 import DiaryPage from "./pages/DiaryPage/DiaryPage";
 import PlaylistsPage from "./pages/PlaylistsPage/PlaylistsPage";
 import PlaylistPage from "./pages/PlaylistsPage/PlaylistPage";
+import WishlistPage from "./pages/WishlistPage/WishlistPage";
 import ChatAssistant from "./components/ChatAssistant/ChatAssistant";
 
 /* Screens only an administrator has; a member who types the address goes home. */
@@ -96,6 +97,8 @@ function CineBox() {
 
                 <Route path="/playlists" element={<PlaylistsPage />} />
                 <Route path="/playlists/:playlistId" element={<PlaylistPage />} />
+
+                <Route path="/wishlist" element={<WishlistPage />} />
 
                 <Route path="/dashboard" element={<AdminOnly><DashboardPage /></AdminOnly>} />
                 <Route
