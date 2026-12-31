@@ -123,7 +123,7 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
     panel = (
       <>
         <div className="wishlist-source-mark">
-          <SiteMark site={site} host={siteOf(entry.link)} />
+          <SiteMark site={site} link={entry.link} host={siteOf(entry.link)} />
           <div>
             <small>Free online</small>
             <strong>{site?.name ?? siteOf(entry.link)}</strong>

@@ -1,4 +1,6 @@
-/* A small mark for the site a free link opens: built in, so no site is contacted for it. */
+import { useState } from "react";
+
+/* A small mark for the site a free link opens. Well-known sites have theirs built in. */
 const MARKS = {
   youtube: (
     <>
@@ -28,19 +30,32 @@ const MARKS = {
   ),
 };
 
-/* Any other site shows its first letter. */
-function SiteMark({ site, host }) {
+/* Any other site shows its own icon, loaded from the site each time and kept nowhere
+   by CineBox; its first letter stands in until then, or if it has none. */
+function SiteIcon({ link, host }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
   return (
-    <svg className={`wishlist-site ${site ? `is-${site.id}` : ""}`} width="46" height="32"
-      viewBox="0 0 46 32" aria-hidden="true">
-      {MARKS[site?.id] ?? (
-        <>
-          <rect x="0.5" y="0.5" width="45" height="31" rx="7" fill="#252117" stroke="#403824" />
-          <text x="23" y="22" textAnchor="middle" fill="#d3b98b" fontFamily="Georgia, serif" fontSize="17">
-            {host[0]?.toUpperCase()}
-          </text>
-        </>
+    <span className={`wishlist-site is-icon ${loaded ? "is-loaded" : ""}`} aria-hidden="true">
+      {!loaded && host[0]?.toUpperCase()}
+      {!failed && (
+        <img src={new URL("/favicon.ico", link).href} alt="" referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
       )}
+    </span>
+  );
+}
+
+function SiteMark({ site, link, host }) {
+  if (!MARKS[site?.id]) {
+    return <SiteIcon key={link} link={link} host={host} />;
+  }
+
+  return (
+    <svg className={`wishlist-site is-${site.id}`} width="46" height="32"
+      viewBox="0 0 46 32" aria-hidden="true">
+      {MARKS[site.id]}
     </svg>
   );
 }

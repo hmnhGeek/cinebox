@@ -588,6 +588,32 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+.wishlist-site.is-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 32px;
+  border: 1px solid #403824;
+  border-radius: 7px;
+  background: #252117;
+  color: #d3b98b;
+  font: 17px Georgia, serif;
+}
+
+.wishlist-site.is-icon img {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.wishlist-site.is-icon.is-loaded img {
+  opacity: 1;
+}
+
 .wishlist-source-mark {
   display: flex;
   align-items: center;
