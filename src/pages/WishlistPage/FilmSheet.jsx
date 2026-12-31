@@ -136,17 +136,23 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
     );
   } else {
     panel = (
-      <div>
-        <small>Where to watch</small>
-        <strong>
-          {free ? `Free on ${free}`
-            : stream ? `Streaming on ${servicesOf(entry, "stream").join(", ")}`
-              : rent ? `Rent on ${rent}`
-                : buy ? `Buy on ${buy}`
-                  : entry.byHand ? "No link saved yet"
-                    : entry.checked ? `Not streaming in ${regionName(region)}` : "Streaming not checked"}
-        </strong>
-      </div>
+      <>
+        <div>
+          <small>Where to watch</small>
+          <strong>
+            {free ? `Free on ${free}`
+              : stream ? `Streaming on ${servicesOf(entry, "stream").join(", ")}`
+                : rent ? `Rent on ${rent}`
+                  : buy ? `Buy on ${buy}`
+                    : entry.byHand ? "No link saved yet"
+                      : entry.checked ? `Not streaming in ${regionName(region)}` : "Streaming not checked"}
+          </strong>
+        </div>
+        {/* TMDB asks that JustWatch is credited wherever its streaming data shows. */}
+        {(entry.services.length > 0 || entry.checked) && (
+          <span className="wishlist-credit">Data from JustWatch</span>
+        )}
+      </>
     );
   }
 

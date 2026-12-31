@@ -537,6 +537,13 @@
   opacity: 1;
 }
 
+.wishlist-credit {
+  margin-left: auto;
+  align-self: flex-end;
+  color: #a5a197;
+  font-size: 0.6875rem;
+}
+
 .wishlist-source-mark {
   display: flex;
   align-items: center;
