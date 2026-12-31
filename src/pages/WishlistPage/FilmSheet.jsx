@@ -218,12 +218,13 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
               </button>
               <button type="button" className={`wishlist-button is-last ${confirming ? "is-danger" : ""}`}
                 disabled={busy}
+                aria-label={confirming ? "Press again to remove" : undefined}
                 onClick={() => confirming
                   ? run(() => removeWish(entry.id), () => onChanged(null))
                   : setConfirming(true)}
                 onBlur={() => setConfirming(false)}>
                 <Trash2 size={16} aria-hidden="true" />
-                {confirming ? "Press again to remove" : "Remove"}
+                {confirming ? "Confirm?" : "Remove"}
               </button>
             </div>
 

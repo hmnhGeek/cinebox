@@ -621,8 +621,8 @@
 }
 
 .wishlist-foot .is-last {
+  min-width: 128px;
   margin-left: auto;
-  border-color: transparent;
   color: #a5a197;
 }
 
@@ -634,6 +634,10 @@
 .wishlist-foot .is-last:hover:not(:disabled) {
   border-color: rgba(255, 133, 133, 0.45);
   color: #ffa0a0;
+}
+
+.wishlist-backdrop .wishlist-foot .is-danger:focus-visible {
+  outline-color: #ffa0a0;
 }
 
 .wishlist-foot .is-danger {
@@ -960,7 +964,6 @@
 
   .wishlist-foot .is-last {
     grid-column: 1 / -1;
-    justify-self: center;
     margin-left: 0;
   }
 }
