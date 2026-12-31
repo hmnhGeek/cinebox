@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Explore with a laptop trackpad: scrolling is now the browser's own in both directions. Up and down no longer has added easing, and sideways swipes no longer skip slides. A mouse wheel is paced up and down as before.
 
 ### Added
+- Icons and a tidier layout for the buttons in the wishlist film view.
 - The wishlist film view carries the CineBox logo in its top left corner.
 - The wishlist's layout choices and the free-to-watch filter sit in one "View" menu.
 - A "By genre" layout on the wishlist.

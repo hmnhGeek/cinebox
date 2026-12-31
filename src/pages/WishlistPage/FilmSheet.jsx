@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { ExternalLink, Play, X } from "lucide-react";
+import { Check, ExternalLink, Link2, Play, Trash2, Undo2, X } from "lucide-react";
 import cineToast from "../../components/CineToast/cineToast";
 import StarRating from "../../components/StarRating/StarRating";
 import {
@@ -194,11 +194,11 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
               {panel}
             </div>
 
-            <div className="wishlist-foot">
+            <div className={`wishlist-foot ${entry.got ? "is-got" : ""}`}>
               {entry.got ? (
                 <button type="button" className="wishlist-button" disabled={busy}
                   onClick={() => run(() => wantWishAgain(entry.id), onChanged)}>
-                  Move back to wishlist
+                  <Undo2 size={16} aria-hidden="true" /> Move back to wishlist
                 </button>
               ) : (
                 <button type="button" className="wishlist-button" aria-expanded={marking}
@@ -206,7 +206,7 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
                     setEditing(false);
                     setMarking(!marking);
                   }}>
-                  Mark as got
+                  <Check size={16} aria-hidden="true" /> Mark as got
                 </button>
               )}
               <button type="button" className="wishlist-button" aria-expanded={editing}
@@ -214,7 +214,7 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
                   setMarking(false);
                   setEditing(!editing);
                 }}>
-                Edit link and note
+                <Link2 size={16} aria-hidden="true" /> Link and note
               </button>
               <button type="button" className={`wishlist-button is-last ${confirming ? "is-danger" : ""}`}
                 disabled={busy}
@@ -222,6 +222,7 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
                   ? run(() => removeWish(entry.id), () => onChanged(null))
                   : setConfirming(true)}
                 onBlur={() => setConfirming(false)}>
+                <Trash2 size={16} aria-hidden="true" />
                 {confirming ? "Press again to remove" : "Remove"}
               </button>
             </div>

@@ -606,14 +606,34 @@
 .wishlist-foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-top: 24px;
+}
+
+.wishlist-foot .wishlist-button {
+  min-height: 44px;
+}
+
+.wishlist-foot svg {
+  flex: none;
+  color: #c4a66a;
 }
 
 .wishlist-foot .is-last {
   margin-left: auto;
   border-color: transparent;
   color: #a5a197;
+}
+
+.wishlist-foot .is-last svg,
+.wishlist-foot .is-danger svg {
+  color: inherit;
+}
+
+.wishlist-foot .is-last:hover:not(:disabled) {
+  border-color: rgba(255, 133, 133, 0.45);
+  color: #ffa0a0;
 }
 
 .wishlist-foot .is-danger {
@@ -921,7 +941,26 @@
     width: 100%;
   }
 
+}
+
+/* Too narrow for one row: two equal buttons, Remove on its own below. */
+@media (max-width: 900px) {
+  .wishlist-foot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wishlist-foot .wishlist-button {
+    padding: 0 10px;
+  }
+
+  .wishlist-foot.is-got {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .wishlist-foot .is-last {
+    grid-column: 1 / -1;
+    justify-self: center;
     margin-left: 0;
   }
 }
