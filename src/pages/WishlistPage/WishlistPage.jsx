@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Ticket } from "lucide-react";
 import cineToast from "../../components/CineToast/cineToast";
 import {
   dismissArrival,
@@ -10,21 +10,14 @@ import {
 import AddWishDialog from "./AddWishDialog";
 import FilmSheet from "./FilmSheet";
 import Poster from "./Poster";
-import ViewMenu from "./ViewMenu";
-import { genreGroupsOf, groupsOf, isFree, whereLine, dateLabel } from "./wishes";
+import { isFree, whereLine, dateLabel } from "./wishes";
 import StarRating from "../../components/StarRating/StarRating";
 import "./WishlistPage.css";
-
-const LAYOUT_KEY = "cinebox.wishlist.layout";
 
 function WishlistPage() {
   const [page, setPage] = useState(null);
   const [failed, setFailed] = useState("");
   const [past, setPast] = useState(false);
-  const [layout, setLayout] = useState(() => {
-    const saved = localStorage.getItem(LAYOUT_KEY);
-    return saved === "where" || saved === "genre" ? saved : "wall";
-  });
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
@@ -45,11 +38,6 @@ function WishlistPage() {
     load(controller.signal);
     return () => controller.abort();
   }, [load]);
-
-  const chooseLayout = (value) => {
-    setLayout(value);
-    localStorage.setItem(LAYOUT_KEY, value);
-  };
 
   const openFilm = (entry) => {
     setOpen(entry);
@@ -159,12 +147,16 @@ function WishlistPage() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search your wishlist"
+              placeholder="Search wishlist"
               aria-label="Search your wishlist"
             />
           </label>
-          <ViewMenu layout={layout} onLayout={chooseLayout} past={past}
-            freeOnly={freeOnly} onFreeOnly={setFreeOnly} />
+          {!past && (
+            <button type="button" className="wishlist-free" aria-pressed={freeOnly}
+              onClick={() => setFreeOnly(!freeOnly)}>
+              <Ticket size={15} aria-hidden="true" /> Free to watch
+            </button>
+          )}
         </div>
       </div>
 
@@ -200,15 +192,8 @@ function WishlistPage() {
               : "Nothing on your wishlist. Add a film the moment someone mentions it."}
           </p>
         </div>
-      ) : layout === "wall" ? (
-        <div className="wishlist-grid">{shown.map(card)}</div>
       ) : (
-        (layout === "genre" ? genreGroupsOf(shown) : groupsOf(shown, past)).map(([name, list]) => (
-          <section key={name} className="wishlist-group">
-            <h2>{name}<b>{list.length}</b></h2>
-            <div className="wishlist-grid">{list.map(card)}</div>
-          </section>
-        ))
+        <div className="wishlist-grid">{shown.map(card)}</div>
       )}
 
       {adding && (
