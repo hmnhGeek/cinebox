@@ -12,6 +12,7 @@ import {
   Compass,
   Gem,
   X,
+  Menu,
 } from "lucide-react";
 import { getSearchSuggestions } from "../../service/searchApis";
 import { followPhotoSearch, photoHitItems } from "../../service/photoSearch";
@@ -91,6 +92,27 @@ function Header() {
   const location = useLocation();
 
   const searchRef = useRef(null);
+  const menuRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = (event) => {
+      if (event.type === "keydown") {
+        if (event.key !== "Escape") return;
+        menuRef.current.querySelector("button").focus();
+      } else if (menuRef.current.contains(event.target)) {
+        return;
+      }
+      setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [menuOpen]);
   const inputRef = useRef(null);
   const requestIdRef = useRef(0);
 
@@ -358,6 +380,8 @@ function Header() {
   }
 
   const hasSuggestions = combinedSuggestions.length > 0;
+  const inSection = ["/explore", "/favorites", "/playlists", "/wishlist"]
+    .some((path) => location.pathname.startsWith(path));
 
   return (
     <header className="app-header">
@@ -372,55 +396,70 @@ function Header() {
         </button>
       </div>
 
-      <nav className="header-navigation" aria-label="Primary navigation">
+      {/* On phones the sections sit behind one button; wider screens show them in the bar. */}
+      <div className="header-menu" ref={menuRef}>
         <button
           type="button"
-          className={`header-navigation-link ${isExplorePage ? "is-active" : ""}`}
-          onClick={() => navigate("/explore")}
-          aria-label="Explore studios and actors"
-          aria-current={isExplorePage ? "page" : undefined}
-          title="Explore studios and actors"
+          className={`header-menu-button ${inSection ? "is-active" : ""}`}
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          aria-controls="header-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
         >
-          <Compass size={17} aria-hidden="true" />
-          <span>Explore</span>
+          {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
         </button>
 
-        <button
-          type="button"
-          className={`header-navigation-link ${location.pathname.startsWith("/favorites") ? "is-active" : ""}`}
-          onClick={() => navigate("/favorites")}
-          aria-label="Favourites"
-          aria-current={location.pathname.startsWith("/favorites") ? "page" : undefined}
-          title="Favourites"
-        >
-          <Gem size={17} aria-hidden="true" />
-          <span>Favourites</span>
-        </button>
+        <nav id="header-navigation" className={`header-navigation ${menuOpen ? "is-open" : ""}`}
+          aria-label="Primary navigation" onClick={() => setMenuOpen(false)}>
+          <button
+            type="button"
+            className={`header-navigation-link ${isExplorePage ? "is-active" : ""}`}
+            onClick={() => navigate("/explore")}
+            aria-label="Explore studios and actors"
+            aria-current={isExplorePage ? "page" : undefined}
+            title="Explore studios and actors"
+          >
+            <Compass size={17} aria-hidden="true" />
+            <span>Explore</span>
+          </button>
 
-        <button
-          type="button"
-          className={`header-navigation-link ${location.pathname.startsWith("/playlists") ? "is-active" : ""}`}
-          onClick={() => navigate("/playlists")}
-          aria-label="Playlists"
-          aria-current={location.pathname.startsWith("/playlists") ? "page" : undefined}
-          title="Playlists"
-        >
-          <ListVideo size={17} aria-hidden="true" />
-          <span>Playlists</span>
-        </button>
+          <button
+            type="button"
+            className={`header-navigation-link ${location.pathname.startsWith("/favorites") ? "is-active" : ""}`}
+            onClick={() => navigate("/favorites")}
+            aria-label="Favourites"
+            aria-current={location.pathname.startsWith("/favorites") ? "page" : undefined}
+            title="Favourites"
+          >
+            <Gem size={17} aria-hidden="true" />
+            <span>Favourites</span>
+          </button>
 
-        <button
-          type="button"
-          className={`header-navigation-link ${location.pathname.startsWith("/wishlist") ? "is-active" : ""}`}
-          onClick={() => navigate("/wishlist")}
-          aria-label="Wishlist"
-          aria-current={location.pathname.startsWith("/wishlist") ? "page" : undefined}
-          title="Wishlist"
-        >
-          <Ticket size={17} aria-hidden="true" />
-          <span>Wishlist</span>
-        </button>
-      </nav>
+          <button
+            type="button"
+            className={`header-navigation-link ${location.pathname.startsWith("/playlists") ? "is-active" : ""}`}
+            onClick={() => navigate("/playlists")}
+            aria-label="Playlists"
+            aria-current={location.pathname.startsWith("/playlists") ? "page" : undefined}
+            title="Playlists"
+          >
+            <ListVideo size={17} aria-hidden="true" />
+            <span>Playlists</span>
+          </button>
+
+          <button
+            type="button"
+            className={`header-navigation-link ${location.pathname.startsWith("/wishlist") ? "is-active" : ""}`}
+            onClick={() => navigate("/wishlist")}
+            aria-label="Wishlist"
+            aria-current={location.pathname.startsWith("/wishlist") ? "page" : undefined}
+            title="Wishlist"
+          >
+            <Ticket size={17} aria-hidden="true" />
+            <span>Wishlist</span>
+          </button>
+        </nav>
+      </div>
 
       <div className="header-search" ref={searchRef}>
         <form
