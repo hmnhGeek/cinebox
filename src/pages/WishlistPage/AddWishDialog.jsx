@@ -46,8 +46,8 @@ function AddWishDialog({ onAdded, onClose }) {
     setAdding(match.index);
     setError("");
     try {
-      await addWishFromSearch(matches.token, match.index);
-      onAdded();
+      const entry = await addWishFromSearch(matches.token, match.index);
+      onAdded(match.hasPoster && !entry.poster);
     } catch (failure) {
       setError(failure.message);
       setAdding(null);
@@ -65,7 +65,7 @@ function AddWishDialog({ onAdded, onClose }) {
   return (
     <CineDialog
       icon={Ticket}
-      title={byHand ? "Add it yourself" : "Add a film"}
+      title={byHand ? "Add it yourself" : "Add to wishlist"}
       note={byHand ? "Only the title is needed." : "Search for the film you want."}
       submitLabel={byHand ? "Add to wishlist" : "Search"}
       busyLabel={byHand ? "Adding..." : "Searching..."}

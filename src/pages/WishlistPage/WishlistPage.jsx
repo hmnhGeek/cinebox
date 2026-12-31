@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import cineToast from "../../components/CineToast/cineToast";
 import {
   dismissArrival,
@@ -24,6 +24,7 @@ function WishlistPage() {
     localStorage.getItem(LAYOUT_KEY) === "where" ? "where" : "wall");
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
 
   const load = useCallback((signal) =>
     getWishlist({ signal })
@@ -76,7 +77,14 @@ function WishlistPage() {
   };
 
   const all = page?.entries ?? [];
-  const shown = all.filter((entry) => entry.got === past);
+  const tab = all.filter((entry) => entry.got === past);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // Every word typed must appear somewhere in what is known about the film.
+  const shown = tab.filter((entry) => {
+    const text = [entry.title, entry.year, entry.director, entry.genres, entry.note]
+      .filter(Boolean).join(" ").toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
   const wanted = all.filter((entry) => !entry.got).length;
 
   const card = (entry, index) => {
@@ -110,7 +118,7 @@ function WishlistPage() {
           <h1>Wishlist</h1>
         </div>
         <button type="button" className="wishlist-button is-gold" onClick={() => setAdding(true)}>
-          <Plus size={16} aria-hidden="true" /> Add a film
+          <Plus size={16} aria-hidden="true" /> Add to wishlist
         </button>
       </div>
 
@@ -138,6 +146,16 @@ function WishlistPage() {
             History <b>{page ? all.length - wanted : ""}</b>
           </button>
         </div>
+        <label className="wishlist-search">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search your wishlist"
+            aria-label="Search your wishlist"
+          />
+        </label>
         <div className="wishlist-layouts" role="group" aria-label="Layout">
           <button type="button" aria-pressed={layout === "wall"} onClick={() => chooseLayout("wall")}>
             Poster wall
@@ -156,6 +174,13 @@ function WishlistPage() {
       ) : !page ? (
         <div className="wishlist-grid" aria-label="Loading your wishlist" role="status">
           {[0, 1, 2, 3, 4].map((index) => <span key={index} className="wishlist-skeleton" />)}
+        </div>
+      ) : !shown.length && tab.length ? (
+        <div className="wishlist-empty" role="status">
+          <p>Nothing here matches “{query.trim()}”.</p>
+          <button type="button" className="wishlist-button" onClick={() => setQuery("")}>
+            Clear search
+          </button>
         </div>
       ) : !shown.length ? (
         <div className="wishlist-empty">
@@ -186,11 +211,18 @@ function WishlistPage() {
       {adding && (
         <AddWishDialog
           onClose={() => setAdding(false)}
-          onAdded={() => {
+          onAdded={(withoutPictures) => {
             setAdding(false);
             setPast(false);
             load();
-            cineToast.success("Added to your wishlist", { title: "Wishlist" });
+            if (withoutPictures) {
+              cineToast.warning(
+                "Added without pictures. Open the film once your profile picture storage is available.",
+                { title: "Wishlist" },
+              );
+            } else {
+              cineToast.success("Added to your wishlist", { title: "Wishlist" });
+            }
           }}
         />
       )}

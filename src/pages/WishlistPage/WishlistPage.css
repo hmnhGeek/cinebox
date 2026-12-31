@@ -137,6 +137,35 @@
   color: #dec58e;
 }
 
+.wishlist-search {
+  display: flex;
+  flex: 0 1 260px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0 0 10px auto;
+  padding: 0 14px;
+  border: 1px solid #302e29;
+  border-radius: 99px;
+  color: #c4a66a;
+}
+
+.wishlist-search:focus-within {
+  border-color: #c4a66a;
+}
+
+.wishlist-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #f0eee8;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
 .wishlist-layouts {
   display: flex;
   gap: 8px;
@@ -657,6 +686,16 @@
 
   .wishlist-head .wishlist-button {
     width: 100%;
+  }
+
+  .wishlist-search {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  /* Below 16px, phones zoom the page when the field is tapped. */
+  .wishlist-search input {
+    font-size: 1rem;
   }
 
   .wishlist-grid {
