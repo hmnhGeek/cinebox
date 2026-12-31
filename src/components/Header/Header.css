@@ -772,7 +772,13 @@
   .header-menu {
     display: block;
     position: relative;
-    margin-left: auto;
+    order: -1;
+    margin-right: 6px;
+  }
+
+  /* Menu and logo on the left; Tasks and the account on the right. */
+  .header-brand {
+    margin-right: auto;
   }
 
   .header-menu-button {
@@ -797,7 +803,7 @@
   .header-navigation {
     position: absolute;
     top: calc(100% + 8px);
-    right: -48px;
+    left: 0;
     z-index: 20;
     display: none;
     flex-direction: column;
