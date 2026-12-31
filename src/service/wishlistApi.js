@@ -49,10 +49,10 @@ export const searchWishFilms = (title) =>
 export const matchPictureUrl = (token, index) =>
   `${WISHLIST_URL}/search/${encodeURIComponent(token)}/${index}/picture`;
 
-export const addWishFromSearch = (token, index) =>
+export const addWishFromSearch = (token, index, link) =>
   request(`${WISHLIST_URL}/from-search`, {
     method: "POST",
-    body: { token, index },
+    body: { token, index, link },
   });
 
 /** Title, year, link, note and, optionally, a poster and a backdrop picture. */

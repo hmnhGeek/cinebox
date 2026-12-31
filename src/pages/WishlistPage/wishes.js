@@ -31,13 +31,23 @@ export const runtimeLabel = (minutes) =>
 export const servicesOf = (entry, kind) =>
   entry.services.filter((service) => service.kind === kind).map((service) => service.name);
 
+export const isYouTube = (link) =>
+  /^(.+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(siteOf(link));
+
+/** A saved link, or a service that costs nothing. */
+export const isFree = (entry) =>
+  Boolean(entry.link) || servicesOf(entry, "free").length > 0;
+
 /** The one line that says where a wanted film can be watched. */
 export function whereLine(entry, region) {
   if (entry.got) {
     if (entry.inLibrary) return { text: "In your library" };
     return { text: entry.removed ? "No longer in library" : "Marked as got" };
   }
-  if (entry.link) return { text: `Free on ${siteOf(entry.link)}`, now: true };
+  if (entry.link) {
+    const site = isYouTube(entry.link) ? "YouTube" : siteOf(entry.link);
+    return { text: `Free on ${site}`, now: true };
+  }
   const [free] = servicesOf(entry, "free");
   if (free) return { text: `Free on ${free}`, now: true };
   const [stream] = servicesOf(entry, "stream");

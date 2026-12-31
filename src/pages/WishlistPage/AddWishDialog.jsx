@@ -17,6 +17,7 @@ function AddWishDialog({ onAdded, onClose }) {
   const [byHand, setByHand] = useState(false);
   const [title, setTitle] = useState("");
   const [matches, setMatches] = useState(null);
+  const [link, setLink] = useState("");
   const [adding, setAdding] = useState(null);
   const [error, setError] = useState("");
   const [fields, setFields] = useState(EMPTY);
@@ -46,7 +47,7 @@ function AddWishDialog({ onAdded, onClose }) {
     setAdding(match.index);
     setError("");
     try {
-      const entry = await addWishFromSearch(matches.token, match.index);
+      const entry = await addWishFromSearch(matches.token, match.index, link);
       onAdded(match.hasPoster && !entry.poster);
     } catch (failure) {
       setError(failure.message);
@@ -115,6 +116,14 @@ function AddWishDialog({ onAdded, onClose }) {
             <input value={title} onChange={(event) => setTitle(event.target.value)}
               maxLength={200} autoComplete="off" />
           </label>
+
+          {matches?.results.length > 0 && (
+            <label className="wishlist-field">
+              Free link for the film you add (optional)
+              <input value={link} onChange={(event) => setLink(event.target.value)}
+                maxLength={1000} placeholder="https://" />
+            </label>
+          )}
 
           {error && <p className="wishlist-problem" role="alert">{error}</p>}
           {matches?.problems.map((problem) => (

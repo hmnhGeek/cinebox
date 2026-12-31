@@ -12,7 +12,8 @@ import {
 } from "../../service/wishlistApi";
 import Poster from "./Poster";
 import MarkGot from "./MarkGot";
-import { dateLabel, regionName, runtimeLabel, servicesOf, siteOf } from "./wishes";
+import YouTubeMark from "./YouTubeMark";
+import { dateLabel, isYouTube, regionName, runtimeLabel, servicesOf, siteOf } from "./wishes";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input, textarea";
 
@@ -115,6 +116,21 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
         )}
       </>
     );
+  } else if (entry.link && isYouTube(entry.link)) {
+    panel = (
+      <>
+        <div className="wishlist-source-mark">
+          <YouTubeMark />
+          <div>
+            <small>Free online</small>
+            <strong>YouTube</strong>
+          </div>
+        </div>
+        <a className="wishlist-button is-gold" href={entry.link} target="_blank" rel="noopener noreferrer">
+          Watch on YouTube <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      </>
+    );
   } else if (entry.link) {
     panel = (
       <>
@@ -182,7 +198,9 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
             {entry.plot && <p className="wishlist-plot">{entry.plot}</p>}
             {entry.note && <blockquote>“{entry.note}”</blockquote>}
 
-            <div className="wishlist-panel">{panel}</div>
+            <div className={`wishlist-panel ${!entry.got && entry.link && isYouTube(entry.link) ? "is-youtube" : ""}`}>
+              {panel}
+            </div>
 
             <div className="wishlist-foot">
               {entry.got ? (

@@ -10,7 +10,7 @@ import {
 import AddWishDialog from "./AddWishDialog";
 import FilmSheet from "./FilmSheet";
 import Poster from "./Poster";
-import { groupsOf, regionName, whereLine, dateLabel } from "./wishes";
+import { groupsOf, isFree, regionName, whereLine, dateLabel } from "./wishes";
 import StarRating from "../../components/StarRating/StarRating";
 import "./WishlistPage.css";
 
@@ -25,6 +25,7 @@ function WishlistPage() {
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
+  const [freeOnly, setFreeOnly] = useState(false);
 
   const load = useCallback((signal) =>
     getWishlist({ signal })
@@ -80,7 +81,9 @@ function WishlistPage() {
   const tab = all.filter((entry) => entry.got === past);
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   // Every word typed must appear somewhere in what is known about the film.
+  const filtering = freeOnly && !past;
   const shown = tab.filter((entry) => {
+    if (filtering && !isFree(entry)) return false;
     const text = [entry.title, entry.year, entry.director, entry.genres, entry.note]
       .filter(Boolean).join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
@@ -156,6 +159,12 @@ function WishlistPage() {
             aria-label="Search your wishlist"
           />
         </label>
+        {!past && (
+          <button type="button" className="wishlist-free" aria-pressed={freeOnly}
+            onClick={() => setFreeOnly(!freeOnly)}>
+            Free to watch
+          </button>
+        )}
         <div className="wishlist-layouts" role="group" aria-label="Layout">
           <button type="button" aria-pressed={layout === "wall"} onClick={() => chooseLayout("wall")}>
             Poster wall
@@ -177,9 +186,17 @@ function WishlistPage() {
         </div>
       ) : !shown.length && tab.length ? (
         <div className="wishlist-empty" role="status">
-          <p>Nothing here matches “{query.trim()}”.</p>
-          <button type="button" className="wishlist-button" onClick={() => setQuery("")}>
-            Clear search
+          <p>
+            {words.length
+              ? `Nothing here matches “${query.trim()}”${filtering ? " and is free to watch" : ""}.`
+              : "Nothing on your list is known to be free to watch."}
+          </p>
+          <button type="button" className="wishlist-button"
+            onClick={() => {
+              setQuery("");
+              setFreeOnly(false);
+            }}>
+            Show everything
           </button>
         </div>
       ) : !shown.length ? (

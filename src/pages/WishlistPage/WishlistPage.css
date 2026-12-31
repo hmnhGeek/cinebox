@@ -137,6 +137,25 @@
   color: #dec58e;
 }
 
+.wishlist-free {
+  min-height: 40px;
+  margin-bottom: 10px;
+  padding: 0 15px;
+  border: 1px solid #302e29;
+  border-radius: 99px;
+  background: none;
+  color: #a5a197;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.wishlist-free[aria-pressed="true"] {
+  border-color: #c4a66a;
+  background: rgba(196, 166, 106, 0.12);
+  color: #dec58e;
+}
+
 .wishlist-search {
   display: flex;
   flex: 0 1 260px;
@@ -488,6 +507,25 @@
 
 .wishlist-panel .starrating {
   color: #dec58e;
+}
+
+.wishlist-panel.is-youtube {
+  border-color: #46302c;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(255, 0, 51, 0.16), transparent 55%),
+    linear-gradient(120deg, #221f17, #1a1917 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.wishlist-source-mark {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.wishlist-youtube {
+  flex: none;
+  filter: drop-shadow(0 6px 14px rgba(255, 0, 51, 0.35));
 }
 
 .wishlist-foot {
