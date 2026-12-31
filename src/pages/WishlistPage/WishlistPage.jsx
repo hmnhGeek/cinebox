@@ -10,6 +10,7 @@ import {
 import AddWishDialog from "./AddWishDialog";
 import FilmSheet from "./FilmSheet";
 import Poster from "./Poster";
+import ViewMenu from "./ViewMenu";
 import { genreGroupsOf, groupsOf, isFree, regionName, whereLine, dateLabel } from "./wishes";
 import StarRating from "../../components/StarRating/StarRating";
 import "./WishlistPage.css";
@@ -151,32 +152,19 @@ function WishlistPage() {
             History <b>{page ? all.length - wanted : ""}</b>
           </button>
         </div>
-        <label className="wishlist-search">
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search your wishlist"
-            aria-label="Search your wishlist"
-          />
-        </label>
-        {!past && (
-          <button type="button" className="wishlist-free" aria-pressed={freeOnly}
-            onClick={() => setFreeOnly(!freeOnly)}>
-            Free to watch
-          </button>
-        )}
-        <div className="wishlist-layouts" role="group" aria-label="Layout">
-          <button type="button" aria-pressed={layout === "wall"} onClick={() => chooseLayout("wall")}>
-            Poster wall
-          </button>
-          <button type="button" aria-pressed={layout === "where"} onClick={() => chooseLayout("where")}>
-            {past ? "By library" : "By where to watch"}
-          </button>
-          <button type="button" aria-pressed={layout === "genre"} onClick={() => chooseLayout("genre")}>
-            By genre
-          </button>
+        <div className="wishlist-tools">
+          <label className="wishlist-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search your wishlist"
+              aria-label="Search your wishlist"
+            />
+          </label>
+          <ViewMenu layout={layout} onLayout={chooseLayout} past={past}
+            freeOnly={freeOnly} onFreeOnly={setFreeOnly} />
         </div>
       </div>
 
