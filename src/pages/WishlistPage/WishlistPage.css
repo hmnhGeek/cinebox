@@ -187,6 +187,7 @@
 
 .wishlist-layouts {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding-bottom: 10px;
 }
@@ -784,6 +785,16 @@
 
   .wishlist-head .wishlist-button {
     width: 100%;
+  }
+
+  .wishlist-layouts {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .wishlist-layouts button {
+    flex: 1 0 auto;
+    padding: 0 9px;
   }
 
   .wishlist-search {

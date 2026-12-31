@@ -10,7 +10,7 @@ import {
 import AddWishDialog from "./AddWishDialog";
 import FilmSheet from "./FilmSheet";
 import Poster from "./Poster";
-import { groupsOf, isFree, regionName, whereLine, dateLabel } from "./wishes";
+import { genreGroupsOf, groupsOf, isFree, regionName, whereLine, dateLabel } from "./wishes";
 import StarRating from "../../components/StarRating/StarRating";
 import "./WishlistPage.css";
 
@@ -20,8 +20,10 @@ function WishlistPage() {
   const [page, setPage] = useState(null);
   const [failed, setFailed] = useState("");
   const [past, setPast] = useState(false);
-  const [layout, setLayout] = useState(() =>
-    localStorage.getItem(LAYOUT_KEY) === "where" ? "where" : "wall");
+  const [layout, setLayout] = useState(() => {
+    const saved = localStorage.getItem(LAYOUT_KEY);
+    return saved === "where" || saved === "genre" ? saved : "wall";
+  });
   const [open, setOpen] = useState(null);
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
@@ -172,6 +174,9 @@ function WishlistPage() {
           <button type="button" aria-pressed={layout === "where"} onClick={() => chooseLayout("where")}>
             {past ? "By library" : "By where to watch"}
           </button>
+          <button type="button" aria-pressed={layout === "genre"} onClick={() => chooseLayout("genre")}>
+            By genre
+          </button>
         </div>
       </div>
 
@@ -210,7 +215,7 @@ function WishlistPage() {
       ) : layout === "wall" ? (
         <div className="wishlist-grid">{shown.map(card)}</div>
       ) : (
-        groupsOf(shown, past).map(([name, list]) => (
+        (layout === "genre" ? genreGroupsOf(shown) : groupsOf(shown, past)).map(([name, list]) => (
           <section key={name} className="wishlist-group">
             <h2>{name}<b>{list.length}</b></h2>
             <div className="wishlist-grid">{list.map(card)}</div>

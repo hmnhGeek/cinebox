@@ -72,6 +72,26 @@ export function whereLine(entry, region) {
   return { text: entry.checked ? `Not streaming in ${regionName(region)}` : "Streaming not checked" };
 }
 
+/** Sections of the "By genre" layout: each film under its first genre. */
+export function genreGroupsOf(entries) {
+  const groups = new Map();
+  const unsorted = [];
+
+  for (const entry of entries) {
+    const first = entry.genres?.split(",")[0].trim();
+    if (!first) {
+      unsorted.push(entry);
+      continue;
+    }
+    // Providers write genres in different cases.
+    const name = first[0].toUpperCase() + first.slice(1).toLowerCase();
+    groups.set(name, [...(groups.get(name) ?? []), entry]);
+  }
+
+  const named = [...groups].sort(([a], [b]) => a.localeCompare(b));
+  return unsorted.length ? [...named, ["Unsorted", unsorted]] : named;
+}
+
 /** Sections of the "By where to watch" layout, free first. */
 export function groupsOf(entries, past) {
   if (past) {
