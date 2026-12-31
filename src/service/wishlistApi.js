@@ -43,8 +43,9 @@ export async function getWishlist(options) {
 export const getWish = async (id, options) =>
   withPictures(await request(entryUrl(id), options));
 
-export const searchWishFilms = (title) =>
-  request(`${WISHLIST_URL}/search`, { method: "POST", body: { title } });
+/** Title, or an actor or director; year and language narrow it. */
+export const searchWishFilms = (query) =>
+  request(`${WISHLIST_URL}/search`, { method: "POST", body: query });
 
 export const matchPictureUrl = (token, index) =>
   `${WISHLIST_URL}/search/${encodeURIComponent(token)}/${index}/picture`;

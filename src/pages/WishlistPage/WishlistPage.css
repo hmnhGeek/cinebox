@@ -598,7 +598,8 @@
 }
 
 .wishlist-field input,
-.wishlist-field textarea {
+.wishlist-field textarea,
+.wishlist-field select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #39362f;
@@ -615,7 +616,8 @@
 }
 
 .wishlist-field input:focus,
-.wishlist-field textarea:focus {
+.wishlist-field textarea:focus,
+.wishlist-field select:focus {
   outline: none;
   border-color: #c4a66a;
   box-shadow: 0 0 0 1px #c4a66a;
@@ -668,6 +670,37 @@
   color: #a5a197;
   font-size: 0.6875rem;
   overflow-wrap: anywhere;
+}
+
+.wishlist-more {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #dec58e;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.wishlist-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wishlist-filters p {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 480px) {
+  .wishlist-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .wishlist-results {

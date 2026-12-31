@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ticket } from "lucide-react";
+import { SlidersHorizontal, Ticket } from "lucide-react";
 import CineDialog from "../../components/CineDialog/CineDialog";
 import {
   addWishByHand,
@@ -10,6 +10,13 @@ import {
 import Poster from "./Poster";
 
 const MAX_PICTURES = 16 * 1024 * 1024;
+const NO_FILTERS = { year: "", actor: "", director: "", language: "" };
+const LANGUAGES = [
+  ["en", "English"], ["hi", "Hindi"], ["ta", "Tamil"], ["te", "Telugu"], ["ml", "Malayalam"],
+  ["kn", "Kannada"], ["bn", "Bengali"], ["mr", "Marathi"], ["pa", "Punjabi"], ["ko", "Korean"],
+  ["ja", "Japanese"], ["zh", "Chinese"], ["fr", "French"], ["es", "Spanish"], ["de", "German"],
+  ["it", "Italian"],
+];
 const EMPTY = { title: "", year: "", link: "", note: "", poster: null, backdrop: null };
 
 /** Search a provider first; add by hand what no provider lists. */
@@ -18,6 +25,8 @@ function AddWishDialog({ onAdded, onClose }) {
   const [title, setTitle] = useState("");
   const [matches, setMatches] = useState(null);
   const [link, setLink] = useState("");
+  const [filtering, setFiltering] = useState(false);
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [adding, setAdding] = useState(null);
   const [error, setError] = useState("");
   const [fields, setFields] = useState(EMPTY);
@@ -29,10 +38,17 @@ function AddWishDialog({ onAdded, onClose }) {
     setFields((current) => ({ ...current, [name]: value }));
   };
 
+  const filter = (name) => (event) => {
+    const { value } = event.target;
+    setFilters((current) => ({ ...current, [name]: value }));
+  };
+  const used = Object.values(filters).filter((value) => value.trim()).length;
+  const searchable = Boolean(title.trim() || filters.actor.trim() || filters.director.trim());
+
   const submit = async () => {
     if (!byHand) {
       setError("");
-      setMatches(await searchWishFilms(title));
+      setMatches(await searchWishFilms({ title, ...filters }));
       return;
     }
     const size = (fields.poster?.size ?? 0) + (fields.backdrop?.size ?? 0);
@@ -70,12 +86,12 @@ function AddWishDialog({ onAdded, onClose }) {
       note={byHand ? "Only the title is needed." : "Search for the film you want."}
       submitLabel={byHand ? "Add to wishlist" : "Search"}
       busyLabel={byHand ? "Adding..." : "Searching..."}
-      submitDisabled={adding !== null || !(byHand ? fields.title : title).trim()}
+      submitDisabled={adding !== null || !(byHand ? fields.title.trim() : searchable)}
       extra={{
         label: byHand ? "Back to search" : "Add it yourself",
         tone: "secondary",
         onClick: () => {
-          if (!byHand) setFields((current) => ({ ...current, title }));
+          if (!byHand) setFields((current) => ({ ...current, title, year: filters.year }));
           setByHand(!byHand);
           setError("");
         },
@@ -116,6 +132,38 @@ function AddWishDialog({ onAdded, onClose }) {
             <input value={title} onChange={(event) => setTitle(event.target.value)}
               maxLength={200} autoComplete="off" />
           </label>
+
+          <button type="button" className="wishlist-more" aria-expanded={filtering}
+            onClick={() => setFiltering(!filtering)}>
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            More filters{used ? ` (${used})` : ""}
+          </button>
+          {filtering && (
+            <div className="wishlist-filters">
+              <label className="wishlist-field">
+                Actor
+                <input value={filters.actor} onChange={filter("actor")} maxLength={100} autoComplete="off" />
+              </label>
+              <label className="wishlist-field">
+                Director
+                <input value={filters.director} onChange={filter("director")} maxLength={100} autoComplete="off" />
+              </label>
+              <label className="wishlist-field">
+                Year
+                <input value={filters.year} onChange={filter("year")} inputMode="numeric" maxLength={4} />
+              </label>
+              <label className="wishlist-field">
+                Language
+                <select value={filters.language} onChange={filter("language")}>
+                  <option value="">Any</option>
+                  {LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                </select>
+              </label>
+              <p className="wishlist-none">
+                With an actor or director, the title can be left empty.
+              </p>
+            </div>
+          )}
 
           {matches?.results.length > 0 && (
             <label className="wishlist-field">
