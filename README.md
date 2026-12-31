@@ -12,6 +12,7 @@ CineBox is a personal, self-hosted movie and photo library with a cinematic blac
 - An Explore page with full-width studio and actor sliders, and a page listing all studios.
 - Search by title, tags, genres, studios, actors and directors.
 - A built-in video player with continue watching and remembered positions.
+- A wishlist for films to get or watch later: add by search or by hand, save a free link that opens in the browser, see where a film streams, and keep your rating in History once you have watched it. A link to a site other than the well-known video sites shows that site's icon, loaded from the site.
 - Technical information per movie (codecs, resolution, audio).
 - Actor pages with profile editing, and metadata management (see [the metadata guide](src/user-guides/Metadata-Management.md)).
 - An optional chat assistant for natural-language search and recommendations.
