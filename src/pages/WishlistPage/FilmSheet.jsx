@@ -11,7 +11,7 @@ import {
   wantWishAgain,
 } from "../../service/wishlistApi";
 import Poster from "./Poster";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo.svg";
 import MarkGot from "./MarkGot";
 import SiteMark from "./SiteMark";
 import { dateLabel, knownSite, regionName, runtimeLabel, servicesOf, siteOf } from "./wishes";
@@ -266,9 +266,7 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
           </div>
         </div>
 
-        <p className="wishlist-powered">
-          Powered by <img src={logo} alt="CineBox" />
-        </p>
+        <img className="wishlist-signature" src={logo} alt="CineBox" />
       </div>
     </div>,
     document.body,

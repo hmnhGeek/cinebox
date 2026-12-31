@@ -11,7 +11,7 @@ import AddWishDialog from "./AddWishDialog";
 import FilmSheet from "./FilmSheet";
 import Poster from "./Poster";
 import ViewMenu from "./ViewMenu";
-import { genreGroupsOf, groupsOf, isFree, regionName, whereLine, dateLabel } from "./wishes";
+import { genreGroupsOf, groupsOf, isFree, whereLine, dateLabel } from "./wishes";
 import StarRating from "../../components/StarRating/StarRating";
 import "./WishlistPage.css";
 
@@ -209,13 +209,6 @@ function WishlistPage() {
             <div className="wishlist-grid">{list.map(card)}</div>
           </section>
         ))
-      )}
-
-      {page && !past && shown.some((entry) => entry.services.length) && (
-        <p className="wishlist-source">
-          Streaming availability comes from JustWatch through TMDB, for {regionName(page.region)}.
-          It can be out of date.
-        </p>
       )}
 
       {adding && (

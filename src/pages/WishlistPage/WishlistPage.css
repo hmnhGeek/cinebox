@@ -385,12 +385,6 @@
   text-align: center;
 }
 
-.wishlist-source {
-  margin: 48px 0 0;
-  color: #a5a197;
-  font-size: 0.75rem;
-}
-
 /* ---------- One film ---------- */
 
 .wishlist-backdrop {
@@ -540,24 +534,11 @@
   overflow-wrap: anywhere;
 }
 
-.wishlist-powered {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  margin: 0 40px;
-  padding: 16px 0 20px;
-  border-top: 1px solid #292722;
-  color: #a5a197;
-  font-size: 0.65rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-.wishlist-powered img {
+.wishlist-signature {
   display: block;
-  height: 20px;
   width: auto;
+  height: 17px;
+  margin: 0 20px 16px auto;
   opacity: 0.9;
 }
 
