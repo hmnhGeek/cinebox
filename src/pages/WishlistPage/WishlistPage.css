@@ -454,7 +454,9 @@
 }
 
 .wishlist-sheet.is-scenic .wishlist-scene::after {
-  background: linear-gradient(rgba(20, 20, 19, 0) 40%, #141413 99%);
+  background:
+    radial-gradient(260px 130px at 0 0, rgba(0, 0, 0, 0.72), transparent),
+    linear-gradient(rgba(20, 20, 19, 0) 40%, #141413 99%);
 }
 
 .wishlist-close {
@@ -479,7 +481,7 @@
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
   gap: 36px;
-  padding: 48px 40px 36px;
+  padding: 68px 40px 36px;
 }
 
 .wishlist-sheet.is-scenic .wishlist-sheet-body {
@@ -535,11 +537,15 @@
 }
 
 .wishlist-signature {
-  display: block;
+  position: absolute;
+  top: 28px;
+  left: 22px;
+  z-index: 2;
   width: auto;
-  height: 17px;
-  margin: 0 20px 16px auto;
-  opacity: 0.9;
+  height: 18px;
+  opacity: 0.85;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.85));
+  pointer-events: none;
 }
 
 .wishlist-panel {

@@ -172,6 +172,7 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
           )}
         </div>
 
+        <img className="wishlist-signature" src={logo} alt="CineBox" />
         <button type="button" className="wishlist-close" onClick={onClose} aria-label="Close">
           <X size={19} aria-hidden="true" />
         </button>
@@ -265,8 +266,6 @@ function FilmSheet({ entry, region, onChanged, onClose }) {
             )}
           </div>
         </div>
-
-        <img className="wishlist-signature" src={logo} alt="CineBox" />
       </div>
     </div>,
     document.body,
