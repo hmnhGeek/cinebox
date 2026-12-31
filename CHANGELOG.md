@@ -20,6 +20,9 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Administrators can add subtitles from a film's or video's "More actions" menu, or in Knox by attaching the file or giving its path.
 - Subtitles in the player: pick a track, three text sizes and a background, remembered per account. `C` switches them on and off; `G` and `H` show them earlier or later by 0.1 s, as in VLC, remembered for each video.
 
+### Changed
+- README: mentions the wishlist.
+
 ## 2.6.1 - 2026-12-30
 
 Release of CineBox 2.6.1.
