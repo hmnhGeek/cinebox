@@ -21,6 +21,7 @@ All notable changes to this project are recorded here. Every commit adds an entr
 - Subtitles in the player: pick a track, three text sizes and a background, remembered per account. `C` switches them on and off; `G` and `H` show them earlier or later by 0.1 s, as in VLC, remembered for each video.
 
 ### Changed
+- On phones, Explore, Favourites, Playlists and Wishlist sit behind one menu button at the left of the top bar.
 - README: mentions the wishlist.
 
 ## 2.6.1 - 2026-12-30

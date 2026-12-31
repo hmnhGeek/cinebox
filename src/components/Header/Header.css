@@ -727,6 +727,20 @@
 }
 
 /* Navigation labels plus search do not fit on narrow screens. */
+/* The menu button and its wrapper only matter on phones. */
+.header-menu {
+  display: contents;
+}
+
+.header-menu-button {
+  display: none;
+}
+
+.header-menu-button:focus-visible {
+  outline: 2px solid var(--cinebox-gold);
+  outline-offset: 2px;
+}
+
 @media (max-width: 1024px) {
   .header-navigation-link span {
     display: none;
@@ -755,16 +769,68 @@
     height: 34px;
   }
 
+  .header-menu {
+    display: block;
+    position: relative;
+    order: -1;
+    margin-right: 6px;
+  }
+
+  /* Menu and logo on the left; Tasks and the account on the right. */
+  .header-brand {
+    margin-right: auto;
+  }
+
+  .header-menu-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: none;
+    color: var(--cinebox-gold);
+    cursor: pointer;
+  }
+
+  .header-menu-button.is-active,
+  .header-menu-button[aria-expanded="true"] {
+    border-color: var(--cinebox-border);
+    background: var(--cinebox-surface);
+  }
+
   .header-navigation {
-    gap: 0;
-    margin-left: auto;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: 220px;
+    padding: 8px;
+    border: 1px solid var(--cinebox-border);
+    border-radius: 12px;
+    background: var(--cinebox-surface);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+
+  .header-navigation.is-open {
+    display: flex;
   }
 
   .header-navigation-link {
-    min-width: 40px;
-    min-height: 40px;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 46px;
     margin-left: 0;
-    padding: 0;
+    padding: 0 12px;
+  }
+
+  .header-navigation-link span {
+    display: inline;
   }
 
   .header-search {
