@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. Every commit adds an entr
 
 ## Unreleased
 
+## 2.7.0 - 2027-01-01
+
+Release of CineBox 2.7.0.
+
 ### Fixed
 - Explore with a laptop trackpad: scrolling is now the browser's own in both directions. Up and down no longer has added easing, and sideways swipes no longer skip slides. A mouse wheel is paced up and down as before.
 
